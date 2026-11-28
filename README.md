@@ -7,7 +7,7 @@
 <h1 align="center">beUI - Motion Component Library</h1>
 
 <p align="center">
-  Animated components for React and Next.js. Copy the source, own the code.
+  Animated components for React, Next.js and React Native. Copy the source, own the code.
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 ## Interfaces that move with intent
 
-beUI brings motion to everyday product interfaces: buttons, navigation, menus, charts, AI conversations, and games. Built with React, TypeScript, Tailwind CSS, and Framer Motion, with live previews and copyable usage examples.
+beUI brings motion to everyday product interfaces: buttons, navigation, menus, charts, AI conversations, and games. On the web it is built with React, TypeScript, Tailwind CSS, and Framer Motion. beUI Native brings the same components to React Native and Expo, built for touch with Reanimated, Gesture Handler, and Uniwind. Every component has a live preview and a copyable usage example.
 
 - **Own the source.** Install individual components into your app and change them to fit your product.
 - **Compose your interface.** Combine focused primitives or start with a complete block.
@@ -56,7 +56,9 @@ beUI brings motion to everyday product interfaces: buttons, navigation, menus, c
 | [AI agents](https://beui.dev/components/agents) | Chat layouts, prompt inputs, messages, approvals, and tool results |
 | [Charts](https://beui.dev/charts) | Composition, ranking, funnel, calendar, and financial visualizations |
 | [Casino](https://beui.dev/casino) | Crash, Mines, Plinko, and Slide games with fair or server-decided outcomes |
-| [React Native](https://beui.dev/react-native) | beUI Native components for Expo and React Native, each with a clip and an Expo Go preview |
+| [Micro interactions](https://beui.dev/micro-interactions) | Like, bookmark, follow, copy, send, star rating, reactions, and other small animated controls |
+| [Sounds](https://beui.dev/sounds) | Interface sounds made live with Web Audio, one file each or the full Sound Kit |
+| [React Native](https://beui.dev/react-native) | 41 beUI Native components for Expo and React Native, from buttons, sheets and sliders to agent chat, each with a clip and an Expo Go preview |
 
 ## Install a component
 
@@ -73,6 +75,16 @@ npx shadcn@latest add https://beui.dev/r/animated-toast-stack.json
 ```
 
 Browse a component's page for its preview, usage example, and exact install command. Prefer a manual setup? Copy its source and supporting files from the page instead.
+
+### React Native
+
+After the one-time [setup](https://beui.dev/docs/native-setup), add a beUI Native component from your app's root:
+
+```bash
+npx beui-native add slide-button
+```
+
+It writes the component files and installs the libraries it needs. Source lives in [starc007/beui-native](https://github.com/starc007/beui-native), and agents can read the native registry at [`/native/r`](https://beui.dev/native/r).
 
 ## For AI agents
 
