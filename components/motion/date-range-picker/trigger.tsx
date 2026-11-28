@@ -49,7 +49,7 @@ export function DateRangePickerTrigger({
         ref={mergedRef}
         layout={!ctx.reduce}
         transition={{ layout: SPRING_LAYOUT }}
-        style={{ borderRadius: 12, ...props.style }}
+        style={{ borderRadius: 9999, ...props.style }}
         type="button"
         disabled={disabled || ctx.disabled}
         aria-label={

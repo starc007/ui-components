@@ -1,7 +1,13 @@
 "use client";
 
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
-import { inOtherLayer, type Layer, openLayer, ownsEscape } from "@/lib/layers";
+import {
+  inLayerAbove,
+  inOtherLayer,
+  type Layer,
+  openLayer,
+  ownsEscape,
+} from "@/lib/layers";
 
 /**
  * What the dismissing gesture does to the control it landed on.
@@ -112,6 +118,9 @@ export function useDismiss(
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (!target || inside(target)) return;
+      // A press in an overlay opened on top of this one (a tooltip or menu
+      // portaled to the body) belongs to that overlay, not outside this one.
+      if (inLayerAbove(layer, target)) return;
       // Outside this overlay, but inside another open one: the gesture is
       // that overlay's to answer, and swallowing its click from behind would
       // cost the user the control they actually aimed at.
