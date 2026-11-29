@@ -91,6 +91,10 @@
     "code": "Code",
     "viewCode": "View code",
     "hideCode": "Hide code",
+    "files": "Files",
+    "copyAll": "Copy all",
+    "loadError": "Couldn't load this file. Reload the page to try again.",
+    "lines": "{count, plural, one {# line} other {# lines}}",
     "moreVariants": "More in {name}",
     "variantSeoTitle": "{name} for React",
     "install": "Install",
@@ -111,8 +115,9 @@
     "manual": "Manual",
     "themeNotice": "Needs beUI's theme tokens once: paste the theme CSS, or with shadcn run <code>npx shadcn add https://beui.dev/r/theme.json</code>. <link>Theme setup</link>",
     "dependencies": "Install dependencies",
-    "utilFiles": "{count, plural, one {Add util file} other {Add util files}}",
-    "sourceCode": "Copy the source code"
+    "addFiles": "{count, plural, one {Add # file} other {Add # files}}",
+    "filesHint": "Put each file at the same path in your project. Read or copy them one at a time in the Code tab above.",
+    "copyAll": "Copy all"
   },
   "copyButton": {
     "copy": "Copy code",

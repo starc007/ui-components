@@ -74,7 +74,7 @@ export function clampText(text: string, limit: number): string {
   return `${s.slice(0, limit - 1).replace(/[\s,;:—-]+\S*$/, "")}…`;
 }
 
-/** Site-wide WebSite + SoftwareApplication. Rendered once in the root layout. */
+/** Site-wide WebSite, Organization and SoftwareSourceCode. Rendered once in the root layout. */
 export function siteJsonLd(): JsonLdSchema[] {
   return [
     {
@@ -96,19 +96,23 @@ export function siteJsonLd(): JsonLdSchema[] {
       slogan: SITE_TAGLINE,
       logo: abs("/beui-mark.png"),
     },
+    // A library of source you copy, not an app you install. SoftwareApplication
+    // made Google ask for ratings beUI doesn't have and rejected `slogan`.
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "@id": `${SITE}/#app`,
+      "@type": "SoftwareSourceCode",
+      "@id": `${SITE}/#code`,
       name: SITE_NAME,
       alternateName: "beUI animated components",
-      slogan: SITE_TAGLINE,
       description: SITE_DESCRIPTION,
       url: SITE,
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "Web",
+      codeRepository: "https://github.com/starc007/ui-components",
+      license: "https://github.com/starc007/ui-components/blob/main/LICENSE",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "React",
+      isAccessibleForFree: true,
       author: { "@type": "Person", name: AUTHOR },
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": `${SITE}/#org` },
     },
   ];
 }

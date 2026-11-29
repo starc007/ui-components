@@ -1,18 +1,16 @@
 import { useTranslations } from "use-intl";
 import { PreviewCard } from "@/components/app/docs/preview-card";
 import { getPreview } from "@/components/previews";
-import type { HighlightedCode } from "@/lib/highlight";
+import type { SourceView } from "./types";
 
 export function DefaultTabs({
   category,
   slug,
-  source,
   usage,
-}: {
+  bundle,
+}: SourceView & {
   category: string;
   slug: string;
-  source: HighlightedCode;
-  usage: HighlightedCode;
 }) {
   const t = useTranslations("Docs.component");
   const Preview = getPreview(category, slug);
@@ -24,7 +22,7 @@ export function DefaultTabs({
         minHeight="min-h-[360px]"
         preview={Preview ? <Preview /> : null}
         usage={usage}
-        source={source}
+        bundle={bundle}
       />
     </section>
   );

@@ -4,10 +4,12 @@ import { ChevronDown } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/motion/tabs";
-import type { HighlightedCode } from "@/lib/highlight";
+import type { SourceBundle, SourceRef } from "@/lib/source-cache";
 import { cn } from "@/lib/utils";
 import { CODE_BODY_CLASS } from "./code-block";
 import { CopyButton } from "./copy-button";
+import { CodeHtml, sourceText } from "./source/code-html";
+import { SourceBrowser } from "./source/source-browser";
 import {
   PreviewExpand,
   PreviewExpandStage,
@@ -32,19 +34,23 @@ export function PreviewCard({
   minHeight,
   preview,
   usage,
-  source,
+  bundle,
 }: {
   stageId: string;
   minHeight: string;
   preview: ReactNode;
-  usage: HighlightedCode;
-  source: HighlightedCode;
+  usage: SourceRef;
+  bundle: SourceBundle;
 }) {
   const t = useTranslations("Docs.component");
   const [tab, setTab] = useState("usage");
   const [open, setOpen] = useState(false);
   const bodyId = useId();
-  const code = tab === "usage" ? usage : source;
+  // A component of several files gets the file browser, with its own copy
+  // buttons; a single file folds like the usage code.
+  const browse = bundle.files.length > 1;
+  const source = bundle.files.find((file) => file.hash === bundle.selected) ?? bundle.files[0];
+  const copied = tab === "usage" ? usage : source;
 
   return (
     <PreviewExpand stageId={stageId}>
@@ -78,16 +84,24 @@ export function PreviewCard({
               </TabsList>
             </div>
             <TabsContent value="usage" className="mt-0 rounded-2xl">
-              <CodeBody id={`${bodyId}-usage`} html={usage.html} open={open} onToggle={() => setOpen((o) => !o)} />
+              <CodeBody id={`${bodyId}-usage`} file={usage} open={open} onToggle={() => setOpen((o) => !o)} />
             </TabsContent>
             <TabsContent value="source" className="mt-0 rounded-2xl">
-              <CodeBody id={`${bodyId}-source`} html={source.html} open={open} onToggle={() => setOpen((o) => !o)} />
+              {browse ? (
+                <div className="mt-2 border-t border-border">
+                  <SourceBrowser bundle={bundle} id={`${bodyId}-source`} />
+                </div>
+              ) : (
+                <CodeBody id={`${bodyId}-source`} file={source} open={open} onToggle={() => setOpen((o) => !o)} />
+              )}
             </TabsContent>
           </Tabs>
           {/* Outside the Tabs root: its MotionConfig and layoutRoot would drive
               the button's hover scale and icon swap too. */}
           <div className="absolute top-2 right-2">
-            <CopyButton text={code.code} eventLabel={code.filename ?? stageId} />
+            {tab === "usage" || !browse ? (
+              <CopyButton text={() => sourceText(copied.hash)} eventLabel={copied.path} />
+            ) : null}
           </div>
         </div>
       </div>
@@ -97,12 +111,12 @@ export function PreviewCard({
 
 function CodeBody({
   id,
-  html,
+  file,
   open,
   onToggle,
 }: {
   id: string;
-  html: string;
+  file: SourceRef;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -126,15 +140,17 @@ function CodeBody({
 
   return (
     <div className="relative">
-      <div
+      <CodeHtml
+        key={file.hash}
         ref={ref}
         id={id}
+        hash={file.hash}
+        lines={file.lines}
         className={cn(
           CODE_BODY_CLASS,
           folded ? "overflow-hidden" : "max-h-[640px] overflow-auto",
         )}
         style={folded ? { maxHeight: FOLDED_HEIGHT } : undefined}
-        dangerouslySetInnerHTML={{ __html: html }}
       />
       {foldable ? (
         <div
