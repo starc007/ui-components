@@ -2,7 +2,7 @@
   "refunds": {
     "meta": {
       "title": "Refund Policy",
-      "description": "When beUI Pro purchases can be refunded, how to ask for a refund, and what happens to your license after one."
+      "description": "When beUI Pro purchases can be refunded, how to ask for a refund within 14 days, and what happens to your license after one."
     },
     "heading": "Refund Policy",
     "updated": "Last updated November 15, 2026",
@@ -47,7 +47,7 @@
   "privacy": {
     "meta": {
       "title": "Privacy Policy",
-      "description": "What data beui.dev and beUI Pro collect, why, who processes it, and how to reach us about it."
+      "description": "What data beui.dev and beUI Pro collect, why, who processes it, how long we keep it, your choices, and how to reach us about it."
     },
     "heading": "Privacy Policy",
     "updated": "Last updated November 15, 2026",
@@ -143,7 +143,7 @@
   "terms": {
     "meta": {
       "title": "Terms of Service",
-      "description": "Terms for using beui.dev, the free beUI library, and beUI Pro licenses, registry tokens and payments."
+      "description": "Terms for using beui.dev and the free beUI library, plus beUI Pro licenses, teams, registry tokens, payments and refunds."
     },
     "heading": "Terms of Service",
     "updated": "Last updated November 15, 2026",
