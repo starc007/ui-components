@@ -129,7 +129,7 @@ const COMPONENT_DATES = {
   "motion/switch": { publishedAt: "2026-05-17", updatedAt: "2026-11-25" },
   "motion/input": { publishedAt: "2026-06-29", updatedAt: "2026-11-24" },
   "motion/select": { publishedAt: "2026-06-28", updatedAt: "2026-11-28" },
-  "motion/combobox": { publishedAt: "2026-08-11", updatedAt: "2026-11-28" },
+  "motion/combobox": { publishedAt: "2026-08-11", updatedAt: "2026-11-29" },
   "motion/multi-select": { publishedAt: "2026-08-29", updatedAt: "2026-11-28" },
   "motion/checkbox": { publishedAt: "2026-06-23", updatedAt: "2026-11-10" },
   "motion/radio": { publishedAt: "2026-06-23", updatedAt: "2026-10-18" },
