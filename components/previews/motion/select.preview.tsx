@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -9,19 +9,30 @@ import {
   SelectValue,
 } from "@/components/motion/select";
 
+const frameworks = [
+  { value: "next", label: "Next.js" },
+  { value: "remix", label: "Remix" },
+  { value: "astro", label: "Astro" },
+  { value: "vite", label: "Vite" },
+];
+
 export function SelectPreview() {
   const [value, setValue] = useState("next");
+  const triggerId = useId();
+  const label = frameworks.find((framework) => framework.value === value)?.label ?? "Pick a framework";
   return (
-    <div className="w-56">
+    <div className="grid w-56 gap-1">
+      <label htmlFor={triggerId} className="cursor-pointer text-sm">Framework</label>
       <Select sound value={value} onValueChange={setValue}>
-        <SelectTrigger>
+        <SelectTrigger id={triggerId} aria-label={`Framework: ${label}`}>
           <SelectValue placeholder="Pick a framework" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="next">Next.js</SelectItem>
-          <SelectItem value="remix">Remix</SelectItem>
-          <SelectItem value="astro">Astro</SelectItem>
-          <SelectItem value="vite">Vite</SelectItem>
+          {frameworks.map((framework) => (
+            <SelectItem key={framework.value} value={framework.value}>
+              {framework.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>
