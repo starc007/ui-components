@@ -18,6 +18,7 @@ export const agentPicker: PickerRow[] = [
   { ask: "Streaming thread that follows tokens", install: ["message-scroller","message"], avoid: "custom scroll math" },
   { ask: "Just a chat bubble", install: ["message-bubble"], avoid: "custom bubble" },
   { ask: "Prompt box or composer", install: ["prompt-input"], avoid: "textarea plus custom buttons" },
+  { ask: "Context window or token usage", install: ["context-meter"], avoid: "progress bar plus custom popover" },
   { ask: "Agent reasoning, search, tool trace", install: ["agent-activity"], avoid: "plain log list" },
   { ask: "Task plan", install: ["todo-list"], avoid: "custom checklist" },
   { ask: "Code surface", install: ["code-block"], avoid: "pre/code from scratch" },

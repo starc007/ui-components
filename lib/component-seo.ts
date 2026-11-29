@@ -409,6 +409,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free animated AI voice orb for React: a liquid shader sphere that reacts to microphone or audio levels, for voice agent UIs. Custom colors, reduced motion support.",
   },
+  "context-meter": {
+    title: "React Context Window Meter for AI Chat Apps",
+    description:
+      "Free React context meter for AI chat: a token usage pill morphs into a breakdown by segment, warns near the limit and offers Compact. shadcn install.",
+  },
   "voice-note": {
     title: "React Voice Note Recorder for Chat and AI Apps",
     description:

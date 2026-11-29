@@ -2329,6 +2329,33 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "context-meter": {
+    overview:
+      "Context Meter is a React context window indicator for AI chat and agent apps, built with Framer Motion. A small pill with a ring and percentage sits in the composer, and the ring fills as the conversation grows. Press it and the pill itself grows into the panel, no separate dropdown: a token total, a segmented bar and a row per segment (system prompt, tools, files, messages) with its share and what is still free. It folds back into the pill on close. Near the limit the ring turns to the warning color, then danger, and an optional Compact button lets people free up space. The counting is yours: pass the segments and the window size, and shrink the segments when you compact. The panel renders in place over the page, so give it room in any parent that clips overflow.",
+    useWhen: [
+      "An AI chat or coding agent should show how close a conversation is to the model's context limit.",
+      "People need to see what is taking up the context, such as attached files or tool definitions.",
+      "An app compacts or summarizes long conversations and wants a clear place to offer it.",
+    ],
+    accessibility:
+      "The pill is a real button whose name gives the percentage and the token counts, with aria-expanded for the panel it controls. Opened from the keyboard, the panel appears at once and focus moves to its header, which closes it again; Escape and an outside press close it too, and focus returns to the pill. Crossing into warning or danger is announced once in a polite live region, not on every change. The ring and bar are hidden from assistive technology because the rows carry the same numbers as text. With reduced motion the pill opens without the morph and the ring and bar jump to their new values.",
+    faq: [
+      {
+        question: "Does it count tokens?",
+        answer:
+          "No. Count tokens with your model provider's tokenizer or usage data, and pass each part as a segment with its token count. The meter adds them up against limit.",
+      },
+      {
+        question: "How does Compact work?",
+        answer:
+          "Pass onCompact to show the button. Run your summary or trimming there, set compacting while it runs, and pass the smaller segments when it finishes. The ring and bar drain to the new size.",
+      },
+      {
+        question: "Can I change when it warns?",
+        answer: "Yes. Set warnAt and dangerAt as shares of the window, for example 0.7 and 0.9.",
+      },
+    ],
+  },
   "voice-note": {
     overview:
       "Voice Note is a React voice message recorder for chat and AI apps, built with Framer Motion. A mic button opens into a recording bar with discard, a recording dot and timer, a live waveform and send. The bar springs out of the mic's own circle to both sides at once, and sending folds it back into the centre, where the mic briefly shows a check. It morphs with a clip, so its width never animates and nothing around it shifts. The recording itself is yours: start your recorder in onRecordStart and pass the input level in, and the waveform moves with the voice.",
