@@ -29,6 +29,7 @@ import {
 import { createPortal } from "react-dom";
 import { MENU_ITEM_CLASS, MenuItemHighlight } from "@/components/motion/menu/menu-item-highlight";
 import { usePopoverPortalPosition } from "@/components/motion/popover-position";
+import type { ControlAttributes } from "@/lib/control-attributes";
 import { EASE_OUT } from "@/lib/ease";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";
 import { type ListboxRow, useListbox } from "@/lib/hooks/use-listbox";
@@ -103,7 +104,9 @@ interface SelectContextValue {
   instant: boolean;
   reduce: boolean;
   progress: MotionValue<number>;
+  defaultTriggerId: string;
   triggerId: string;
+  setTriggerId: (id: string) => void;
   listId: string;
   disabled: boolean;
   placement: Placement;
@@ -172,6 +175,8 @@ export function Select({
 }: SelectProps) {
   const reduce = useReducedMotion() ?? false;
   const baseId = useId();
+  const defaultTriggerId = `${baseId}-trigger`;
+  const [triggerId, setTriggerId] = useState(defaultTriggerId);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -229,7 +234,7 @@ export function Select({
   // Keyboard closes restore focus synchronously so Tab can continue from it.
   const close = useCallback(
     (quiet = false, now = false, pointerPick = false) => {
-      const trigger = document.getElementById(`${baseId}-trigger`);
+      const trigger = document.getElementById(triggerId);
       const panel = document.getElementById(`${baseId}-list`);
       const active = document.activeElement;
       if (
@@ -242,7 +247,7 @@ export function Select({
       }
       setOpen(false, quiet, now);
     },
-    [baseId, setOpen],
+    [baseId, triggerId, setOpen],
   );
 
   const select = useCallback(
@@ -305,7 +310,9 @@ export function Select({
       instant,
       reduce,
       progress,
-      triggerId: `${baseId}-trigger`,
+      defaultTriggerId,
+      triggerId,
+      setTriggerId,
       listId: `${baseId}-list`,
       disabled,
       placement,
@@ -327,6 +334,8 @@ export function Select({
       reduce,
       progress,
       baseId,
+      defaultTriggerId,
+      triggerId,
       disabled,
       placement,
     ],
@@ -341,14 +350,30 @@ export function Select({
   );
 }
 
-export interface SelectTriggerProps {
+export interface SelectTriggerProps extends Omit<
+  ControlAttributes,
+  "aria-controls" | "aria-expanded" | "aria-haspopup"
+> {
   /** Classes merged onto the trigger button. */
   className?: string;
+  /** Id for the trigger button and the listbox's label reference. Default: a generated id */
+  id?: string;
+  /** Accessible name that replaces the trigger text. Include the visible value or placeholder. */
+  "aria-label"?: string;
+  /** Space-separated ids of elements that name the trigger, taking precedence over aria-label. */
+  "aria-labelledby"?: string;
   children: ReactNode;
 }
 
-export function SelectTrigger({ className, children }: SelectTriggerProps) {
+export function SelectTrigger({ className, id: idProp, children, ...attributes }: SelectTriggerProps) {
   const ctx = useSelectContext("SelectTrigger");
+  const { defaultTriggerId, setTriggerId } = ctx;
+  const id = idProp || defaultTriggerId;
+  // The content is a sibling. Publish the mounted trigger's id before paint
+  // so its label reference, placement and focus return all use the same id.
+  useLayoutEffect(() => {
+    setTriggerId(id);
+  }, [id, setTriggerId]);
   const isTop = ctx.placement === "top";
   // The edge facing the panel flattens while the panel is attached to it and
   // rounds back as the panel pulls away - the two pinch apart - on the same
@@ -363,9 +388,10 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
   );
   return (
     <motion.button
+      {...attributes}
       ref={ctx.triggerRef}
       type="button"
-      id={ctx.triggerId}
+      id={id}
       disabled={ctx.disabled}
       aria-haspopup="listbox"
       aria-expanded={ctx.open}
@@ -476,11 +502,14 @@ export function SelectContent({ className, children }: SelectContentProps) {
     (reason: DismissReason) => (reason === "escape" ? close(false, true) : setOpen(false)),
     [close, setOpen],
   );
-  // The panel portals to the body, so a press inside it is not outside. This
-  // must run before `useListbox`: its effect registers the open layer, and a
-  // dialog's focus trap pulls focus back from a panel it doesn't know yet.
+  // The panel portals to the body, so a press inside it is not outside. A
+  // linked label activates the trigger, even when it sits outside the Select.
+  // This must run before `useListbox`: its effect registers the open layer,
+  // and a dialog's focus trap pulls focus back from a panel it doesn't know yet.
   useDismiss(open, dismiss, ctx.rootRef, {
-    ignore: (target) => Boolean(panelRef.current?.contains(target)),
+    ignore: (target) =>
+      Boolean(panelRef.current?.contains(target)) ||
+      target.closest("label")?.control?.id === ctx.triggerId,
   });
 
   const { activeId, onKeyDown, moveTo } = useListbox({

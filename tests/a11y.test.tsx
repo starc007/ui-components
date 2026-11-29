@@ -143,7 +143,7 @@ const liquidActions = [
   { id: "note", label: "New note" },
 ];
 
-const cases: Array<[name: string, render: () => ReactElement]> = [
+const cases: Array<[name: string, render: () => ReactElement, verify?: () => void]> = [
   [
     "AdaptiveStepper",
     () => (
@@ -682,6 +682,16 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
       <Switch checked={false} onCheckedChange={() => {}} label="Email notifications" />
     ),
   ],
+  [
+    "Switch with an external label",
+    () => (
+      <div>
+        <label htmlFor="account-updates">Account updates</label>
+        <Switch id="account-updates" checked={false} onCheckedChange={() => {}} />
+      </div>
+    ),
+    () => { screen.getByRole("switch", { name: "Account updates" }); },
+  ],
   ["AnimatedBadge", () => <AnimatedBadge status="success">Live</AnimatedBadge>],
   [
     "AnimatedSidebar expanded",
@@ -782,6 +792,26 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
     ),
   ],
   [
+    "Select open with a custom trigger id",
+    () => (
+      <Select defaultOpen>
+        <SelectTrigger id="delivery-speed" aria-label="Delivery: Standard">
+          Standard
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="standard">Standard</SelectItem>
+          <SelectItem value="express">Express</SelectItem>
+        </SelectContent>
+      </Select>
+    ),
+    () => {
+      const list = screen.getByRole("listbox");
+      expect(list.getAttribute("aria-labelledby")).toBe(
+        screen.getByRole("button", { name: "Delivery: Standard" }).id,
+      );
+    },
+  ],
+  [
     "MorphingModal closed",
     () => (
       <MorphingModal viewId={null} onClose={() => {}}>
@@ -851,6 +881,32 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
     "Checkbox",
     () => <Checkbox checked={false} onCheckedChange={() => {}} label="Accept terms" />,
   ],
+  [
+    "Checkbox with external name and validation",
+    () => (
+      <div>
+        <span id="backup-copy-label">Save a backup copy</span>
+        <Checkbox
+          checked={false}
+          onCheckedChange={() => {}}
+          aria-labelledby="backup-copy-label"
+          aria-required="true"
+          aria-invalid="true"
+          aria-describedby="backup-copy-error"
+          description="Store an extra copy of the file."
+        />
+        <p id="backup-copy-error">Select this option to continue.</p>
+      </div>
+    ),
+    () => {
+      const checkbox = screen.getByRole("checkbox", {
+        name: "Save a backup copy",
+        description: "Select this option to continue. Store an extra copy of the file.",
+      });
+      expect(checkbox.getAttribute("aria-required")).toBe("true");
+      expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+    },
+  ],
   ["Input", () => <Input label="Email" type="email" />],
   [
     "RadioGroup",
@@ -860,6 +916,26 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
         <RadioGroupItem value="b" label="Option B" />
       </RadioGroup>
     ),
+  ],
+  [
+    "RadioGroup with a named and described option",
+    () => (
+      <RadioGroup defaultValue="basic" aria-label="Plan">
+        <RadioGroupItem
+          value="basic"
+          label="Basic"
+          description="One workspace."
+          aria-label="Basic, current plan"
+        />
+        <RadioGroupItem value="plus" label="Plus" />
+        <label htmlFor="reports-plan">Reports</label>
+        <RadioGroupItem id="reports-plan" value="reports" description="Monthly summary." />
+      </RadioGroup>
+    ),
+    () => {
+      screen.getByRole("radio", { name: "Basic, current plan", description: "One workspace." });
+      screen.getByRole("radio", { name: "Reports", description: "Monthly summary." });
+    },
   ],
   [
     "ScrollReveal",
@@ -1061,16 +1137,17 @@ describe("accessibility", () => {
     });
   }
 
-  for (const [name, renderCase] of cases) {
+  for (const [name, renderCase, verify] of cases) {
     test(`${name} has no axe violations`, async () => {
       render(<main>{renderCase()}</main>);
+      verify?.();
       let results: Awaited<ReturnType<typeof axe>> | undefined;
       await act(async () => {
         // The open select panel portals to the body, outside the main
         // landmark, as it does on a real page.
         results = await axe(
           document.body,
-          name === "Select open" ? { rules: { region: { enabled: false } } } : undefined,
+          name.startsWith("Select open") ? { rules: { region: { enabled: false } } } : undefined,
         );
       });
       if (!results) throw new Error("Accessibility audit did not complete");

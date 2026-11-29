@@ -957,7 +957,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A pricing card or form needs a compact toggle, such as switching on an add-on or annual billing.",
     ],
     accessibility:
-      "The switch renders a real button with the switch role and an aria-checked state, so screen readers announce it as on or off, and Space or Enter toggles it. Pass label to render a visible label tied to the button, or ariaLabel when the switch has no visible text. With reduced motion enabled, the thumb moves without its spring, and the press squish and disabled shake are skipped.",
+      "The switch renders a real button with the switch role and an aria-checked state, so screen readers announce it as on or off, and Space or Enter toggles it. Pass label to render a visible label, or set id and connect your own label with htmlFor. Use aria-label to supply a name. The existing ariaLabel prop remains a fallback. Switch forwards extra ARIA and data attributes to the button. With reduced motion enabled, the thumb moves without its spring, and the press squish and disabled shake are skipped.",
     faq: [
       {
         question: "How do I make an animated toggle switch in React?",
@@ -1015,7 +1015,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A product page or card wants a select that grows into its menu instead of opening a separate floating panel.",
     ],
     accessibility:
-      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. When the list is taller than the room beside the trigger, the panel caps its height and the options scroll inside it, and keyboard focus follows the active option through that scroll. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
+      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. When you set a custom trigger id, an initially open panel links to it as the trigger mounts. SelectTrigger forwards ARIA and data attributes to the button. Use id to connect an external label, or pass aria-label with the visible value or placeholder included in the name. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. When the list is taller than the room beside the trigger, the panel caps its height and the options scroll inside it, and keyboard focus follows the active option through that scroll. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
     faq: [
       {
         question: "How do I make a custom animated select in React?",
@@ -1102,7 +1102,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A settings page lists independent options, each with a short description under its label.",
     ],
     accessibility:
-      "The checkbox is a button with the checkbox role and aria-checked, which reports mixed for the indeterminate state, and Space or Enter toggles it. The label names the control, the description is announced as its description rather than part of the name, and aria-describedby can link an external message such as a form error. With reduced motion enabled, the mark appears without drawing or scaling and the press effect is removed.",
+      "The checkbox is a button with the checkbox role and aria-checked, which reports mixed for the indeterminate state, and Space or Enter toggles it. Use label, an external label linked with id, aria-label or aria-labelledby to name the control. The description stays separate from the name. Use aria-describedby to include an external message alongside it. Checkbox forwards extra ARIA and data attributes to the button. With reduced motion enabled, the mark appears without drawing or scaling and the press effect is removed.",
     faq: [
       {
         question: "How do I make an animated checkbox in React?",
@@ -1131,7 +1131,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A preferences panel picks a single mode, such as light, dark or system theme.",
     ],
     accessibility:
-      "The group has the radiogroup role and each option is a button with the radio role and aria-checked, so screen readers announce which option is selected. The group is a single Tab stop: arrow keys move between options and select them, and Space or Enter selects the focused one. Pass aria-label or aria-labelledby to name the group. Pass aria-required, aria-invalid and aria-describedby to mark a required group, flag a missing choice and link its error message; the group carries them, not the options. Descriptions are announced as descriptions rather than as part of the option name. With reduced motion enabled, the dot moves to the new option without gliding and the press effect is removed.",
+      "The group has the radiogroup role and each option is a button with the radio role and aria-checked, so screen readers announce which option is selected. The group is a single Tab stop: arrow keys move between options and select them, and Space or Enter selects the focused one. Pass aria-label or aria-labelledby to name the group. Pass aria-required, aria-invalid and aria-describedby to mark a required group, flag a missing choice and link its error message; the group carries them, not the options. On RadioGroupItem, aria-label and aria-labelledby can override the built-in option name while keeping its description separate. Include the visible text in a custom name. You can also link an external label to the item id. Extra ARIA and data attributes reach the radio button. With reduced motion enabled, the dot moves to the new option without gliding and the press effect is removed.",
     faq: [
       {
         question: "How do I make an animated radio group in React?",

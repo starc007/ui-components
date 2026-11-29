@@ -2,6 +2,7 @@
 
 import { animate, motion, MotionConfig, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import type { ControlAttributes } from "@/lib/control-attributes";
 import { useSound } from "@/lib/sound";
 import { toggleOffSound, toggleOnSound } from "@/lib/sounds/toggle";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 // Heavy, deliberate thumb - high mass keeps the travel weighty without wobble.
 const THUMB_SPRING = { type: "spring", stiffness: 800, damping: 80, mass: 4 } as const;
 
-export interface SwitchProps {
+export interface SwitchProps extends Omit<ControlAttributes, "aria-checked"> {
   /** Whether the switch is on. */
   checked: boolean;
   /** Called with the new state when the switch is toggled. */
@@ -18,8 +19,12 @@ export interface SwitchProps {
   disabled?: boolean;
   /** Visible text beside the switch, also its accessible name. */
   label?: string;
-  /** Accessible name when there is no visible `label`. */
+  /** Legacy accessible name used when aria-label is omitted or empty. */
   ariaLabel?: string;
+  /** Id for the switch button. Default: a generated id */
+  id?: string;
+  /** Accessible name that takes precedence over ariaLabel. Include the visible label text. */
+  "aria-label"?: string;
   /** Play a rising blip on, a falling one off. Off by default; a `SoundProvider` can mute it app-wide. */
   sound?: boolean;
   /** Classes merged onto the root element. */
@@ -31,11 +36,15 @@ export function Switch({
   onCheckedChange,
   disabled,
   label,
-  ariaLabel,
+  ariaLabel: legacyAriaLabel,
+  id: idProp,
+  "aria-label": ariaLabel,
   sound = false,
   className,
+  ...attributes
 }: SwitchProps) {
-  const id = useId();
+  const autoId = useId();
+  const id = idProp || autoId;
   const playOn = useSound(toggleOnSound, { enabled: sound });
   const playOff = useSound(toggleOffSound, { enabled: sound });
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -60,11 +69,12 @@ export function Switch({
     <MotionConfig transition={reduce ? { duration: 0 } : THUMB_SPRING}>
       <span className={cn("inline-flex items-center gap-3", className)}>
         <motion.button
+          {...attributes}
           id={id}
           type="button"
           role="switch"
           aria-checked={checked}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel?.trim() ? ariaLabel : legacyAriaLabel}
           disabled={disabled}
           onClick={() => {
             if (disabled) return;
