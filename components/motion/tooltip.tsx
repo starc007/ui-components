@@ -112,11 +112,11 @@ function useTooltipContext(part: string) {
 
 export interface TooltipRootProps {
   children?: ReactNode;
-  /** Whether the tooltip is shown, for controlled use. */
+  /** Whether to show the tooltip in controlled use. An inert anchor keeps it hidden. */
   open?: boolean;
   /** Whether the tooltip starts shown when uncontrolled. Default: false */
   defaultOpen?: boolean;
-  /** Called with the new state when the tooltip shows or hides. */
+  /** Called when the tooltip requests to show or hide, including when its anchor becomes inert. */
   onOpenChange?: (open: boolean) => void;
   /** Delay before showing on hover (ms). Keyboard focus shows immediately. */
   delay?: number;
@@ -155,7 +155,9 @@ function TooltipRoot({
   const delay = delayProp ?? timing.delay;
   const closeDelay = closeDelayProp ?? timing.closeDelay;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
+  const requestedOpen = controlledOpen ?? uncontrolledOpen;
+  const [anchorInert, setAnchorInert] = useState(false);
+  const open = requestedOpen && !anchorInert;
   // Keyboard focus and a warm toolbar show the label at once; animating
   // something seen this often only makes it feel slow.
   const [instant, setInstant] = useState(false);
@@ -178,11 +180,19 @@ function TooltipRoot({
   });
 
   // Everything the event listeners read, current without re-binding them.
-  const latest = useRef({ open, delay, closeDelay, disabled, empty, onOpenChange, controlled: false });
+  const latest = useRef({
+    open: requestedOpen,
+    delay,
+    closeDelay,
+    disabled,
+    empty,
+    onOpenChange,
+    controlled: false,
+  });
   useLayoutEffect(() => {
     anchorObject.current = anchor;
     latest.current = {
-      open,
+      open: requestedOpen,
       delay,
       closeDelay,
       disabled,
@@ -221,7 +231,11 @@ function TooltipRoot({
     (now = false) => {
       clearTimers();
       stopGrace();
-      if (latest.current.disabled || latest.current.empty) return;
+      if (
+        latest.current.disabled ||
+        latest.current.empty ||
+        anchorObject.current?.closest("[inert]")
+      ) return;
       // The label being replaced leaves at once, so two never show together.
       if (current && current !== self.current) current.close();
       current = self.current;
@@ -248,9 +262,49 @@ function TooltipRoot({
     self.current.close = () => finish(true);
   }, [finish]);
 
+  useLayoutEffect(() => {
+    if (!requestedOpen || !anchor) {
+      setAnchorInert(false);
+      return;
+    }
+    // Inerting the anchor need not move the pointer. Close even if a pointer
+    // corridor or close delay would otherwise keep the portaled label visible.
+    let wasInert: boolean | undefined;
+    const check = () => {
+      const isInert = Boolean(anchor.closest("[inert]"));
+      if (isInert === wasInert) return;
+      wasInert = isInert;
+      setAnchorInert(isInert);
+      if (isInert) finish(true);
+    };
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => record.type === "childList")) observeAncestors();
+      check();
+    });
+    const observeAncestors = () => {
+      observer.disconnect();
+      observer.observe(anchor, { attributes: true, attributeFilter: ["inert"] });
+      for (let parent = anchor.parentElement; parent; parent = parent.parentElement) {
+        observer.observe(parent, { attributes: true, attributeFilter: ["inert"], childList: true });
+      }
+      // A detached external anchor can reattach outside its old ancestry.
+      if (!anchor.isConnected) {
+        observer.observe(anchor.ownerDocument, { childList: true, subtree: true });
+      }
+    };
+    observeAncestors();
+    check();
+    return () => observer.disconnect();
+  }, [anchor, requestedOpen, finish]);
+
   const requestOpen = useCallback(() => {
     clearTimers();
-    if (latest.current.open || latest.current.disabled || latest.current.empty) return;
+    if (
+      latest.current.open ||
+      latest.current.disabled ||
+      latest.current.empty ||
+      anchorObject.current?.closest("[inert]")
+    ) return;
     // Warm: another label is still showing (the pointer is crossing to this
     // one), or one closed a moment ago. Either way, skip the delay and the fade.
     const warm =
@@ -347,6 +401,8 @@ function TooltipRoot({
       if (trigger.contains(event.relatedTarget as Node | null)) return;
       const fromKeyboard = keyboardFocus;
       keyboardFocus = false;
+      // The inert observer owns this close, even when focus moves first.
+      if (trigger.closest("[inert]")) return;
       finish(fromKeyboard);
     };
 
