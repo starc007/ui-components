@@ -45,6 +45,9 @@ export const previews: Record<string, ComponentType> = {
   "agents/voice-note": dynamic(() =>
     import("./agents/voice-note.preview").then((m) => m.VoiceNotePreview),
   ),
+  "agents/context-meter": dynamic(() =>
+    import("./agents/context-meter.preview").then((m) => m.ContextMeterPreview),
+  ),
   "motion/sortable-stack": dynamic(() =>
     import("./motion/sortable-stack.preview").then((m) => m.SortableListPreview),
   ),

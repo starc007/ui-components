@@ -167,6 +167,7 @@ export const componentSummaries: Record<string, string> = {
   "click-burst": "A burst of stars and dots from wherever you click.",
   "voice-orb": "A breathing liquid orb that reacts to voice level.",
   "voice-note": "A mic button that opens into a recording bar with a live waveform.",
+  "context-meter": "A ring that shows how full an AI chat's context window is.",
   "message-bubble":
     "Chat bubbles with tones, grouping, avatars and show-more content.",
   message: "Conversation rows with grouped bubbles that pop in when sent.",

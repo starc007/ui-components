@@ -2389,6 +2389,16 @@ export const registry: CategoryEntry[] = [
         keywords: ["voice note react", "voice message recorder", "audio recording button", "voice input chat", "record voice ui"],
       },
       {
+        slug: "context-meter",
+        name: "Context Meter",
+        description:
+          "A pill with a ring that shows how much of a model's context window a chat uses. The pill itself morphs into a breakdown by segment with what is left, turns to warning and danger colors near the limit, and offers a Compact action. The app counts the tokens.",
+        file: "components/agents/context-meter.tsx",
+        badge: "new",
+        launchedAt: "2026-11-29",
+        keywords: ["context window meter", "token usage indicator", "llm context usage", "ai chat token counter", "context compaction ui"],
+      },
+      {
         slug: "message-bubble",
         name: "Message Bubble",
         guide: agentGuides["message-bubble"],

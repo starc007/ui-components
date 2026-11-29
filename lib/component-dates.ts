@@ -102,6 +102,7 @@ const COMPONENT_DATES = {
   "motion/arc-picker": { publishedAt: "2026-10-04", updatedAt: "2026-11-25" },
   "agents/voice-orb": { publishedAt: "2026-10-04", updatedAt: "2026-11-10" },
   "agents/voice-note": { publishedAt: "2026-11-25", updatedAt: "2026-11-28" },
+  "agents/context-meter": { publishedAt: "2026-11-29", updatedAt: "2026-11-29" },
   "motion/sortable-stack": { publishedAt: "2026-10-02", updatedAt: "2026-11-10" },
   "motion/image-viewer": { publishedAt: "2026-10-02", updatedAt: "2026-11-24" },
   "motion/date-range-picker": { publishedAt: "2026-10-02", updatedAt: "2026-11-28" },

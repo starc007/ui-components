@@ -58,6 +58,7 @@ The live registry is the source of truth. Use the table below only to resolve co
 | Streaming thread that follows tokens | `message-scroller`, `message` | custom scroll math |
 | Just a chat bubble | `message-bubble` | custom bubble |
 | Prompt box or composer | `prompt-input` | textarea plus custom buttons |
+| Context window or token usage | `context-meter` | progress bar plus custom popover |
 | Agent reasoning, search, tool trace | `agent-activity` | plain log list |
 | Task plan | `todo-list` | custom checklist |
 | Code surface | `code-block` | pre/code from scratch |
