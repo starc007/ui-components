@@ -19,8 +19,8 @@ import { componentDates } from "@/lib/component-dates";
 import { categoryPath, componentPath, nativeComponentPath } from "@/lib/component-paths";
 import { componentSeo } from "@/lib/component-seo";
 import { componentSummaries } from "@/lib/component-summaries";
-import { type HighlightedCode, highlight } from "@/lib/highlight";
-import { buildManualInstall } from "@/lib/manual-install";
+import { sourceBundle, sourceRef } from "@/lib/source-bundle";
+import { prepareSources, preloadVisibleSources } from "@/lib/source-file-fn";
 import { findNativeComponent } from "@/lib/native";
 import { Link } from "@/lib/navigation";
 import { getComponentProps } from "@/lib/props-extractor";
@@ -31,9 +31,8 @@ import {
   componentKeywords,
   relatedComponents,
 } from "@/lib/seo";
-import { pageUrlFor, withSignature } from "@/lib/signature";
+import { pageUrlFor } from "@/lib/signature";
 import { soundApiDocs } from "@/lib/sound-api-docs";
-import { readSourceFile } from "@/lib/source-files";
 import { variantCopy } from "@/lib/variant-copy";
 import { isSplitPage, variantPath } from "@/lib/variant-pages";
 import { CreditLink } from "./component-page/credit-link";
@@ -45,6 +44,7 @@ import type {
   ComponentPageInput,
   CreditGroup,
   ExampleData,
+  SourceView,
   VariantCardData,
 } from "./component-page/types";
 import { VariantCard } from "./component-page/variant-card";
@@ -94,34 +94,44 @@ export const getComponentPage = createServerFn({ method: "GET" })
     for (const [index, example] of (split ? [] : (comp.examples ?? [])).entries()) {
       const usageFile = example.usageFile ?? example.previewFile;
       const showApi = !examplesShareSource || index === (comp.examples?.length ?? 0) - 1;
-      const [source, usage, manual] = await Promise.all([
-        readSourceFile(example.file).then((code) =>
-          highlight(withSignature(code, example.file, pageUrl), { filename: example.file }),
-        ),
-        readSourceFile(usageFile).then((code) => highlight(code, { filename: usageFile })),
-        example.installSlug ? buildManualInstall(cat.slug, example.installSlug) : null,
+      const [usage, bundle] = await Promise.all([
+        sourceRef(usageFile),
+        sourceBundle({
+          category: cat.slug,
+          installSlug: example.installSlug ?? comp.slug,
+          mainFile: example.file,
+          pageUrl,
+        }),
       ]);
       examples.push({
         example,
-        source,
         usage,
+        bundle,
         propsDocs: showApi ? getComponentProps(example.file) : [],
-        manual,
       });
     }
 
-    let main: { source: HighlightedCode; usage: HighlightedCode } | null = null;
+    let main: SourceView | null = null;
     if (!comp.examples?.length) {
       const usageFile = comp.usageFile ?? `components/previews/${category}/${slug}.preview.tsx`;
-      const [source, usage] = await Promise.all([
-        readSourceFile(comp.file).then((code) =>
-          highlight(withSignature(code, comp.file, pageUrl), { filename: comp.file }),
-        ),
-        readSourceFile(usageFile).then((code) => highlight(code, { filename: usageFile })),
+      const [usage, bundle] = await Promise.all([
+        sourceRef(usageFile),
+        sourceBundle({ category: cat.slug, installSlug: comp.slug, mainFile: comp.file, pageUrl }),
       ]);
-      main = { source, usage };
+      main = { usage, bundle };
     }
     const hasVariantInstallCommands = split || examples.some(({ example }) => example.installSlug);
+    // The page-level install: the main component, or the one component its
+    // examples share.
+    const manual = hasVariantInstallCommands
+      ? null
+      : (main?.bundle ??
+        (await sourceBundle({ category: cat.slug, installSlug: comp.slug, mainFile: comp.file, pageUrl })));
+    await prepareSources([
+      ...examples.flatMap(({ usage, bundle }) => [usage, ...bundle.files]),
+      ...(main ? [main.usage, ...main.bundle.files] : []),
+      ...(manual ? manual.files : []),
+    ]);
 
     const related: RelatedItem[] = relatedComponents(cat.slug, comp.slug, 3);
 
@@ -176,7 +186,7 @@ export const getComponentPage = createServerFn({ method: "GET" })
       pageCredit: pageCredit ?? null,
       creditGroups,
       main,
-      manual: hasVariantInstallCommands ? null : await buildManualInstall(cat.slug, comp.slug),
+      manual,
       hasVariantInstallCommands,
       propsDocs: comp.examples?.length
         ? []
@@ -195,6 +205,7 @@ export type ComponentPageData = NonNullable<Awaited<ReturnType<typeof getCompone
 export async function loadComponentPage(input: ComponentPageInput) {
   const data = await getComponentPage({ data: input });
   if (!data) throw notFound();
+  await preloadVisibleSources([...data.examples, ...(data.main ? [data.main] : [])]);
   return data;
 }
 
@@ -275,7 +286,7 @@ export function ComponentPage({ data }: { data: ComponentPageData }) {
             </AnchorHeading>
             <p className="mt-1 text-sm text-muted-foreground">{t("installDescription")}</p>
             <div className="mt-3">
-              <InstallBlock slug={comp.slug} manual={data.manual} />
+              <InstallBlock slug={comp.slug} bundle={data.manual} />
             </div>
           </div>
         </section>

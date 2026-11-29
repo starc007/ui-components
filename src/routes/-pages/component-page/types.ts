@@ -1,16 +1,15 @@
-import type { HighlightedCode } from "@/lib/highlight";
-import type { ManualInstallData } from "@/lib/manual-install";
 import type { ComponentPropsDoc } from "@/lib/props-extractor";
 import type { ComponentCredit, ComponentExample } from "@/lib/registry";
+import type { SourceBundle, SourceRef } from "@/lib/source-cache";
 
 export type ComponentPageInput = { category: string; slug: string };
 
-export type ExampleData = {
+/** The code under a preview: its usage file and everything it installs. */
+export type SourceView = { usage: SourceRef; bundle: SourceBundle };
+
+export type ExampleData = SourceView & {
   example: ComponentExample;
-  source: HighlightedCode;
-  usage: HighlightedCode;
   propsDocs: ComponentPropsDoc[];
-  manual: ManualInstallData | null;
 };
 
 export type CreditGroup = { credit: ComponentCredit; examples: ComponentExample[] };

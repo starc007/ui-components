@@ -10,7 +10,7 @@ import type { ExampleData } from "./types";
 
 export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCredit: boolean }) {
   const t = useTranslations("Docs.component");
-  const { example, source, usage, propsDocs, manual } = data;
+  const { example, usage, bundle, propsDocs } = data;
   const Preview = previews[example.previewKey];
 
   return (
@@ -40,7 +40,7 @@ export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCred
           minHeight="min-h-[320px]"
           preview={Preview ? <Preview /> : null}
           usage={usage}
-          source={source}
+          bundle={bundle}
         />
       </div>
       {example.installSlug ? (
@@ -55,7 +55,7 @@ export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCred
             {t("install")}
           </AnchorHeading>
           <div className="mt-3">
-            <InstallBlock slug={example.installSlug} manual={manual} />
+            <InstallBlock slug={example.installSlug} bundle={bundle} />
           </div>
         </div>
       ) : null}

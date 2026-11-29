@@ -17,16 +17,14 @@ import { previews } from "@/components/previews";
 import { getTranslations } from "@/i18n/server";
 import { componentDates } from "@/lib/component-dates";
 import { categoryPath, componentPath, nativeComponentPath } from "@/lib/component-paths";
-import { highlight } from "@/lib/highlight";
-import { buildManualInstall } from "@/lib/manual-install";
+import { sourceBundle, sourceRef } from "@/lib/source-bundle";
+import { prepareSources, preloadVisibleSources } from "@/lib/source-file-fn";
 import { findNativeComponent } from "@/lib/native";
 import { Link } from "@/lib/navigation";
 import { getComponentProps } from "@/lib/props-extractor";
 import { BLOCK_CATEGORIES, findCategory, isInstallable } from "@/lib/registry";
 import { breadcrumbJsonLd, componentJsonLd, componentKeywords, relatedComponents } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
-import { withSignature } from "@/lib/signature";
-import { readSourceFile } from "@/lib/source-files";
 import { variantCopy } from "@/lib/variant-copy";
 import { findVariant, variantPath } from "@/lib/variant-pages";
 import { CreditLink } from "./component-page/credit-link";
@@ -57,13 +55,11 @@ export const getVariantPage = createServerFn({ method: "GET" })
     const pageUrl = `${SITE_URL}${path}`;
 
     const usageFile = example.usageFile ?? example.previewFile;
-    const [source, usage, manual] = await Promise.all([
-      readSourceFile(example.file).then((code) =>
-        highlight(withSignature(code, example.file, pageUrl), { filename: example.file }),
-      ),
-      readSourceFile(usageFile).then((code) => highlight(code, { filename: usageFile })),
-      buildManualInstall(cat.slug, installSlug),
+    const [usage, bundle] = await Promise.all([
+      sourceRef(usageFile),
+      sourceBundle({ category: cat.slug, installSlug, mainFile: example.file, pageUrl }),
     ]);
+    await prepareSources([usage, ...bundle.files]);
 
     // The other variants of the same page, as cards that link to their pages.
     const siblings: RelatedItem[] = (comp.examples ?? [])
@@ -117,9 +113,8 @@ export const getVariantPage = createServerFn({ method: "GET" })
       installSlug,
       path,
       pageUrl,
-      source,
       usage,
-      manual,
+      bundle,
       propsDocs: getComponentProps(example.file),
       siblings,
       related: relatedComponents(cat.slug, comp.slug, 3),
@@ -133,6 +128,7 @@ export type VariantPageData = NonNullable<Awaited<ReturnType<typeof getVariantPa
 export async function loadVariantPage(input: VariantPageInput) {
   const data = await getVariantPage({ data: input });
   if (!data) throw notFound();
+  await preloadVisibleSources([data]);
   return data;
 }
 
@@ -184,7 +180,7 @@ export function VariantPage({ data }: { data: VariantPageData }) {
           minHeight="min-h-[360px]"
           preview={Preview ? <Preview /> : null}
           usage={data.usage}
-          source={data.source}
+          bundle={data.bundle}
         />
       </section>
 
@@ -194,7 +190,7 @@ export function VariantPage({ data }: { data: VariantPageData }) {
         </AnchorHeading>
         <p className="mt-1 text-sm text-muted-foreground">{t("installDescription")}</p>
         <div className="mt-3">
-          <InstallBlock slug={data.installSlug} manual={data.manual} />
+          <InstallBlock slug={data.installSlug} bundle={data.bundle} />
         </div>
       </section>
 
