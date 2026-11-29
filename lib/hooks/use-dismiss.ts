@@ -37,6 +37,12 @@ export interface DismissOptions {
   outsidePress?: boolean;
   /** Return true for an outside target that should *not* dismiss. */
   ignore?: (target: Element) => boolean;
+  /**
+   * Element other overlays treat as part of this layer for outside presses
+   * and focus traps. When set, the layer uses this element alone.
+   * Default: the elements matched by `ref` and `ignore`.
+   */
+  layerRef?: RefObject<HTMLElement | SVGElement | null>;
 }
 
 // preventDefault on pointerdown does not suppress the click that follows, so
@@ -81,6 +87,8 @@ function consumeActivation(source: Event) {
  * Each open dismissal is a layer in `lib/layers.ts`, so only the innermost
  * open overlay answers Escape (a menu inside a drawer closes, the drawer
  * stays), and a drawer's focus trap leaves focus in a menu it portaled out.
+ * Pass `layerRef` when other overlays should recognize a different boundary.
+ * The hook still uses `ref` and `ignore` for its own dismissal checks.
  */
 export function useDismiss(
   open: boolean,
@@ -92,6 +100,7 @@ export function useDismiss(
     focusOutside = false,
     outsidePress = true,
     ignore,
+    layerRef,
   }: DismissOptions = {},
 ) {
   // Read through refs, so a callback rebuilt each render neither re-binds the
@@ -108,7 +117,12 @@ export function useDismiss(
     const inside = (target: Node) =>
       Boolean(ref?.current?.contains(target)) ||
       (target instanceof Element && Boolean(ignoreRef.current?.(target)));
-    const layer: Layer = { contains: inside, escape: dismissOnEscape };
+    const layer: Layer = {
+      contains: layerRef
+        ? (target) => Boolean(layerRef.current?.contains(target))
+        : inside,
+      escape: dismissOnEscape,
+    };
     const closeLayer = openLayer(layer);
     const onKey = (event: KeyboardEvent) => {
       if (!dismissOnEscape || event.key !== "Escape" || !ownsEscape(layer, event)) return;
@@ -142,5 +156,5 @@ export function useDismiss(
       window.removeEventListener("pointerdown", onPointer, true);
       window.removeEventListener("focusin", onFocus);
     };
-  }, [open, ref, behavior, dismissOnEscape, focusOutside, outsidePress]);
+  }, [open, ref, behavior, dismissOnEscape, focusOutside, outsidePress, layerRef]);
 }
