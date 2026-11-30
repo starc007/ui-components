@@ -5,6 +5,8 @@ publishedAt: 2026-11-30
 tags: react, framermotion, accessibility, typescript
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/how-to-build-a-command-palette-in-react-cmdk-47oc
+medium: https://saurra3h.medium.com/how-to-build-a-command-palette-in-react-cmd-k-98db0d3f02fc
 ---
 
 Your app has dozens of actions spread across menus. Power users want one shortcut that gets them anywhere. A react command palette fixes that.
