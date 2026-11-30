@@ -7,7 +7,7 @@ export function CheckboxDescriptionPreview() {
   const [comments, setComments] = useState(true);
   const [mentions, setMentions] = useState(true);
   const [digest, setDigest] = useState(false);
-  const digestLabelId = useId();
+  const digestId = useId();
 
   return (
     <div className="flex w-full max-w-64 flex-col gap-3">
@@ -24,11 +24,13 @@ export function CheckboxDescriptionPreview() {
         description="Whenever someone tags you by name."
       />
       <div className="grid gap-1">
-        <span id={digestLabelId} className="text-sm">Weekly digest</span>
+        <label htmlFor={digestId} className="cursor-pointer text-sm">
+          Weekly digest
+        </label>
         <Checkbox
+          id={digestId}
           checked={digest}
           onCheckedChange={setDigest}
-          aria-labelledby={digestLabelId}
           description="A summary of activity every Monday."
         />
       </div>
