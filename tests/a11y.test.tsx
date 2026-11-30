@@ -942,6 +942,30 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
 ];
 
 describe("accessibility", () => {
+  test("Tooltip removes its accessible description when its trigger becomes inert", async () => {
+    const { container } = render(
+      <main>
+        <div>
+          <Tooltip open content="Change the layout">
+            <button type="button">Layout options</button>
+          </Tooltip>
+        </div>
+      </main>,
+    );
+    const trigger = screen.getByRole("button", { name: "Layout options" });
+    const description = trigger.getAttribute("aria-describedby");
+    expect(description && document.getElementById(description)?.textContent).toBe(
+      "Change the layout",
+    );
+
+    await act(async () => {
+      container.querySelector("main > div")?.setAttribute("inert", "");
+    });
+    expect(trigger.hasAttribute("aria-describedby")).toBe(false);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect((await axe(document.body)).violations).toEqual([]);
+  });
+
   for (const [question, role] of [
     [DESCRIBED_SINGLE, "radio"],
     [DESCRIBED_MULTIPLE, "checkbox"],
