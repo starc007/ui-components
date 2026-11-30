@@ -1029,7 +1029,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "An app needs autocomplete over known values with custom matching, such as searching by aliases or keywords.",
     ],
     accessibility:
-      "ComboboxInput has the combobox role with aria-autocomplete, aria-expanded, aria-controls and aria-activedescendant pointing at the highlighted option, so focus stays in the field while screen readers follow the active row. Arrow Down and Arrow Up open the list and move through options, Home and End jump to the ends, Enter selects, and Escape closes and returns focus to the input. ComboboxEmpty uses the status role so a no-results message is announced. With reduced motion enabled, the list opens without the morph and the highlight jumps between rows.",
+      "ComboboxInput has the combobox role with aria-autocomplete, aria-expanded, aria-controls and aria-activedescendant pointing at the highlighted option, so focus stays in the field while screen readers follow the active row. Arrow Down and Arrow Up open the list and move through options, Home and End jump to the ends, Enter selects, and Escape closes and returns focus to the input. ComboboxEmpty uses the status role so a no-results message is announced. With reduced motion enabled, the list opens without the morph and the highlight jumps between rows. The input defaults to at least 16px on touch-capable devices to prevent iOS Safari from zooming on focus. On touch devices that report no coarse pointer, the touch size applies after hydration.",
     faq: [
       {
         question: "How do I build a searchable select or autocomplete in React?",
