@@ -1341,14 +1341,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   tooltip: {
     overview:
-      "Tooltip is a composable tooltip for React built with Framer Motion and Tailwind CSS. It opens with a subtle scale and fade, places itself on any side and alignment while avoiding the viewport edges, and can draw an arrow toward its trigger. It works with hover, keyboard focus and touch taps, keeps a pointer corridor so you can move onto the tooltip, shows one tooltip at a time, and can follow the cursor for charts.",
+      "Tooltip is a composable tooltip for React built with Framer Motion and Tailwind CSS. It opens with a subtle scale and fade, places itself on any side and alignment while avoiding the viewport edges, and can draw an arrow toward its trigger. It works with hover, keyboard focus and touch taps, keeps a pointer corridor so you can move onto the tooltip, shows one tooltip at a time, and can follow the cursor for charts. A tooltip trigger outside an open menu or popover follows that overlay's normal outside-press behavior.",
     useWhen: [
       "An icon-only toolbar or dock needs labels that appear on hover and keyboard focus.",
       "A form or settings page needs short hints next to fields or controls.",
       "A chart or heatmap needs a readout that follows the cursor or anchors to a hovered cell.",
     ],
     accessibility:
-      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. With reduced motion enabled, the scale is removed and the tooltip only fades.",
+      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. When its trigger sits inside a dialog, Tab and Shift Tab keep cycling through the dialog while the tooltip shows. With reduced motion enabled, the scale is removed and the tooltip only fades.",
     faq: [
       {
         question: "How do I add a tooltip in React?",
@@ -1464,7 +1464,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A gallery or feature grid opens a detail view that should feel like it grows out of the middle of the screen.",
     ],
     accessibility:
-      "The panel has the dialog role with aria-modal, takes a required ariaLabel and an optional ariaDescribedBy, and the trigger exposes aria-haspopup, aria-expanded and aria-controls. On open, focus moves to the first focusable element inside the panel, Tab and Shift Tab stay trapped within it, and page scroll is locked. Escape and a backdrop press close it unless dismissible is false, and focus returns to the trigger afterward. With reduced motion enabled, the center unfold is replaced by a short fade.",
+      "The panel has the dialog role with aria-modal, takes a required ariaLabel and an optional ariaDescribedBy, and the trigger exposes aria-haspopup, aria-expanded and aria-controls. On open, focus moves to the first focusable element inside the panel and page scroll is locked. Tab and Shift Tab cycle inside the panel, including when the close button's tooltip is visible. Escape and a backdrop press close it unless dismissible is false, and focus returns to the trigger afterward. With reduced motion enabled, the center unfold is replaced by a short fade.",
     faq: [
       {
         question: "How do I make a modal dialog in React with Framer Motion?",

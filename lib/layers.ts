@@ -6,7 +6,7 @@
  */
 
 export interface Layer {
-  /** Whether `target` belongs to this layer (its panel, portals, trigger). */
+  /** Whether `target` belongs to this layer for outside presses and focus. */
   contains: (target: Node) => boolean;
   /** True for focus traps and modal scopes, which pull stray focus back. */
   traps?: boolean;
