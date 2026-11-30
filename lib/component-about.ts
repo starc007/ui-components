@@ -1630,7 +1630,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "qr-code": {
     overview:
-      "QR Code is an animated React QR code drawn on canvas in a rounded-dot style, with finder eyes whose corners stay concentric. Instead of fading in, it builds itself, and the eyes move exactly like the dots. Swarm flies every piece in from the origin on a curved path, stretched along its flight, nearest first. Ripple keeps every piece in place and pops it from a round seed as a ring spreads out from the origin. Scan sweeps a soft bar down the code and drops each row into place behind it. Hiding plays the build backwards, a little faster, and pressing again mid-build turns it around from where it is.",
+      "QR Code is an animated React QR code drawn on canvas in a rounded-dot style, with finder eyes whose corners stay concentric. Instead of fading in, it builds itself, and the eyes move exactly like the dots. Swarm flies every piece in from the origin on a curved path, stretched along its flight, nearest first. Ripple keeps every piece in place and pops it from a round seed as a ring spreads out from the origin. Scan sweeps a soft bar down the code and drops each row into place behind it. Smoke sends up soft puffs from below that curl as they rise and condense into crisp dots, bottom row first. Hiding plays the build backwards, a little faster, and pressing again mid-build turns it around from where it is.",
     useWhen: [
       "A share, pay or invite sheet shows a QR code and the moment it appears should feel caused by the button that was pressed.",
       "A device pairing or sign-in screen reveals a code and a plain fade feels too quiet.",
@@ -1642,7 +1642,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       {
         question: "Where do the dots come from?",
         answer:
-          "Swarm starts at the bottom centre and Ripple at the centre; Scan always sweeps from the top. Pass origin as fractions of the canvas, such as { x: 0.5, y: 1 }, to start from where your button sits.",
+          "Swarm starts at the bottom centre and Ripple at the centre; Scan always sweeps from the top and Smoke always rises from below. Pass origin as fractions of the canvas, such as { x: 0.5, y: 1 }, to start from where your button sits.",
       },
       {
         question: "Can I change the size and colours?",

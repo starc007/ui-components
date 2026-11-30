@@ -989,7 +989,7 @@ export const registry: CategoryEntry[] = [
         slug: "qr-code",
         name: "QR Code",
         description:
-          "A rounded-dot QR code on canvas that builds itself piece by piece. Dots and finder eyes fly in on curved paths, pop in behind a spreading ring, or drop in behind a bar sweeping down. Hiding plays the build backwards, and a press mid-build turns it around in place.",
+          "A rounded-dot QR code on canvas that builds itself piece by piece. Dots and finder eyes fly in on curved paths, pop in behind a spreading ring, drop in behind a bar sweeping down, or rise as smoke and condense into place. Hiding plays the build backwards, and a press mid-build turns it around in place.",
         file: "components/motion/qr-code.tsx",
         badge: "new",
         launchedAt: "2026-11-30",

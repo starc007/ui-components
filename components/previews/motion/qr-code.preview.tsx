@@ -10,6 +10,7 @@ const VARIANTS: { value: QrCodeVariant; label: string }[] = [
   { value: "swarm", label: "Swarm" },
   { value: "ripple", label: "Ripple" },
   { value: "scan", label: "Scan" },
+  { value: "smoke", label: "Smoke" },
 ];
 
 export function QrCodePreview() {
