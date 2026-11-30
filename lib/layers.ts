@@ -6,11 +6,7 @@
  */
 
 export interface Layer {
-  /**
-   * Whether `target` belongs to this layer for outside presses and focus.
-   * A tooltip counts only its bubble. Its trigger is a page control, and
-   * the tooltip has no Tab behavior of its own.
-   */
+  /** Whether `target` belongs to this layer for outside presses and focus. */
   contains: (target: Node) => boolean;
   /** True for focus traps and modal scopes, which pull stray focus back. */
   traps?: boolean;

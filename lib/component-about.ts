@@ -1348,7 +1348,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A chart or heatmap needs a readout that follows the cursor or anchors to a hovered cell.",
     ],
     accessibility:
-      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. With reduced motion enabled, the scale is removed and the tooltip only fades.",
+      "The tooltip surface has the tooltip role and is linked to its trigger through aria-describedby. For icon-only controls, asLabel makes the tooltip the trigger's accessible name instead. It opens immediately on keyboard focus but not on mouse focus, toggles on a touch tap, and closes on Escape, blur, a mouse press or a tap elsewhere. When its trigger sits inside a dialog, Tab and Shift Tab keep cycling through the dialog while the tooltip shows. With reduced motion enabled, the scale is removed and the tooltip only fades.",
     faq: [
       {
         question: "How do I add a tooltip in React?",
