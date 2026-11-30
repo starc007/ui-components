@@ -986,6 +986,16 @@ export const registry: CategoryEntry[] = [
         keywords: ["screen transition react", "wave transition", "distortion transition", "success screen animation", "card reveal animation"],
       },
       {
+        slug: "qr-code",
+        name: "QR Code",
+        description:
+          "A rounded-dot QR code on canvas that builds itself piece by piece. Dots and finder eyes fly in on curved paths, pop in behind a spreading ring, or drop in behind a bar sweeping down. Hiding plays the build backwards, and a press mid-build turns it around in place.",
+        file: "components/motion/qr-code.tsx",
+        badge: "new",
+        launchedAt: "2026-11-30",
+        keywords: ["animated qr code react", "qr code component react", "qr code animation", "react qr code generator", "rounded qr code"],
+      },
+      {
         slug: "bouncy-accordion",
         name: "Bouncy Accordion",
         description: "Single-open accordion with weighted spring layout, icon rows and reduced-motion-safe content reveals.",

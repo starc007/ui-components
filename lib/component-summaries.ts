@@ -79,6 +79,7 @@ export const componentSummaries: Record<string, string> = {
   "theme-toggle":
     "Switch themes with a full-page wipe, circle or shutter reveal.",
   "wave-reveal": "A colourful wave that carries one screen into the next.",
+  "qr-code": "A rounded-dot QR code that builds itself dot by dot.",
   "bouncy-accordion":
     "A single-open accordion with weighted, bouncy spring layout.",
   drawer: "A side panel that slides in with a blurred backdrop and scroll lock.",

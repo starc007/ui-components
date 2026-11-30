@@ -1628,6 +1628,29 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
+  "qr-code": {
+    overview:
+      "QR Code is an animated React QR code drawn on canvas in a rounded-dot style, with finder eyes whose corners stay concentric. Instead of fading in, it builds itself, and the eyes move exactly like the dots. Swarm flies every piece in from the origin on a curved path, stretched along its flight, nearest first. Ripple keeps every piece in place and pops it from a round seed as a ring spreads out from the origin. Scan sweeps a soft bar down the code and drops each row into place behind it. Hiding plays the build backwards, a little faster, and pressing again mid-build turns it around from where it is.",
+    useWhen: [
+      "A share, pay or invite sheet shows a QR code and the moment it appears should feel caused by the button that was pressed.",
+      "A device pairing or sign-in screen reveals a code and a plain fade feels too quiet.",
+      "You need a styled, scannable QR code in React with no image or server step.",
+    ],
+    accessibility:
+      "The canvas is an image labelled with the encoded value while the code is shown, and hidden from assistive technology while it is not. It never takes focus; the control that shows it is yours. With reduced motion nothing moves, turns or grows, and the code fades in over 200ms.",
+    faq: [
+      {
+        question: "Where do the dots come from?",
+        answer:
+          "Swarm starts at the bottom centre and Ripple at the centre; Scan always sweeps from the top. Pass origin as fractions of the canvas, such as { x: 0.5, y: 1 }, to start from where your button sits.",
+      },
+      {
+        question: "Can I change the size and colours?",
+        answer:
+          "Set size in px; the dots snap to whole pixels at any size. ink and paper take any CSS colour. Keep the paper light and the ink dark so phone cameras can read it.",
+      },
+    ],
+  },
   "theme-toggle": {
     overview:
       "Theme Toggle is a React dark mode toggle button that repaints the whole page through the View Transition API. The rectangle, circle and circle-blur variants reveal the new theme with a clip-path that grows from a chosen corner, edge or center, and the blinds variant opens the new theme across the screen in slats like a shutter. The sun and moon icon swaps with a blur, and a useThemeToggle hook lets you trigger the same transition from your own control.",
