@@ -270,6 +270,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free React screen transition: a colourful wave leaves the pressed button, bends the card and reveals the next screen. Reduced motion, shadcn install.",
   },
+  "qr-code": {
+    title: "Animated QR Code Component for React",
+    description:
+      "Free React QR code with rounded dots that builds itself on canvas: pieces swarm, ripple, scan or smoke into place. Reduced motion, shadcn install.",
+  },
   "bouncy-accordion": {
     title: "Animated Accordion Component for React",
     description:

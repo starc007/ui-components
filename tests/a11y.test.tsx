@@ -34,6 +34,7 @@ import {
   AdaptiveStepperValue,
 } from "@/components/motion/adaptive-stepper";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
+import { AnimatedQrCode } from "@/components/motion/qr-code";
 import {
   AnimatedSidebar,
   AnimatedSidebarContent,
@@ -938,6 +939,10 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
         errorMessage="That email is already registered."
       />
     ),
+  ],
+  [
+    "AnimatedQrCode shown",
+    () => <AnimatedQrCode value="https://beui.dev" shown variant="ripple" />,
   ],
 ];
 
