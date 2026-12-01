@@ -1573,7 +1573,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "animated-toast-stack": {
     overview:
-      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts.",
+      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, which grows to fit a long title on up to two lines before an ellipsis, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
     useWhen: [
       "A form or settings page confirms a save, then shows an error with a retry action if the request fails.",
       "An upload or export starts with a loading toast that updates in place to success when it finishes.",
@@ -4283,7 +4283,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     "A quota or limit about to be reached.",
     "A confirmation step before a risky action.",
   ]),
-  "notify-sound": soundAbout("Notify Sound", "notifySound", "It is a single small struck bell, with a slow shimmer from a twin tone a few hertz sharp. The beUI Animated Toast Stack plays it for new toasts with the sound prop.", [
+  "notify-sound": soundAbout("Notify Sound", "notifySound", "It is a single small struck bell, with a slow shimmer from a twin tone a few hertz sharp. The beUI Animated Toast Stack plays it for new info and neutral toasts with the sound prop.", [
     "A new message or comment arriving.",
     "A toast or in-app notification appearing.",
     "A reminder or timer going off.",
