@@ -243,7 +243,7 @@ export function DateRangePickerGrid({
                                 }}
                                 onKeyDown={(event) => onKey(event, date)}
                                 className={cn(
-                                  "relative mx-auto flex h-8 w-full max-w-8 items-center justify-center rounded-full text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-30",
+                                  "relative mx-auto flex h-8 w-full max-w-8 items-center justify-center rounded-full text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-30",
                                   endpoint
                                     ? "bg-primary font-medium text-primary-foreground"
                                     : canHover &&

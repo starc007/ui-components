@@ -104,7 +104,7 @@ export function CalendarChoices({
         >
           <span
             className={cn(
-              "inline-flex h-9 min-w-14 items-center justify-center rounded-full px-3 transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-card",
+              "inline-flex h-9 min-w-14 items-center justify-center rounded-full px-3 transition-colors group-focus-visible:ring-2 group-focus-visible:ring-muted-foreground group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-background",
               choice.id === selected
                 ? "bg-primary font-medium text-primary-foreground"
                 : "text-foreground group-hover:bg-muted group-disabled:group-hover:bg-transparent",

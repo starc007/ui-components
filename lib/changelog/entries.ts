@@ -50,7 +50,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, and long toast titles now wrap to two lines instead of being cut off."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes."
       }
     ]
   },

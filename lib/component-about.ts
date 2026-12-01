@@ -178,7 +178,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A toolbar needs a compact segmented control with icons.",
     ],
     accessibility:
-      "Triggers render inside a tablist with the tab role and expose their selected state, and each panel has the tabpanel role labelled by its tab. Arrow keys move between enabled tabs (mirrored in right-to-left layouts), and Home and End jump to the first and last. The sliding indicator and scroll fades are decorative and hidden from assistive technology. With reduced motion enabled, panels switch without their slide.",
+      "Triggers render inside a tablist with the tab role and expose their selected state, and each panel has the tabpanel role labelled by its tab. Arrow keys move between enabled tabs (mirrored in right-to-left layouts), and Home and End jump to the first and last. Keyboard focus shows an outline inside the focused tab, separate from the selection, so a scrolling tab list never clips it. The sliding indicator and scroll fades are decorative and hidden from assistive technology. With reduced motion enabled, panels switch without their slide.",
     faq: [
       {
         question: "How do I make animated tabs in React with Framer Motion?",
@@ -589,7 +589,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A leave request, invoice or report form needs a bounded range with blocked dates.",
     ],
     accessibility:
-      "The month is a grid of date buttons with a single tab stop, and the visible month is announced in a polite live heading. Arrow keys move between dates, Home and End move within the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year, while Enter or Space selects a date; in the month and year choices, arrow keys move and Escape returns. Hidden help text describes these keys, and selection changes are announced through a status region. When the dropdown opens, focus moves to the active date. With reduced motion enabled, month changes fade without sliding and press scaling is removed.",
+      "The month is a grid of date buttons with a single tab stop, and the visible month is announced in a polite live heading. Arrow keys move between dates, Home and End move within the week, Page Up and Page Down change the month, and Shift with Page Up or Page Down changes the year, while Enter or Space selects a date; in the month and year choices, arrow keys move and Escape returns. Hidden help text describes these keys, and selection changes are announced through a status region. When the dropdown opens, focus moves to the active date, which shows a focus ring with a gap in the calendar's own colour in both themes. With reduced motion enabled, month changes fade without sliding and press scaling is removed.",
     faq: [
       {
         question: "How do I make a date range picker in React?",
@@ -1689,7 +1689,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A mobile product page shows details such as shipping, returns and sizing in compact rows.",
     ],
     accessibility:
-      "Each trigger is a real button with aria-expanded and aria-controls pointing at its panel, and each panel is a region labelled by its trigger. Closed panels are inert and hidden from assistive technology, so their content cannot be focused or read while collapsed. Disabled items render a disabled button. With reduced motion enabled, layout springs, corner changes and the chevron rotation become instant, and the content appears without movement.",
+      "Each trigger is a real button with aria-expanded and aria-controls pointing at its panel, and each panel is a region labelled by its trigger. Closed panels are inert and hidden from assistive technology, so their content cannot be focused or read while collapsed. Disabled items render a disabled button. A focused trigger shows an outline inside the row in both themes. With reduced motion enabled, layout springs, corner changes and the chevron rotation become instant, and the content appears without movement.",
     faq: [
       {
         question: "How do I make an animated accordion in React?",

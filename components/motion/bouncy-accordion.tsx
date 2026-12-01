@@ -221,7 +221,11 @@ function BouncyAccordionRow({
           onClick={onToggle}
           className={cn(
             "flex min-h-[54px] w-full items-center gap-4 px-5 text-left outline-none transition-colors",
-            "focus-visible:bg-muted/25",
+            // An outline rather than a fill: the theme's muted colour is the
+            // card colour, so a muted fill would not show on the card. Its
+            // radius is the card's 16px less the 2px inset, so it stays
+            // concentric with the card corners.
+            "rounded-[14px] focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-muted-foreground",
             "disabled:pointer-events-none",
             classNames?.trigger,
           )}
