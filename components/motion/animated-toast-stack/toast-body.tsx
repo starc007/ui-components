@@ -127,10 +127,14 @@ export function ToastBody({
 
   if (compact) {
     return (
-      <div className="flex h-10 items-center gap-2 pr-3 pl-1.5">
+      // At least the 40px pill; a long title grows it to two lines.
+      <div className="flex min-h-10 items-center gap-2 py-1.5 pr-3 pl-1.5">
         {chip}
-        <span className={cn("relative max-w-[15rem] truncate text-sm font-medium text-foreground", classNames?.title)}>
-          <Swap id={`${status}-${String(toast.title)}`} reduce={reduce}>
+        <span className={cn("relative min-w-0 max-w-[15rem] text-sm font-medium leading-5 text-foreground", classNames?.title)}>
+          {/* The clamp sits on the block that holds the text: set on the outer
+              span, it would clip the block child with no ellipsis. Two lines,
+              like the description; break-words keeps a long key inside. */}
+          <Swap id={`${status}-${String(toast.title)}`} reduce={reduce} className="line-clamp-2 min-w-0 break-words">
             {toast.title}
           </Swap>
         </span>
@@ -145,9 +149,10 @@ export function ToastBody({
       <div className={cn("relative min-w-0 flex-1", classNames?.content)}>
         {/* The count rides the title line, so the description keeps the full
             width and wraps the same whether the island is open or not. */}
-        <div className="relative flex min-w-0 items-center gap-1.5">
+        {/* Top-aligned so the count stays on the first line of a two-line title. */}
+        <div className="relative flex min-w-0 items-start gap-1.5">
           <Swap id={`${status}-${String(toast.title)}`} reduce={reduce}>
-            <span className={cn("block truncate text-sm font-medium leading-5 text-foreground", classNames?.title)}>
+            <span className={cn("line-clamp-2 break-words text-sm font-medium leading-5 text-foreground", classNames?.title)}>
               {toast.title}
             </span>
           </Swap>

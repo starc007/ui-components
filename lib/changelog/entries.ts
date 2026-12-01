@@ -46,11 +46,11 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "improved",
-        "text": "Polished UI and motion across the library: instant from the keyboard, subtler presses, cleaner menus, selects, tooltips and dialogs, a steadier command palette with key hints, recent searches and more precise results, swipeable drawers, toasts redesigned as one morphing island, a clearer prompt input and chat bubbles, a jump to latest button in chats, and 16px corners on every floating panel with rows to match."
+        "text": "Polished UI and motion across the library: instant from the keyboard, subtler presses, cleaner menus, selects, tooltips and dialogs, a steadier command palette with key hints, recent searches and more precise results, swipeable drawers, toasts redesigned as one morphing island with a sound for each status, a clearer prompt input and chat bubbles, a jump to latest button in chats, and 16px corners on every floating panel with rows to match."
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, and tapping a tooltip inside a popover no longer closes it."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, and long toast titles now wrap to two lines instead of being cut off."
       }
     ]
   },
