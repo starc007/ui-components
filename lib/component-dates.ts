@@ -159,7 +159,7 @@ const COMPONENT_DATES = {
   "motion/animated-toast-stack": { publishedAt: "2026-06-05", updatedAt: "2026-11-30" },
   "motion/theme-toggle": { publishedAt: "2026-06-15", updatedAt: "2026-11-10" },
   "motion/wave-reveal": { publishedAt: "2026-11-25", updatedAt: "2026-11-25" },
-  "motion/qr-code": { publishedAt: "2026-11-30", updatedAt: "2026-11-30" },
+  "motion/qr-code": { publishedAt: "2026-12-01", updatedAt: "2026-12-01" },
   "motion/bouncy-accordion": { publishedAt: "2026-06-16", updatedAt: "2026-11-15" },
   "motion/drawer": { publishedAt: "2026-06-22", updatedAt: "2026-11-30" },
   "motion/scroll-animation": { publishedAt: "2026-06-24", updatedAt: "2026-11-10" },
