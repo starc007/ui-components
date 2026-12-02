@@ -3067,6 +3067,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "flight-seat-map": {
+    overview:
+      "Flight Seat Map is an airline seat selection component for React, built with Framer Motion and Tailwind CSS. The cabin is drawn in 3D: the floor tips away from you like a view down the aisle, every seat is a cushion, padded armrests and a seatback with a winged headrest, screen, tray table and seat pocket, and travellers already seated show as heads over the seatbacks. You describe the cabin once: seat letters with aisles between them, row ranges with a seat type and price, exit rows and rows the airline skips. Seats show as available, taken, extra legroom or premium. Picking a passenger in the summary chooses who you are seating, and a head with their initials pops up over the seat they pick while it reclines and a ring spreads over the floor. Moving seats sinks the head in one and raises it in the next, then the next passenger without a seat is picked for you. The seats stand up row by row when the cabin scrolls into view, and hovering or focusing a seat shows a tooltip with its number, position, type and price. Set sound to hear a pop when a head lands in a seat, a flick when it is given up and a buzz on a taken seat. A summary lists each passenger's seat, position and price with a running total.",
+    useWhen: [
+      "A flight, train or bus booking flow lets travellers pick their own seats.",
+      "A group booking needs one seat per passenger, with paid seats added to the total.",
+      "You need a seat grid for a cinema, venue or classroom with rows, aisles and taken seats.",
+    ],
+    accessibility:
+      "The map is a grid with one tab stop. Arrow keys move between seats, Up and Down keep the seat letter, Home and End jump to the ends of the row, Ctrl with Home or End to the first or last seat, and Page Up and Page Down move 5 rows. Each seat is a button named with its number, position, type, price and status, such as Seat 12A, Window, Standard, Included, Available. Taken seats stay focusable so they are announced, but cannot be chosen. Each passenger in the summary is a toggle button, pressed for the one being seated. A polite live region announces each seat chosen or removed. With reduced motion the seats stand from the start, and heads fade in place.",
+    faq: [
+      {
+        question: "How do I describe a wide-body cabin?",
+        answer:
+          "Put an empty string wherever an aisle runs, such as [\"A\", \"C\", \"\", \"D\", \"E\", \"F\", \"G\", \"\", \"H\", \"K\"] for a 2-4-2 layout. Window, middle and aisle positions are worked out from it.",
+      },
+      {
+        question: "Can I use it for a single traveller?",
+        answer:
+          "Yes. Pass one passenger and the summary row stops being a switcher. The value is still a map from passenger id to seat id, so { p1: \"12A\" }.",
+      },
+      {
+        question: "What happens when I click a seat another passenger holds?",
+        answer:
+          "That passenger becomes the one you are seating, so you can move them. Clicking the active passenger's own seat removes it.",
+      },
+    ],
+  },
   "availability-scheduler": {
     overview:
       "Availability Scheduler is a weekly availability editor for React, built with Framer Motion and Tailwind CSS. Each day has a switch that springs it between available and unavailable, time ranges add and remove with a short blur and slide while the rows reflow, and start and end times pick from a scrollable dropdown that only offers valid times. A copy menu on every day clones its hours to selected days or to every day at once.",

@@ -251,6 +251,7 @@ const COMPONENT_DATES = {
   "blocks/card-folder": { publishedAt: "2026-09-04", updatedAt: "2026-11-10" },
   "blocks/knockout-bracket": { publishedAt: "2026-07-12", updatedAt: "2026-11-30" },
   "blocks/availability-scheduler": { publishedAt: "2026-07-10", updatedAt: "2026-11-30" },
+  "blocks/flight-seat-map": { publishedAt: "2026-12-02", updatedAt: "2026-12-02" },
   "blocks/swap": { publishedAt: "2026-05-19", updatedAt: "2026-11-30" },
   "blocks/dynamic-island": { publishedAt: "2026-06-10", updatedAt: "2026-11-25" },
   "blocks/command-palette": { publishedAt: "2026-05-17", updatedAt: "2026-11-30" },

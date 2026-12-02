@@ -526,6 +526,11 @@ export const previews: Record<string, ComponentType> = {
       (m) => m.AvailabilitySchedulerPreview,
     ),
   ),
+  "blocks/flight-seat-map": dynamic(() =>
+    import("./blocks/flight-seat-map.preview").then(
+      (m) => m.FlightSeatMapPreview,
+    ),
+  ),
   "motion/table": dynamic(() =>
     import("./motion/table.preview").then((m) => m.TablePreview),
   ),
