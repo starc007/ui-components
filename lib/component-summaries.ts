@@ -212,6 +212,8 @@ export const componentSummaries: Record<string, string> = {
     "Tournament fixtures as a paging bracket or a wheel around the winner.",
   "availability-scheduler":
     "A weekly hours editor where days toggle and time ranges add in place.",
+  "flight-seat-map":
+    "A 3D aircraft cabin where your head pops up over the seat you pick.",
   swap: "A cross-chain swap with chain and token pickers and a live quote.",
   "dynamic-island": "An iOS-style pill that morphs between live activity views.",
   "command-palette":

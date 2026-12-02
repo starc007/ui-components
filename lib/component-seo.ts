@@ -536,6 +536,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Animated tournament bracket for React with round-by-round paging and a radial wheel layout, both from one rounds array. Free source, install with shadcn.",
   },
+  "flight-seat-map": {
+    title: "Flight Seat Selection Map for React",
+    description:
+      "React airline seat picker with rows, aisles, exit rows, taken, extra legroom and premium seats, multiple passengers and prices. Free, shadcn install.",
+  },
   "availability-scheduler": {
     title: "Weekly Availability Scheduler for React",
     description:

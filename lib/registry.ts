@@ -3052,6 +3052,22 @@ export const registry: CategoryEntry[] = [
         ],
       },
       {
+        slug: "flight-seat-map",
+        name: "Flight Seat Map",
+        description: "3D aircraft cabin for picking seats on a booking: the floor tips away like a view down the aisle, every seat stands with a seatback, headrest, screen and tray, and taken seats show heads over the seatbacks. Rows, aisles, exit rows and skipped rows come from a layout prop, and a passenger's head pops up over the seat they pick while it reclines. Arrow keys move across the grid, and a summary totals the seat prices.",
+        file: "components/motion/flight-seat-map.tsx",
+        badge: "new",
+        launchedAt: "2026-12-02",
+        keywords: [
+          "seat selection react",
+          "flight seat map",
+          "airline seat picker",
+          "seat map component",
+          "cinema seat picker react",
+          "booking seat selector",
+        ],
+      },
+      {
         slug: "swap",
         name: "Multi-chain Swap",
         description: "Cross-chain swap widget with chain + token selectors, morphing views, animated flip and quote.",

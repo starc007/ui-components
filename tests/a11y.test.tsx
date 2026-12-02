@@ -35,6 +35,7 @@ import {
 } from "@/components/motion/adaptive-stepper";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { AnimatedQrCode } from "@/components/motion/qr-code";
+import { FlightSeatMap } from "@/components/motion/flight-seat-map";
 import {
   AnimatedSidebar,
   AnimatedSidebarContent,
@@ -943,6 +944,28 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
   [
     "AnimatedQrCode shown",
     () => <AnimatedQrCode value="https://beui.dev" shown variant="ripple" />,
+  ],
+  [
+    "FlightSeatMap with passengers, taken and selected seats",
+    () => (
+      <FlightSeatMap
+        layout={{
+          columns: ["A", "B", "C", "", "D", "E", "F"],
+          sections: [
+            { from: 1, to: 2, type: "premium", price: 89 },
+            { from: 3, to: 4, type: "extra-legroom", price: 39 },
+            { from: 5, to: 7 },
+          ],
+          exitRows: [3],
+        }}
+        passengers={[
+          { id: "p1", name: "Maya Chen" },
+          { id: "p2", name: "Leo Park" },
+        ]}
+        taken={["1A", "3D", "6F"]}
+        defaultValue={{ p1: "4B", p2: null }}
+      />
+    ),
   ],
 ];
 
