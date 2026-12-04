@@ -268,7 +268,9 @@ export function CollapsibleContent({
     >
       <motion.div
         ref={innerRef}
-        layout={!context.reduce}
+        // Position only: projecting size too would scale the children whenever
+        // the content changes size, so new or growing content looked squashed.
+        layout={context.reduce ? false : "position"}
         style={{ originY: 0 }}
         initial={false}
         animate={{ opacity: context.open ? 1 : 0 }}
