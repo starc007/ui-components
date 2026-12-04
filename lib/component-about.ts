@@ -3334,14 +3334,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "swipe-deck": {
     overview:
-      "Swipe Deck is a swipeable card stack for React, built with Framer Motion and Tailwind CSS. The top card follows the pointer and tilts from where you grabbed it, and Like or Pass stamps fade in as it nears the threshold. Release past the threshold, or flick it fast, and the card flies off with the speed you threw it; let go early and it springs back. The cards behind lean forward while you drag and settle into place once it goes. Undo brings the last card back in from the side it left, even mid-throw. You render each card's content, and the deck reports every swipe through onSwipe and a controllable value list. Set sound for a whoosh on each swipe and a lift on undo.",
+      "Swipe Deck is a swipeable card stack for React, built with Framer Motion and Tailwind CSS. The top card follows the pointer and tilts from where you grabbed it on a soft spring, so it wobbles like a held card when you stop or change direction, and stretches less the further you pull it up or down. Like or Pass stamps fade in as it nears the threshold. Release past the threshold, or flick it fast, and the card flies off with the speed you threw it; let go early and it bounces back to the center. The cards behind lean forward while you drag and settle into place once it goes. Undo brings the last card back in from the side it left, even mid-throw. You render each card's content, and the deck reports every swipe through onSwipe and a controllable value list. Set sound for a whoosh on each swipe and a lift on undo.",
     useWhen: [
       "A dating, discovery or matching app asks people to say yes or no to one profile at a time.",
       "A shopping or travel app lets people sort products or places into liked and passed.",
       "A review queue, flashcard drill or triage flow needs quick one-card-at-a-time decisions.",
     ],
     accessibility:
-      "Pass, Undo and Like are real buttons with tooltips, so every swipe works from the keyboard or a switch. The top card is a group named with its position, such as Card 2 of 4, and the cards behind it are hidden from assistive technology and cannot be focused. A polite live region announces each result, such as Liked Lake Cabin or Brought back Lake Cabin. With reduced motion the card still follows your finger, but it does not tilt, swiped cards fade out in place and undone cards fade back in.",
+      "Pass, Undo and Like are real buttons with tooltips, so every swipe works from the keyboard or a switch. The top card is a group named with its position, such as Card 2 of 4, and the cards behind it are hidden from assistive technology and cannot be focused. A polite live region announces each result, such as Liked Lake Cabin or Brought back Lake Cabin. With reduced motion the card still follows your finger, but it does not tilt, wobble or bounce, swiped cards fade out in place and undone cards fade back in.",
     faq: [
       {
         question: "How do I make Tinder-style swipe cards in React?",

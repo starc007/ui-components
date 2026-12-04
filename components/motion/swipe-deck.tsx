@@ -12,7 +12,9 @@ import {
   useMotionValueEvent,
   usePresence,
   useReducedMotion,
+  useSpring,
   useTransform,
+  useVelocity,
 } from "motion/react";
 import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Tooltip } from "@/components/motion/tooltip";
@@ -113,6 +115,20 @@ const FLING = { type: "spring", stiffness: 180, damping: 30, mass: 0.6 } as cons
 const EXIT_DURATION = 0.3;
 // Far enough out that an undone card enters from beyond the deck's edge.
 const OFFSCREEN = 1.4;
+// The card body is elastic: the tilt trails the drag on an underdamped
+// spring, and the card shears against fast moves, so it wobbles when the
+// pointer stops or changes direction. About half critical damping.
+const WOBBLE = { stiffness: 260, damping: 12, mass: 0.6 } as const;
+// Drag speed (px/s) that reaches the full shear, and the shear there (deg).
+const SHEAR_SPEED = 1800;
+const MAX_SHEAR = 7;
+// A card let go early, or undone, springs home and overshoots once.
+const SPRING_BACK = { type: "spring", stiffness: 320, damping: 16, mass: 0.8 } as const;
+// Vertical drag rubber-bands: the card gives less the further it is pulled,
+// and never travels more than this (px).
+const MAX_LIFT = 90;
+const rubber = (value: number) =>
+  Math.sign(value) * MAX_LIFT * (1 - 1 / (1 + (Math.abs(value) * 0.55) / MAX_LIFT));
 // Freezes a leaving card's depth pose: clamped to the front whatever the
 // shared lean and catch-up values do while the next card settles.
 const FROZEN = -1e6;
@@ -218,7 +234,7 @@ export function SwipeDeck<T extends SwipeDeckItem>({
   const position = decisions.length + 1;
 
   return (
-    <section aria-label={ariaLabel ?? t("label")} className={cn("w-full max-w-xs", className)}>
+    <section aria-label={ariaLabel ?? t("label")} className={cn("w-full max-w-60", className)}>
       <div style={{ paddingBottom: poseY(Math.max(1, visible) - 1) }}>
         <div className="relative isolate aspect-[3/4] w-full">
           <div className="absolute inset-0 grid place-items-center rounded-2xl border border-border border-dashed p-6 text-center text-muted-foreground text-sm">
@@ -377,9 +393,19 @@ function DeckCard({
   const effective = useTransform(() => Math.max(0, slot.get() - lean.get() - catchUp.get()));
   const scale = useTransform(() => poseScale(effective.get()));
   const offsetY = useTransform(() => poseY(effective.get()));
-  const rotate = useTransform(() =>
+  const tilt = useTransform(() =>
     reduce ? 0 : Math.max(-MAX_ROTATE, Math.min(MAX_ROTATE, x.get() * ROTATE_PER_PX * grab.current)),
   );
+  const rotate = useSpring(tilt, WOBBLE);
+  // The far half of the card trails the half you hold, like a soft sheet.
+  const xVelocity = useVelocity(x);
+  const shear = useTransform(() => {
+    if (reduce) return 0;
+    const pull = Math.max(-1, Math.min(1, xVelocity.get() / SHEAR_SPEED));
+    return -pull * MAX_SHEAR * grab.current;
+  });
+  const skewX = useSpring(shear, WOBBLE);
+  const liftY = useTransform(y, (value) => (reduce ? value : rubber(value)));
   const rightStamp = useTransform(x, [threshold * 0.25, threshold], [0, 1]);
   const leftStamp = useTransform(x, [-threshold, -threshold * 0.25], [1, 0]);
 
@@ -410,7 +436,7 @@ function DeckCard({
       x.set((enterFrom === "right" ? 1 : -1) * width * OFFSCREEN);
       opacity.set(0);
       if (depth === 0) lean.set(1);
-      running.current = [animate(x, 0, SPRING_LAYOUT), animate(opacity, 1, { duration: EXIT_DURATION, ease: EASE_OUT })];
+      running.current = [animate(x, 0, SPRING_BACK), animate(opacity, 1, { duration: EXIT_DURATION, ease: EASE_OUT })];
     } else if (enterFrom || fadeIn) {
       opacity.set(0);
       running.current = [animate(opacity, 1, { duration: 0.2, ease: EASE_OUT })];
@@ -427,8 +453,8 @@ function DeckCard({
       leaving.current = false;
       stop();
       running.current = [
-        animate(x, 0, SPRING_LAYOUT),
-        animate(y, 0, SPRING_LAYOUT),
+        animate(x, 0, SPRING_BACK),
+        animate(y, 0, SPRING_BACK),
         animate(opacity, 1, { duration: 0.2, ease: EASE_OUT }),
       ];
       return;
@@ -484,8 +510,8 @@ function DeckCard({
       return;
     }
     running.current = [
-      animate(x, 0, { ...SPRING_LAYOUT, velocity: vx }),
-      animate(y, 0, { ...SPRING_LAYOUT, velocity: info.velocity.y }),
+      animate(x, 0, { ...SPRING_BACK, velocity: vx }),
+      animate(y, 0, { ...SPRING_BACK, velocity: info.velocity.y }),
     ];
   };
 
@@ -502,10 +528,13 @@ function DeckCard({
         aria-label={label}
         drag={isTop}
         dragMomentum={false}
+        // The drag writes the raw pointer offset; the drawn y is rubber-banded.
+        _dragX={x}
+        _dragY={y}
         onPointerDown={isTop ? onPointerDown : undefined}
         onDragStart={stop}
         onDragEnd={onDragEnd}
-        style={{ x, y, rotate, opacity }}
+        style={{ x, y: liftY, rotate, skewX, opacity }}
         className={cn(
           "relative size-full overflow-hidden rounded-2xl border border-border bg-card",
           isTop && cn("cursor-grab touch-none active:cursor-grabbing", TOUCH_GESTURE_CLASS),
@@ -516,14 +545,14 @@ function DeckCard({
         <motion.span
           aria-hidden="true"
           style={{ opacity: rightStamp }}
-          className="pointer-events-none absolute top-5 left-5 -rotate-12 rounded-full border-2 border-success bg-background/90 px-3 py-0.5 font-semibold text-sm text-success uppercase tracking-wide"
+          className="pointer-events-none absolute top-4 left-4 -rotate-12 rounded-full border-2 border-success bg-background/90 px-2.5 py-0.5 font-semibold text-xs text-success uppercase tracking-wide"
         >
           {rightLabel}
         </motion.span>
         <motion.span
           aria-hidden="true"
           style={{ opacity: leftStamp }}
-          className="pointer-events-none absolute top-5 right-5 rotate-12 rounded-full border-2 border-destructive bg-background/90 px-3 py-0.5 font-semibold text-destructive text-sm uppercase tracking-wide"
+          className="pointer-events-none absolute top-4 right-4 rotate-12 rounded-full border-2 border-destructive bg-background/90 px-2.5 py-0.5 font-semibold text-destructive text-xs uppercase tracking-wide"
         >
           {leftLabel}
         </motion.span>
