@@ -369,6 +369,11 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
         answer:
           "Yes. Pass a button element, or a component that forwards its props and ref to a button, to the render prop of CollapsibleTrigger. It receives the aria attributes, the click handler and the ref.",
       },
+      {
+        question: "Why does the content below the collapsible jump when it opens?",
+        answer:
+          "The collapsible animates with transforms only and never animates height, so content outside it moves to its new place in one step. To make it glide with the box, wrap the Collapsible and the content below in a LayoutGroup from motion/react, and wrap the content below in a motion.div with layout=\"position\" and transition={{ layout: SPRING_LAYOUT }} from @/lib/ease.",
+      },
     ],
   },
 
