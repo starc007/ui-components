@@ -228,6 +228,7 @@ export const componentSummaries: Record<string, string> = {
     "Icon tabs where the active one widens into a labeled pill.",
   "morphing-tabs":
     "Reorderable tabs where the selected one grows into its content.",
+  "swipe-deck": "A card stack you fling left or right, with undo that throws it back.",
   "swipeable-list": "List rows you swipe left or right to reveal actions.",
   "file-upload": "Attach files, links and audio, or track uploads with retry.",
   "prediction-market":

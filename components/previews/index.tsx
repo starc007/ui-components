@@ -497,6 +497,9 @@ export const previews: Record<string, ComponentType> = {
   "blocks/morphing-tabs": dynamic(() =>
     import("./blocks/morphing-tabs.preview").then((m) => m.MorphingTabsPreview),
   ),
+  "blocks/swipe-deck": dynamic(() =>
+    import("./blocks/swipe-deck.preview").then((m) => m.SwipeDeckPreview),
+  ),
   "blocks/swipeable-list": dynamic(() =>
     import("./blocks/swipeable-list.preview").then((m) => m.SwipeableListPreview),
   ),

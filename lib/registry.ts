@@ -3159,6 +3159,21 @@ export const registry: CategoryEntry[] = [
         ],
       },
       {
+        slug: "swipe-deck",
+        name: "Swipe Deck",
+        description: "A stack of cards to swipe left or right, like a dating or discovery app. The top card follows the pointer and tilts from where it was grabbed, with Like and Pass stamps fading in; past the threshold or on a fast flick it flies off with the release speed, while the cards behind lean forward and settle into place. Undo brings the last card back in from the side it left, and pass, undo and like buttons do the same from the keyboard.",
+        file: "components/motion/swipe-deck.tsx",
+        badge: "new",
+        launchedAt: "2026-12-04",
+        keywords: [
+          "swipe cards react",
+          "tinder swipe react",
+          "swipeable card stack",
+          "card deck swipe animation",
+          "swipe left right component",
+        ],
+      },
+      {
         slug: "swipeable-list",
         name: "Swipeable List",
         description: "Mobile-style list rows that swipe left or right to reveal contextual action buttons.",
