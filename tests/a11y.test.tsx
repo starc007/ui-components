@@ -36,6 +36,7 @@ import {
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { AnimatedQrCode } from "@/components/motion/qr-code";
 import { FlightSeatMap } from "@/components/motion/flight-seat-map";
+import { SwipeDeck } from "@/components/motion/swipe-deck";
 import {
   AnimatedSidebar,
   AnimatedSidebarContent,
@@ -964,6 +965,21 @@ const cases: Array<[name: string, render: () => ReactElement]> = [
         ]}
         taken={["1A", "3D", "6F"]}
         defaultValue={{ p1: "4B", p2: null }}
+      />
+    ),
+  ],
+  [
+    "SwipeDeck with one card swiped",
+    () => (
+      <SwipeDeck
+        items={[
+          { id: "a", label: "Lake Cabin" },
+          { id: "b", label: "Studio Loft" },
+          { id: "c", label: "Concrete House" },
+          { id: "d", label: "Valley Retreat" },
+        ]}
+        defaultValue={[{ id: "a", direction: "right" }]}
+        renderCard={(item) => <p className="p-4">{item.label}</p>}
       />
     ),
   ],

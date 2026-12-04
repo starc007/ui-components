@@ -586,6 +586,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Reorderable React tabs whose selected tab grows into its content surface, with a gliding active shape and shared morphs. Free, open source.",
   },
+  "swipe-deck": {
+    title: "Swipe Card Deck for React",
+    description:
+      "Tinder-style swipe cards for React: drag or flick left and right, tilt and stamps, cards that lean forward, and undo. Free, shadcn install.",
+  },
   "swipeable-list": {
     title: "React Swipeable List with Swipe Actions",
     description:

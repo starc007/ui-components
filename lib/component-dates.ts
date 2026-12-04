@@ -260,6 +260,7 @@ const COMPONENT_DATES = {
   "blocks/overflow-actions": { publishedAt: "2026-06-19", updatedAt: "2026-11-10" },
   "blocks/expandable-tabs": { publishedAt: "2026-06-14", updatedAt: "2026-11-30" },
   "blocks/morphing-tabs": { publishedAt: "2026-08-06", updatedAt: "2026-11-10" },
+  "blocks/swipe-deck": { publishedAt: "2026-12-04", updatedAt: "2026-12-04" },
   "blocks/swipeable-list": { publishedAt: "2026-06-15", updatedAt: "2026-11-10" },
   "blocks/file-upload": { publishedAt: "2026-06-18", updatedAt: "2026-11-30" },
   "blocks/prediction-market": { publishedAt: "2026-06-18", updatedAt: "2026-12-01" },
