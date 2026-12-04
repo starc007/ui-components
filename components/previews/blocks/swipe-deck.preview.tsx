@@ -61,9 +61,9 @@ export function SwipeDeckPreview() {
             draggable={false}
             className="size-full object-cover"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12 text-white">
-            <p className="font-semibold text-base">{stay.label}</p>
-            <p className="text-sm text-white/80">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-white">
+            <p className="font-semibold text-sm">{stay.label}</p>
+            <p className="text-xs text-white/80">
               {stay.place} · {stay.price}
             </p>
           </div>
