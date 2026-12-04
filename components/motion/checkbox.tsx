@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId } from "react";
+import type { ControlAttributes } from "@/lib/control-attributes";
 import { EASE_OUT, SPRING_PRESS } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ export type CheckboxMessages = typeof checkboxMessages;
 const CHECK_PATH = "M5 13l4 4L19 7";
 const INDETERMINATE_PATH = "M6 12h12";
 
-export interface CheckboxProps {
+export interface CheckboxProps extends Omit<ControlAttributes, "aria-checked"> {
   /** Whether the box is checked. */
   checked: boolean;
   /** Called with the new state when the box is toggled. */
@@ -32,10 +33,12 @@ export interface CheckboxProps {
   description?: string;
   /** Classes merged onto the root label element. */
   className?: string;
-  /** Id for the checkbox button. Generated when omitted. */
+  /** Id for the checkbox button. Default: a generated id */
   id?: string;
-  /** Accessible name when there is no visible label. */
+  /** Accessible name that overrides the built-in name. Include the visible label text. */
   "aria-label"?: string;
+  /** Space-separated ids of elements that name the checkbox, taking precedence over aria-label. */
+  "aria-labelledby"?: string;
   /** Associates an external message (e.g. a form error) with the control. */
   "aria-describedby"?: string;
   /** Override any built-in string. */
@@ -52,18 +55,21 @@ export function Checkbox({
   className,
   id: idProp,
   "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   labels,
+  ...attributes
 }: CheckboxProps) {
   const t = useMessages("checkbox", checkboxMessages, labels);
   const autoId = useId();
-  const id = idProp ?? autoId;
+  const id = idProp || autoId;
   const reduce = useReducedMotion();
   const showMark = checked || indeterminate;
   const path = indeterminate ? INDETERMINATE_PATH : CHECK_PATH;
   const descriptionId = description ? `${id}-description` : undefined;
-  // The wrapping <label> would fold the description into the name, so name from the label text alone.
-  const labelId = description && label && !ariaLabel ? `${id}-label` : undefined;
+  // The wrapping label would fold the description into the name. With no label
+  // text, hide the description from naming and keep its aria-describedby link.
+  const labelId = description && label && !ariaLabel?.trim() ? `${id}-label` : undefined;
   const describedBy =
     [ariaDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined;
 
@@ -78,12 +84,13 @@ export function Checkbox({
       )}
     >
       <motion.button
+        {...attributes}
         id={id}
         type="button"
         role="checkbox"
         aria-checked={indeterminate ? "mixed" : checked}
         aria-label={ariaLabel}
-        aria-labelledby={labelId}
+        aria-labelledby={ariaLabelledBy?.trim() || labelId}
         aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => !disabled && onCheckedChange(!checked)}
@@ -156,7 +163,7 @@ export function Checkbox({
             </span>
           ) : null}
           {description ? (
-            <span id={descriptionId} className="text-xs text-muted-foreground">
+            <span id={descriptionId} aria-hidden={!label || undefined} className="text-xs text-muted-foreground">
               {description}
             </span>
           ) : null}
