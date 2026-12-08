@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useTranslations } from "use-intl";
 import { MorphNav, type MorphNavItem } from "@/components/app/chrome/morph-nav";
+import { NATIVE_LATEST_LAUNCH } from "@/components/app/chrome/site-sidebar/nav-data";
+import { NewBadge } from "@/components/app/docs/new-badge";
 import { categoryPath, isNativePath, NATIVE_PATH } from "@/lib/component-paths";
 import { registry } from "@/lib/registry";
 
@@ -120,6 +122,7 @@ export function HeaderNav({ pathname }: { pathname: string }) {
           label: t("reactNative"),
           href: NATIVE_PATH,
           active: isNativePath(pathname),
+          badge: NATIVE_LATEST_LAUNCH ? <NewBadge launchedAt={NATIVE_LATEST_LAUNCH} className="ml-0.5" /> : undefined,
         },
         {
           kind: "menu",

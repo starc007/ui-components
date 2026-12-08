@@ -66,6 +66,7 @@ export function SiteSearch({ className }: { className?: string }) {
         label: item.title,
         group: "React Native",
         keywords: [item.slug, "react native", "native", "expo", "mobile"],
+        badge: "launchedAt" in item ? <NewBadge launchedAt={item.launchedAt} /> : undefined,
         onSelect: () => router.push(nativeComponentPath(item.slug)),
       })),
       ...PAGES.map((page) => ({

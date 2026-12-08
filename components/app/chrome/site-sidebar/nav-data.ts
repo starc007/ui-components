@@ -10,11 +10,23 @@ export type NavLink = {
     "motionGuides" | "agentGuide" | "nativeSetup"
   }` | null;
   name?: string;
+  /** Shows the New badge until a week after this date (`YYYY-MM-DD`). */
+  launchedAt?: string;
 };
+
+/**
+ * The newest native launch. Links to React Native from the web side carry
+ * the New badge while it lasts, so new native components are found from there.
+ */
+export const NATIVE_LATEST_LAUNCH = nativeNav.reduce<string | undefined>(
+  (latest, item) =>
+    "launchedAt" in item && item.launchedAt && (!latest || item.launchedAt > latest) ? item.launchedAt : latest,
+  undefined,
+);
 
 export const INTRO: NavLink[] = [
   { slug: "home", key: "sidebar.home", href: "/components/motion" },
-  { slug: "react-native", key: null, name: "React Native", href: NATIVE_PATH },
+  { slug: "react-native", key: null, name: "React Native", href: NATIVE_PATH, launchedAt: NATIVE_LATEST_LAUNCH },
 ];
 
 export const PATTERNS: NavLink[] = [

@@ -81,7 +81,10 @@ export function WebSidebarNav({
                 onClick={onNavigate}
                 className={linkClass(pathname === item.href)}
               >
-                {item.key ? t(item.key) : item.name}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate">{item.key ? t(item.key) : item.name}</span>
+                  {item.launchedAt ? <NewBadge launchedAt={item.launchedAt} /> : null}
+                </span>
               </Link>
             ))}
           </SharedLayoutBg>

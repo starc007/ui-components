@@ -42,7 +42,15 @@ export type MorphNavEntry =
       items: MorphNavItem[];
       active: boolean;
     }
-  | { kind: "link"; id: string; label: string; href: string; active: boolean };
+  | {
+      kind: "link";
+      id: string;
+      label: string;
+      href: string;
+      active: boolean;
+      /** Shown after the label, such as a New badge. */
+      badge?: ReactNode;
+    };
 
 const TRIGGER =
   "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -178,6 +186,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
               )}
             >
               {entry.label}
+              {entry.badge}
             </Link>
           );
         }

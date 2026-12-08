@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { NewBadge } from "@/components/app/docs/new-badge";
 import { Link } from "@/lib/navigation";
 import type { NativeClip, NativeTheme } from "@/lib/native";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ export type NativePhone = {
   title: string;
   href: string;
   clips: Record<NativeTheme, NativeClip | null>;
+  /** Set on a new launch: its label carries the New badge for that week. */
+  launchedAt?: string;
 };
 
 /**
@@ -68,6 +71,7 @@ export function NativePhones({ phones }: { phones: NativePhone[] }) {
             >
               <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground transition-colors group-hover:border-(--color-border-strong)">
                 {phone.title}
+                {phone.launchedAt ? <NewBadge launchedAt={phone.launchedAt} className="ml-0.5" /> : null}
                 <ArrowRight
                   aria-hidden="true"
                   className="size-3 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
