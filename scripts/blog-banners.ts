@@ -29,7 +29,12 @@ if (flag === "--guide" || flag === "--compare") {
   const page = value ? findSeoPage(kind, value) : undefined;
   if (!page) throw new Error(`No ${kind} page "${value}" in lib/seo-pages/${kind}.ts`);
   const slug = `${flag === "--guide" ? "guide" : "compare"}-${page.slug}`;
-  const { og, cover } = await renderBlogBanners({ slug, title: page.heading, product: "beui" }, assets);
+  // The guide's first code sample feeds the banner's code panel.
+  const sample = page.sections.find((section) => section.code)?.code;
+  const body = sample
+    ? `\`\`\`${sample.lang}${sample.filename ? ` title="${sample.filename}"` : ""}\n${sample.code}\n\`\`\``
+    : undefined;
+  const { og, cover } = await renderBlogBanners({ slug, title: page.heading, product: "beui", body }, assets);
   await save(ogImagePath("blog", slug), og);
   await save(blogCoverPath(slug), cover);
 } else {
