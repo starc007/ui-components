@@ -110,12 +110,14 @@ export function NumberTicker({
     >
       <span className="sr-only">{readableText}</span>
       <span aria-hidden="true" className="inline-flex items-baseline">
-        {prefix ? <span>{prefix}</span> : null}
+        {/* whitespace-pre: a flex row drops the leading space of " people",
+            and a lone space between digits would collapse to nothing. */}
+        {prefix ? <span className="whitespace-pre">{prefix}</span> : null}
         {glyphs.map(({ char, id }, i) => {
           const isDigit = /\d/.test(char);
           if (!isDigit) {
             return (
-              <span key={id} className="inline-block">
+              <span key={id} className="inline-block whitespace-pre">
                 {char}
               </span>
             );
@@ -132,7 +134,7 @@ export function NumberTicker({
             />
           );
         })}
-        {suffix ? <span>{suffix}</span> : null}
+        {suffix ? <span className="whitespace-pre">{suffix}</span> : null}
       </span>
     </span>
   );

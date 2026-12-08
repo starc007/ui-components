@@ -11,7 +11,7 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "title": "beUI v2",
     "items": [
       {
@@ -55,7 +55,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens. Chart tooltips and message markers that wrap to several lines get rounded corners instead of pill ends, and a Number Ticker suffix such as \" people\" keeps its space."
       }
     ]
   },
