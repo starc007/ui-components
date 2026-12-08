@@ -5,6 +5,8 @@ publishedAt: 2026-12-08
 tags: reactnative, expo, accessibility, typescript
 product: native
 draft: false
+devto: https://dev.to/saurra3h/how-to-build-an-otp-input-in-react-native-with-code-1a4c
+medium: https://saurra3h.medium.com/how-to-build-an-otp-input-in-react-native-with-code-f13043ccccec
 ---
 
 A React Native OTP input is six boxes for a verification code. Should take ten minutes.
