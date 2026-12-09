@@ -4271,14 +4271,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "back-to-top": {
     overview:
-      "Back To Top is a round icon button with a progress ring drawn from useScroll. It watches the window, or a scroll container passed as target, and mounts only once the content has scrolled past threshold (300px by default), fading and rising into place. Pressing it nudges the arrow up and scrolls to the top. It is not fixed by default, so place it with className, for example fixed right-6 bottom-6, or absolute inside a relative wrapper around a scroll box.",
+      "Back To Top is a round icon button with a progress ring drawn from useScroll. It watches the window, or a scroll container passed as target, and mounts only once the content has scrolled past threshold (300px by default), springing up into place with a small bounce. When the ring fills at the end of the content, the arrow turns primary and hops once. Pressing it launches the arrow up and out of the button and scrolls to the top. It is not fixed by default, so place it with className, for example fixed right-6 bottom-6, or absolute inside a relative wrapper around a scroll box.",
     useWhen: [
       "Long pages like docs, blogs or changelogs where readers need a quick way back up.",
       "Scrollable panels, feeds or chat logs that should show how far down the reader is.",
       "Any place that wants a compact scroll progress cue without a full width bar.",
     ],
     accessibility:
-      "It is a real button with an accessible name, Back to top, that you can translate through labels, plus a tooltip with the same text. It has a visible focus ring. The ring and icon are hidden from screen readers. While the button leaves, it is made inert so it cannot be clicked or focused mid exit. With reduced motion the button fades in and out without rising, the arrow does not nudge, there is no press scale, and the jump to the top is instant instead of smooth; the ring still tracks scroll position.",
+      "It is a real button with an accessible name, Back to top, that you can translate through labels, plus a tooltip with the same text. It has a visible focus ring. The ring and icon are hidden from screen readers. While the button leaves, it is made inert so it cannot be clicked or focused mid exit. With reduced motion the button fades in and out without rising, the arrow does not hop or launch (it still turns primary), there is no press scale, and the jump to the top is instant instead of smooth; the ring still tracks scroll position.",
     faq: [
       {
         question: "How do I use it with a scroll container instead of the window?",

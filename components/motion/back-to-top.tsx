@@ -13,7 +13,7 @@ import {
 } from "motion/react";
 import { type RefObject, useEffect, useState } from "react";
 import { Tooltip } from "@/components/motion/tooltip";
-import { EASE_OUT, SPRING_PRESS } from "@/lib/ease";
+import { EASE_IN, EASE_OUT, SPRING_PRESS } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { PresenceGate } from "@/lib/presence-gate";
 import { useSound } from "@/lib/sound";
@@ -38,13 +38,23 @@ export interface BackToTopProps
   sound?: boolean;
 }
 
-// The button rises this far into place as it appears, and sinks back on exit.
-const RISE = 8;
-// Entrance stays under 300ms; the exit mirrors it, faster.
-const ENTER = { duration: 0.22, ease: EASE_OUT } as const;
+// The button springs up this far into place as it appears, and sinks back
+// on exit.
+const RISE = 14;
+// The entrance lands with a small bounce; looser than the shared springs so
+// the overshoot reads on a 14px rise. The exit mirrors it, faster, no bounce.
+const POP_SPRING = { type: "spring", stiffness: 420, damping: 15, mass: 0.7 } as const;
+const FADE = { duration: 0.18, ease: EASE_OUT } as const;
 const EXIT = { duration: 0.15, ease: EASE_OUT } as const;
-// The arrow nudges up once when pressed, matching the scroll direction.
-const NUDGE: Transition = { duration: 0.32, ease: EASE_OUT, times: [0, 0.4, 1] };
+// Pressing launches the arrow up and out of the button, then a fresh one
+// springs up from below into place.
+const LAUNCH = { duration: 0.16, ease: EASE_IN } as const;
+const LAUNCH_HEIGHT = -22;
+const REFILL_FROM = 14;
+const REFILL = { type: "spring", stiffness: 520, damping: 14, mass: 0.6 } as const;
+// Once the ring completes at the end of the page, the arrow hops once.
+const HOP: Transition = { duration: 0.36, ease: EASE_OUT, times: [0, 0.4, 1] };
+const DONE_AT = 0.995;
 // Ring geometry in a 40 by 40 view box: the stroke sits on the button's edge.
 const RADIUS = 19;
 
@@ -100,6 +110,23 @@ function BackToTopButton({
   const [arrow, animate] = useAnimate<HTMLSpanElement>();
   const label = t("backToTop");
 
+  // The ring has filled: the arrow turns primary and hops once.
+  const [done, setDone] = useState(() => progress.get() >= DONE_AT);
+  useMotionValueEvent(progress, "change", (value) => setDone(value >= DONE_AT));
+  useEffect(() => {
+    if (!done || reduce || !arrow.current) return;
+    animate(arrow.current, { y: [0, -4, 0] }, HOP);
+  }, [done, reduce, animate, arrow]);
+
+  const launch = async () => {
+    const el = arrow.current;
+    if (!el) return;
+    await animate(el, { y: LAUNCH_HEIGHT, opacity: 0 }, LAUNCH);
+    await animate(el, { y: REFILL_FROM }, { duration: 0 });
+    animate(el, { opacity: 1 }, FADE);
+    await animate(el, { y: 0 }, REFILL);
+  };
+
   return (
     <Tooltip content={label} side="left">
       <motion.button
@@ -108,13 +135,13 @@ function BackToTopButton({
         initial={{ opacity: 0, y: reduce ? 0 : RISE }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: reduce ? 0 : RISE, transition: EXIT }}
-        whileTap={reduce ? undefined : { scale: 0.95 }}
-        transition={{ default: ENTER, scale: SPRING_PRESS }}
+        whileTap={reduce ? undefined : { scale: 0.92 }}
+        transition={{ y: POP_SPRING, opacity: FADE, scale: SPRING_PRESS }}
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
           play();
-          if (!reduce && arrow.current) animate(arrow.current, { y: [0, -4, 0] }, NUDGE);
+          if (!reduce) void launch();
           const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
           if (target) target.current?.scrollTo({ top: 0, behavior });
           else window.scrollTo({ top: 0, behavior });
@@ -145,8 +172,18 @@ function BackToTopButton({
             style={{ pathLength: progress }}
           />
         </svg>
-        <span ref={arrow} className="relative inline-flex">
-          <ArrowUp className="size-4" strokeWidth={2.25} aria-hidden="true" />
+        {/* Clipped inside the ring, so the launched arrow leaves through
+            the top of the button rather than flying over the page. */}
+        <span className="absolute inset-[3px] flex items-center justify-center overflow-hidden rounded-full">
+          <span
+            ref={arrow}
+            className={cn(
+              "relative inline-flex transition-colors duration-200",
+              done && "text-primary",
+            )}
+          >
+            <ArrowUp className="size-4" strokeWidth={2.25} aria-hidden="true" />
+          </span>
         </span>
       </motion.button>
     </Tooltip>

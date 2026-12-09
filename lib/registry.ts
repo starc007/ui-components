@@ -1882,7 +1882,7 @@ export const registry: CategoryEntry[] = [
         slug: "back-to-top",
         name: "Back To Top",
         description:
-          "A round back to top button whose ring fills as you scroll; it fades and rises in past a threshold, and on press the arrow nudges up as the page scrolls smoothly to the top.",
+          "A round back to top button whose ring fills as you scroll; it springs in past a threshold, its arrow turns primary at the end, and on press the arrow launches up and out as the page scrolls smoothly to the top.",
         file: "components/motion/back-to-top.tsx",
         usageFile: "components/previews/micro-interactions/back-to-top.usage.tsx",
         badge: "new",
