@@ -5,6 +5,7 @@ import {
   AnimatePresence,
   type HTMLMotionProps,
   motion,
+  type Transition,
   useAnimate,
   useReducedMotion,
 } from "motion/react";
@@ -62,6 +63,15 @@ const RAYS = [-64, -32, 0, 32, 64];
 // The hands' pop is a deliberate celebratory beat, a little longer than
 // plain press feedback so rapid taps still read as separate claps.
 const POP = { duration: 0.26, ease: EASE_OUT } as const;
+// Each hand swings in until the fingertips smack together, then springs
+// back out: fast in, slower out, like a real clap.
+const SMACK: Transition = { duration: 0.24, ease: EASE_OUT, times: [0, 0.3, 1] };
+const SWING = 14;
+const CLOSE = 1.8;
+// The bubble lands with a bounce, and kicks on every clap of a streak.
+// Looser than the shared springs so the overshoot reads at this size.
+const BUBBLE_SPRING = { type: "spring", stiffness: 520, damping: 15, mass: 0.6 } as const;
+const KICK: Transition = { duration: 0.22, ease: EASE_OUT, times: [0, 0.35, 1] };
 const SHAKE = { duration: 0.32, ease: EASE_OUT } as const;
 const RAY = { duration: 0.36, ease: EASE_OUT } as const;
 const BUBBLE_IN = { duration: 0.24, ease: EASE_OUT } as const;
@@ -111,6 +121,7 @@ export function ClapButton({
   // Each clap gets its own burst; 0 means none has played yet.
   const [burst, setBurst] = useState(0);
   const [scope, animate] = useAnimate<HTMLSpanElement>();
+  const bubbleRef = useRef<HTMLSpanElement>(null);
   const playPop = useSound(popSound, { enabled: sound });
   const playCap = useSound(tapSound, { enabled: sound });
 
@@ -163,7 +174,13 @@ export function ClapButton({
     if (!state.reduce) {
       setBurst((value) => value + 1);
       if (scope.current) {
-        fx.animate(scope.current, { scale: [1, 1.22, 1], rotate: [0, -8, 0], x: 0 }, POP);
+        fx.animate(scope.current, { scale: [1, 1.14, 1], rotate: [0, -6, 0], x: 0 }, POP);
+        fx.animate("[data-hand='left']", { rotate: [0, SWING, 0], x: [0, CLOSE, 0] }, SMACK);
+        fx.animate("[data-hand='right']", { rotate: [0, -SWING, 0], x: [0, -CLOSE, 0] }, SMACK);
+      }
+      // A kick on the bubble already up; a new bubble springs in on its own.
+      if (streak.current > 1 && bubbleRef.current) {
+        fx.animate(bubbleRef.current, { y: [0, -4, 0], scale: [1, 1.1, 1] }, KICK);
       }
     }
     if (state.clapsProp === undefined) setInternalClaps(nextClaps);
@@ -275,18 +292,23 @@ export function ClapButton({
             </span>
           ) : null}
           <span ref={scope} aria-hidden="true" className="relative inline-flex size-4">
-            <Hand
-              strokeWidth={2}
-              fill="currentColor"
-              fillOpacity={claps > 0 ? 0.2 : 0}
-              className={cn(HAND_CLASS, "top-0.5 -left-1 -rotate-[18deg]")}
-            />
-            <Hand
-              strokeWidth={2}
-              fill="currentColor"
-              fillOpacity={claps > 0 ? 0.2 : 0}
-              className={cn(HAND_CLASS, "top-0.5 -right-1 rotate-[18deg] -scale-x-100")}
-            />
+            {/* Each hand swings about its wrist, so the fingertips meet. */}
+            <span data-hand="left" className="absolute inset-0" style={{ transformOrigin: "30% 100%" }}>
+              <Hand
+                strokeWidth={2}
+                fill="currentColor"
+                fillOpacity={claps > 0 ? 0.2 : 0}
+                className={cn(HAND_CLASS, "top-0.5 -left-1 -rotate-[18deg]")}
+              />
+            </span>
+            <span data-hand="right" className="absolute inset-0" style={{ transformOrigin: "70% 100%" }}>
+              <Hand
+                strokeWidth={2}
+                fill="currentColor"
+                fillOpacity={claps > 0 ? 0.2 : 0}
+                className={cn(HAND_CLASS, "top-0.5 -right-1 rotate-[18deg] -scale-x-100")}
+              />
+            </span>
           </span>
         </span>
         <span aria-hidden="true">
@@ -302,14 +324,27 @@ export function ClapButton({
           {bubble ? (
             <motion.span
               key="bubble"
-              className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-primary px-2 text-xs font-medium tabular-nums text-primary-foreground"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.9 }}
+              className="inline-flex"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.6 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               // A float keeps rising as it fades, quicker than it arrived.
               exit={reduce ? { opacity: 0, transition: BUBBLE_OUT } : { opacity: 0, y: -6, transition: BUBBLE_OUT }}
-              transition={BUBBLE_IN}
+              transition={reduce ? BUBBLE_IN : { default: BUBBLE_SPRING, opacity: BUBBLE_IN }}
+              style={{ originY: 1 }}
             >
-              <DigitSwap value={bubbleText} direction="up" />
+              {/* Inner layer takes the per-clap kick, so it never fights the entrance. */}
+              <span
+                ref={bubbleRef}
+                className="relative inline-flex h-7 items-center whitespace-nowrap rounded-full bg-primary px-2.5 text-[13px] font-semibold tracking-tight tabular-nums text-primary-foreground"
+                style={{ transformOrigin: "50% 100%" }}
+              >
+                {/* A small tail pointing at the button, so it reads as the
+                    button speaking rather than a loose chip. */}
+                <span className="-bottom-[3px] -translate-x-1/2 absolute left-1/2 size-2 rotate-45 rounded-[2px] bg-primary" />
+                <span className="relative">
+                  <DigitSwap value={bubbleText} direction="up" />
+                </span>
+              </span>
             </motion.span>
           ) : null}
         </AnimatePresence>

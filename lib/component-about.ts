@@ -4158,14 +4158,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "clap-button": {
     overview:
-      "A pill button with hand-drawn clapping hands and a total count. Each clap pops the hands, sends out five short lines and shows a +N bubble above the button that counts the current streak and hides after about a second of quiet. Holding the button keeps clapping at a steady rate. Each viewer has a cap (maxClaps, 50 by default); a press at the cap shakes the hands and the bubble shows the cap. The total and the viewer's claps can be controlled or left to the component.",
+      "A pill button with hand-drawn clapping hands and a total count. Each clap swings the two hands together until the fingertips meet, pops them, and sends out five short lines. A +N bubble springs up above the button, kicks on every clap of the streak, and hides after about a second of quiet. Holding the button keeps clapping at a steady rate. Each viewer has a cap (maxClaps, 50 by default); a press at the cap shakes the hands and the bubble shows the cap. The total and the viewer's claps can be controlled or left to the component.",
     useWhen: [
       "Readers can show how much they liked a post, not just that they liked it.",
       "You want a counter that rewards rapid taps with visible feedback.",
       "You need a per-user limit on repeated reactions.",
     ],
     accessibility:
-      "It is a real button. Its accessible name carries the current total, like Clap, 128 claps, and adds limit reached at the cap, so the name stays current without announcing every tap. The streak bubble, the burst and the visible digits are hidden from assistive tech. Enter and Space clap, and holding Enter repeats. Focus shows a visible ring. With reduced motion the press scale, hand pop, shake, line burst and bubble rise are dropped; the bubble and count still change with opacity only.",
+      "It is a real button. Its accessible name carries the current total, like Clap, 128 claps, and adds limit reached at the cap, so the name stays current without announcing every tap. The streak bubble, the burst and the visible digits are hidden from assistive tech. Enter and Space clap, and holding Enter repeats. Focus shows a visible ring. With reduced motion the press scale, hand swing and pop, shake, line burst and bubble rise and kick are dropped; the bubble and count still change with opacity only.",
     faq: [
       {
         question: "How do I save claps to my backend?",

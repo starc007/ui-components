@@ -1827,7 +1827,7 @@ export const registry: CategoryEntry[] = [
         slug: "clap-button",
         name: "Clap Button",
         description:
-          "A clap button with a count: each tap pops the hands, fans out a small burst of lines and floats a +N streak bubble while the total rolls up; holding claps at a steady rate, and at the cap the hands shake instead.",
+          "A clap button with a count: each tap smacks the hands together, fans out a small burst of lines and kicks a springy +N streak bubble while the total rolls up; holding claps at a steady rate, and at the cap the hands shake instead.",
         file: "components/motion/clap-button.tsx",
         usageFile: "components/previews/micro-interactions/clap-button.usage.tsx",
         badge: "new",
