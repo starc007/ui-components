@@ -1849,7 +1849,7 @@ export const registry: CategoryEntry[] = [
         slug: "task-check",
         name: "Task Check",
         description:
-          "A to-do row whose round box fills with the primary color and draws a check, then strikes a line through the task text from left to right as it dims, and retracts it faster on undo.",
+          "A to-do row whose round box pops full with a bouncy check and a ripple, then a wavy pen stroke strikes through the task text and springs straight as it dims, retracting faster on undo.",
         file: "components/motion/task-check.tsx",
         usageFile: "components/previews/micro-interactions/task-check.usage.tsx",
         badge: "new",

@@ -41,18 +41,30 @@ export interface TaskCheckProps
 const CHECK_PATH = "M6 12.5l4 4L18 8";
 const INSTANT = { duration: 0 } as const;
 
-// Checking runs as one beat: the circle fills and the mark draws, then the
-// strike follows across the text. Unchecking mirrors it faster: the strike
-// retracts first, then the mark and fill clear.
-const FILL_IN = { duration: 0.2, ease: EASE_OUT } as const;
+// The strike is a pen stroke: it draws in wavy, then morphs straight. Both
+// paths share their commands, so `d` morphs point for point. Drawn in a
+// 100 by 6 box stretched over the text.
+const STRIKE_WAVY = "M0 3C8 0.6 17 5.4 25 3S42 0.6 50 3S67 5.4 75 3S92 0.6 100 3";
+const STRIKE_FLAT = "M0 3C8 3 17 3 25 3S42 3 50 3S67 3 75 3S92 3 100 3";
+
+// Checking runs as one beat: the fill pops in from the center, the mark
+// springs in as it draws, a ring ripples out, then the pen strikes across
+// the text. Unchecking mirrors it faster: the strike retracts first, then
+// the mark and fill shrink away.
+// The fill and mark land with a visible bounce, well under critical damping;
+// specific to this celebratory check.
+const FILL_SPRING = { type: "spring", stiffness: 520, damping: 14, mass: 0.6 } as const;
+const MARK_SPRING = { type: "spring", stiffness: 600, damping: 13, mass: 0.5, delay: 0.06 } as const;
 const FILL_OUT = { duration: 0.14, ease: EASE_OUT, delay: 0.08 } as const;
 const MARK_IN = { duration: 0.22, ease: EASE_OUT, delay: 0.06 } as const;
 const MARK_OUT = { duration: 0.12, ease: EASE_OUT, delay: 0.04 } as const;
-const STRIKE_IN = { duration: 0.28, ease: EASE_OUT, delay: 0.16 } as const;
+const RIPPLE: Transition = { duration: 0.45, ease: EASE_OUT };
+const STRIKE_IN = { duration: 0.3, ease: EASE_OUT, delay: 0.16 } as const;
 const STRIKE_OUT = { duration: 0.16, ease: EASE_OUT } as const;
-// The small celebratory pop on the circle as it fills. Longer than a press
-// so the overshoot reads, still under 300ms.
-const POP: Transition = { duration: 0.28, ease: EASE_OUT, times: [0, 0.4, 1] };
+// Once drawn, the wavy stroke settles straight on a soft, springy morph.
+const STRAIGHTEN = { type: "spring", stiffness: 260, damping: 11, mass: 0.6, delay: 0.42 } as const;
+// The text gives a small nudge as the strike passes through it.
+const NUDGE: Transition = { duration: 0.36, ease: EASE_OUT, times: [0, 0.4, 1], delay: 0.2 };
 // The text dims as the strike lands, and brightens at once on undo.
 const DIM_DELAY_MS = 160;
 
@@ -81,6 +93,8 @@ export function TaskCheck({
   const playCheck = useSound(checkSound, { enabled: sound });
   const playUncheck = useSound(tapSound, { enabled: sound });
   const hasText = children !== undefined && children !== null && children !== "";
+  // Counts checks, so each one remounts the ripple and plays it again.
+  const [ripples, setRipples] = useState(0);
 
   return (
     <motion.label
@@ -103,8 +117,10 @@ export function TaskCheck({
           onChange?.(event);
           if (event.defaultPrevented) return;
           const next = event.target.checked;
-          if (next) playCheck();
-          else playUncheck();
+          if (next) {
+            playCheck();
+            setRipples((count) => count + 1);
+          } else playUncheck();
           if (checkedProp === undefined) setInternal(next);
           onCheckedChange?.(next);
         }}
@@ -120,22 +136,42 @@ export function TaskCheck({
           "peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
         )}
       >
-        <motion.span
-          initial={false}
-          animate={reduce ? { scale: 1 } : { scale: checked ? [1, 1.14, 1] : 1 }}
-          transition={reduce || !checked ? INSTANT : POP}
+        <span
           className={cn(
             "relative inline-flex size-5 items-center justify-center rounded-full border-2 transition-colors duration-200",
             checked ? "border-primary" : "border-muted-foreground/50",
           )}
         >
+          {/* A ring ripples out from the circle on each check. */}
+          {ripples > 0 && !reduce ? (
+            <motion.span
+              key={ripples}
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-0.5 rounded-full border-2 border-primary"
+              initial={{ scale: 1, opacity: 0.5 }}
+              animate={{ scale: 2, opacity: 0 }}
+              transition={RIPPLE}
+            />
+          ) : null}
+          {/* The fill pops in from the center with a bounce, a touch past the
+              ring, and shrinks away on undo. */}
           <motion.span
             className="absolute -inset-0.5 rounded-full bg-primary"
             initial={false}
-            animate={{ opacity: checked ? 1 : 0, scale: reduce || checked ? 1 : 0.5 }}
-            transition={checked ? FILL_IN : FILL_OUT}
+            animate={
+              reduce
+                ? { opacity: checked ? 1 : 0, scale: 1 }
+                : { opacity: checked ? 1 : 0, scale: checked ? 1 : 0 }
+            }
+            transition={
+              reduce
+                ? { duration: 0.2, ease: EASE_OUT }
+                : checked
+                  ? { scale: FILL_SPRING, opacity: { duration: 0.08 } }
+                  : { scale: FILL_OUT, opacity: FILL_OUT }
+            }
           />
-          <svg
+          <motion.svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -144,6 +180,9 @@ export function TaskCheck({
             strokeLinejoin="round"
             aria-hidden="true"
             className="relative size-3.5 text-primary-foreground"
+            initial={false}
+            animate={{ scale: reduce || checked ? 1 : 0.4 }}
+            transition={checked && !reduce ? MARK_SPRING : MARK_OUT}
           >
             <motion.path
               d={CHECK_PATH}
@@ -155,10 +194,13 @@ export function TaskCheck({
               }
               transition={checked ? MARK_IN : MARK_OUT}
             />
-          </svg>
-        </motion.span>
+          </motion.svg>
+        </span>
       </motion.span>
-      <span
+      <motion.span
+        initial={false}
+        animate={{ x: checked && !reduce ? [0, 2, 0] : 0 }}
+        transition={checked && !reduce ? NUDGE : INSTANT}
         className={cn(
           "relative min-w-0 truncate leading-5 transition-colors duration-200",
           checked ? "text-muted-foreground" : "text-foreground",
@@ -166,25 +208,49 @@ export function TaskCheck({
         style={{ transitionDelay: checked && !reduce ? `${DIM_DELAY_MS}ms` : "0ms" }}
       >
         {children}
-        {/* The strike, a drawn line rather than text-decoration, so it can grow from the left. */}
-        <motion.span
+        {/* The strike, a pen stroke rather than text-decoration: it draws in
+            wavy from the left, then settles straight. The box stretches with
+            the text, and the stroke keeps its width. */}
+        {/* Drawn by a clip wiping left to right rather than pathLength: the
+            stroke is non-scaling, and dash lengths then count in screen
+            pixels, so a pathLength draw stops short of the end. */}
+        <motion.svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[calc(50%+0.5px)] h-px origin-left bg-current"
+          viewBox="0 0 100 6"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 top-[calc(50%+0.5px)] h-1.5 w-full -translate-y-1/2 overflow-visible"
           initial={false}
-          animate={
-            reduce
-              ? { scaleX: 1, opacity: checked ? 1 : 0 }
-              : { scaleX: checked ? 1 : 0, opacity: checked ? 1 : 0 }
-          }
+          animate={{
+            clipPath: reduce || checked ? "inset(-2px 0% -2px -2px)" : "inset(-2px 100% -2px -2px)",
+            opacity: checked ? 1 : 0,
+          }}
           transition={
             reduce
               ? { duration: 0.2, ease: EASE_OUT }
               : checked
-                ? { scaleX: STRIKE_IN, opacity: { ...STRIKE_IN, duration: 0.05 } }
-                : { scaleX: STRIKE_OUT, opacity: { ...STRIKE_OUT, delay: 0.12, duration: 0.04 } }
+                ? { clipPath: STRIKE_IN, opacity: { ...STRIKE_IN, duration: 0.05 } }
+                : { clipPath: STRIKE_OUT, opacity: { ...STRIKE_OUT, delay: 0.12, duration: 0.04 } }
           }
-        />
-      </span>
+        >
+          <motion.path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.25}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            initial={false}
+            animate={{ d: reduce || checked ? STRIKE_FLAT : STRIKE_WAVY }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : checked
+                  ? STRAIGHTEN
+                  : // Back to wavy only once it has fully retracted.
+                    { duration: 0, delay: 0.2 }
+            }
+          />
+        </motion.svg>
+      </motion.span>
     </motion.label>
   );
 }

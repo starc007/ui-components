@@ -4204,14 +4204,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "task-check": {
     overview:
-      "Task Check is a to-do row: a round checkbox and the task text. Checking fills the circle with the primary color, draws the check mark in, gives the circle a small pop, then draws a line through the text from left to right while the text dims. Unchecking runs the same steps in reverse and faster: the line retracts right to left, then the mark and fill clear. The strike is a drawn line, not text-decoration, and the text stays on one line with an ellipsis.",
+      "Task Check is a to-do row: a round checkbox and the task text. Checking pops the primary fill out from the center with a bounce, springs the check mark in as it draws, and sends a ring rippling out. Then a pen stroke draws through the text from left to right, wavy at first, and springs straight as the text dims and gives a small nudge. Unchecking runs it in reverse and faster: the line retracts right to left, then the mark and fill shrink away. The strike is a drawn line, not text-decoration, and the text stays on one line with an ellipsis.",
     useWhen: [
       "Checking off items in a to-do list or checklist.",
       "Marking steps done in an onboarding or setup list.",
       "Ticking off subtasks inside a card or drawer.",
     ],
     accessibility:
-      "It is a native checkbox input labelled by the task text, so clicking the text toggles it, Space toggles it from the keyboard, and screen readers announce it as checked or not checked. A focus ring shows around the circle on keyboard focus. With no text it falls back to the name Task, which can be translated through labels. With reduced motion the press, pop and drawing movement are dropped: the fill, check mark and strike line fade in and out, and the text color still changes.",
+      "It is a native checkbox input labelled by the task text, so clicking the text toggles it, Space toggles it from the keyboard, and screen readers announce it as checked or not checked. A focus ring shows around the circle on keyboard focus. With no text it falls back to the name Task, which can be translated through labels. With reduced motion the press, bounce, ripple, nudge and drawing movement are dropped, and the strike is straight from the start: the fill, check mark and strike line fade in and out, and the text color still changes.",
     faq: [
       {
         question: "Does the strike line follow wrapped text?",
