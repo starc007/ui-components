@@ -46,15 +46,20 @@ export interface PinButtonProps
 
 // How high the pin lifts (px) and how far it leans (deg) before it drops,
 // and how high and far it pops when pulled out.
-const LIFT = -4;
-const LEAN = -16;
-const POP = -3;
-const POP_LEAN = 14;
+const LIFT = -7;
+const LEAN = -22;
+const POP = -6;
+const POP_LEAN = 18;
 // The wind-up before the drop: quick, so the press still feels instant.
 const WIND_UP = { duration: 0.12, ease: EASE_OUT } as const;
-// The drop lands on an underdamped spring so the pin bounces once as it
-// seats. Tuned for a 4px fall; the shared springs are too damped to show it.
-const LAND = { type: "spring", stiffness: 700, damping: 14, mass: 0.6 } as const;
+// The drop lands on an underdamped spring so the pin bounces as it seats.
+// Tuned for a 7px fall; the shared springs are too damped to show it.
+const LAND = { type: "spring", stiffness: 640, damping: 12, mass: 0.6 } as const;
+// The shadow under the tip: small and faint while the pin is up, full as it
+// lands, then gone once it has seated.
+const SHADOW_UP = { duration: 0.12, ease: EASE_OUT } as const;
+const SHADOW_LAND = { duration: 0.14, ease: EASE_OUT } as const;
+const SHADOW_OUT = { duration: 0.3, ease: EASE_OUT, delay: 0.12 } as const;
 // Pulling out is one quicker pop and back, no bounce.
 const UNPIN: Transition = { duration: 0.24, ease: EASE_OUT, times: [0, 0.4, 1] };
 // The tip ring pulses once as the pin lands.
@@ -96,17 +101,25 @@ export function PinButton({
     if (reduce) return;
     const head = scope.current?.querySelector<HTMLElement>("[data-pin-head]");
     const ring = scope.current?.querySelector<HTMLElement>("[data-pin-ring]");
-    if (!head || !ring) return;
+    const shadow = scope.current?.querySelector<HTMLElement>("[data-pin-shadow]");
+    if (!head || !ring || !shadow) return;
     let cancelled = false;
     if (pinned) {
       void (async () => {
+        animate(shadow, { scale: 0.5, opacity: 0.25 }, SHADOW_UP);
         await animate(head, { y: LIFT, rotate: LEAN }, WIND_UP);
         if (cancelled) return;
-        animate(ring, { scale: [0.4, 2.4], opacity: [0.9, 0] }, { ...RING, delay: 0.06 });
+        animate(ring, { scale: [0.4, 2.6], opacity: [0.9, 0] }, { ...RING, delay: 0.06 });
+        void (async () => {
+          await animate(shadow, { scale: 1, opacity: 0.6 }, SHADOW_LAND);
+          if (!cancelled) animate(shadow, { opacity: 0 }, SHADOW_OUT);
+        })();
         await animate(head, { y: 0, rotate: 0 }, LAND);
       })();
     } else {
       animate(ring, { opacity: 0 }, { duration: 0 });
+      // The shadow shrinks away as the pin yanks up, then is gone.
+      animate(shadow, { scale: [1, 0.4], opacity: [0.5, 0] }, UNPIN);
       animate(head, { y: [0, POP, 0], rotate: [0, POP_LEAN, 0] }, UNPIN);
     }
     return () => {
@@ -146,7 +159,11 @@ export function PinButton({
       {...rest}
     >
       <span ref={scope} aria-hidden="true" className="relative inline-flex size-4 shrink-0">
-        {/* The ring sits on the surface at the tip, outside the moving pin. */}
+        {/* The shadow and ring sit on the surface at the tip, outside the moving pin. */}
+        <span
+          data-pin-shadow=""
+          className="pointer-events-none absolute top-[94%] left-1/2 h-1 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current opacity-0 blur-[1px]"
+        />
         <span
           data-pin-ring=""
           className="pointer-events-none absolute top-[92%] left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary opacity-0"

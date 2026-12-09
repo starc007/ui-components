@@ -1871,7 +1871,7 @@ export const registry: CategoryEntry[] = [
         slug: "pin-button",
         name: "Pin Button",
         description:
-          "A pin toggle: pinning lifts and leans the pin, then drops it straight into place with a small bounce while a ring pulses at its tip and the head fills; unpinning pops it up and back to the outline, faster.",
+          "A pin toggle: pinning lifts and leans the pin, then drops it into place with a bounce while a shadow grows under the tip, a ring pulses where it lands and the head fills; unpinning pops it up and back to the outline, faster.",
         file: "components/motion/pin-button.tsx",
         usageFile: "components/previews/micro-interactions/pin-button.usage.tsx",
         badge: "new",

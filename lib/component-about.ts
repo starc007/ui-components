@@ -4248,7 +4248,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "pin-button": {
     overview:
-      "Pin Button is a toggle for pinning an item to the top of a list. Pinning lifts the pin and leans it back, then drops it straight down on a bouncy spring while a small ring pulses at its tip and the head fills with the primary color. Unpinning pops the pin up and back to the outline in a shorter beat. With showLabel the text morphs between Pin and Pinned; without it the button is icon only and shows a tooltip.",
+      "Pin Button is a toggle for pinning an item to the top of a list. Pinning lifts the pin and leans it back, then drops it straight down on a bouncy spring. A small shadow under the tip grows as it falls, a ring pulses where it lands, and the head fills with the primary color. Unpinning yanks the pin up and back to the outline in a shorter beat. With showLabel the text morphs between Pin and Pinned; without it the button is icon only and shows a tooltip.",
     useWhen: [
       "Pinning notes, chats or files to the top of a list.",
       "Keeping a key item in view in a feed or sidebar.",
