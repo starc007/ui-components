@@ -5,6 +5,8 @@ publishedAt: 2026-12-09
 tags: react, dataviz, javascript, webdev
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/best-react-chart-libraries-in-2027-free-and-paid-4n93
+medium: https://saurra3h.medium.com/best-react-chart-libraries-in-2027-free-and-paid-3a475df5ce6c
 ---
 
 Every dashboard needs charts, and picking the best React chart library is the hard part.
