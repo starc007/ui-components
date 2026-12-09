@@ -40,6 +40,12 @@ const CARDS: Record<string, { kind: Exclude<Filter, "all">; height: string }> = 
   "mute-toggle": { kind: "tap", height: "h-48" },
   "lock-toggle": { kind: "tap", height: "h-56" },
   "poll-vote": { kind: "select", height: "h-72" },
+  "clap-button": { kind: "tap", height: "h-56" },
+  "password-reveal": { kind: "tap", height: "h-48" },
+  "task-check": { kind: "select", height: "h-48" },
+  "resend-button": { kind: "feedback", height: "h-48" },
+  "pin-button": { kind: "tap", height: "h-64" },
+  "back-to-top": { kind: "feedback", height: "h-72" },
 };
 
 /**

@@ -4156,6 +4156,142 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
+  "clap-button": {
+    overview:
+      "A pill button with hand-drawn clapping hands and a total count. Each clap swings the two hands together until the fingertips meet, pops them, and sends out five short lines. A +N bubble springs up above the button, kicks on every clap of the streak, and hides after about a second of quiet. Holding the button keeps clapping at a steady rate. Each viewer has a cap (maxClaps, 50 by default); a press at the cap shakes the hands and the bubble shows the cap. The total and the viewer's claps can be controlled or left to the component.",
+    useWhen: [
+      "Readers can show how much they liked a post, not just that they liked it.",
+      "You want a counter that rewards rapid taps with visible feedback.",
+      "You need a per-user limit on repeated reactions.",
+    ],
+    accessibility:
+      "It is a real button. Its accessible name carries the current total, like Clap, 128 claps, and adds limit reached at the cap, so the name stays current without announcing every tap. The streak bubble, the burst and the visible digits are hidden from assistive tech. Enter and Space clap, and holding Enter repeats. Focus shows a visible ring. With reduced motion the press scale, hand swing and pop, shake, line burst and bubble rise and kick are dropped; the bubble and count still change with opacity only.",
+    faq: [
+      {
+        question: "How do I save claps to my backend?",
+        answer:
+          "Pass claps and count, and update them in onClapsChange and onCountChange. Both fire once per clap, including claps from a hold, so you can debounce the save.",
+      },
+      {
+        question: "Can I change the limit per user?",
+        answer:
+          "Yes. Set maxClaps. When the viewer reaches it, further presses shake the hands and show the cap instead of adding claps.",
+      },
+    ],
+  },
+  "password-reveal": {
+    overview:
+      "A password input with a show and hide button. The eye morphs as it switches: hiding drops the upper lid shut and fans out lashes, and showing springs it open with a little overshoot while the pupil pops back. While the eye is open, the pupil follows the mouse anywhere on the page, and glances at the caret as you type or move it; on touch it rests centered. Revealing bursts each masked dot and bounces its letter in from left to right; hiding squashes the letters back into dots from right to left, a little faster. The animation plays on a layer over the real input, so typing, the caret, selection and autofill keep working, and any edit ends it at once. Value and visibility can each be controlled or left to the component.",
+    useWhen: [
+      "Sign in and sign up forms that need a show password button.",
+      "Settings pages where people confirm or change a password.",
+      "Fields for API keys or secrets that people want to check before saving.",
+    ],
+    accessibility:
+      "The field is a real input that switches between type password and text, with an accessible name of Password unless you pass aria-label or aria-labelledby. The toggle is a real button with the steady name Show password, aria-pressed for its state and aria-controls pointing at the input; a tooltip shows Show password or Hide password. The letter layer is aria-hidden. With reduced motion the lids swap without springing, the pupil stays centered and only fades, as do the lashes, and the dots do not stagger: the text swaps at once.",
+    faq: [
+      {
+        question: "Does the animation get in the way of typing?",
+        answer:
+          "No. It plays on a layer over the real input, and any change to the value ends it straight away. Long values that scroll inside the field, and non ASCII text, skip the letter animation and just swap.",
+      },
+      {
+        question: "Can I control whether the password is shown?",
+        answer:
+          "Yes. Pass visible and onVisibleChange to control it, or defaultVisible to let the component hold it. The value works the same way with value, defaultValue and onValueChange.",
+      },
+    ],
+  },
+  "task-check": {
+    overview:
+      "Task Check is a to-do row: a round checkbox and the task text. Checking pops the primary fill out from the center with a bounce, springs the check mark in as it draws, and sends a ring rippling out. Then a pen stroke draws through the text from left to right, wavy at first, and springs straight as the text dims and gives a small nudge. Unchecking runs it in reverse and faster: the line retracts right to left, then the mark and fill shrink away. The strike is a drawn line, not text-decoration, and the text stays on one line with an ellipsis.",
+    useWhen: [
+      "Checking off items in a to-do list or checklist.",
+      "Marking steps done in an onboarding or setup list.",
+      "Ticking off subtasks inside a card or drawer.",
+    ],
+    accessibility:
+      "It is a native checkbox input labelled by the task text, so clicking the text toggles it, Space toggles it from the keyboard, and screen readers announce it as checked or not checked. A focus ring shows around the circle on keyboard focus. With no text it falls back to the name Task, which can be translated through labels. With reduced motion the press, bounce, ripple, nudge and drawing movement are dropped, and the strike is straight from the start: the fill, check mark and strike line fade in and out, and the text color still changes.",
+    faq: [
+      {
+        question: "Does the strike line follow wrapped text?",
+        answer: "No. The text stays on one line and is truncated with an ellipsis, and the line spans the visible text.",
+      },
+      {
+        question: "Can I control the checked state?",
+        answer:
+          "Yes. Pass checked and onCheckedChange for controlled use, or defaultChecked to let it manage its own state.",
+      },
+    ],
+  },
+  "resend-button": {
+    overview:
+      "A button for one-time code screens. The button is its own timer: after a code is sent it shows Resend in 0:30 while a primary tint charges across the pill from left to right and the seconds roll down. Fully charged, the button turns solid primary, the arrow spins a full turn with a wobble and the label morphs to Resend code. Pressing calls onResend; if it returns a promise a spinner shows with Sending until it resolves. Then a check pops in with Code sent, and the charge starts again from empty.",
+    useWhen: [
+      "Sign in or sign up flows that send a one-time code by SMS or email.",
+      "Email verification screens with a rate limit on resends.",
+      "Any action that must wait a set time before it can run again.",
+    ],
+    accessibility:
+      "It is a real button with a steady name, Resend code. During the cooldown it uses aria-disabled instead of disabled, so it stays focusable, and an aria-describedby text reads the time left. While sending it sets aria-busy. A polite live region speaks when the button becomes available and when a code is sent, never on each second. The labels are stacked in one cell so the width never shifts. With reduced motion the charge steps once a second instead of filling smoothly, icons fade without scaling or spinning, the spinner stays still and the press scale is dropped.",
+    faq: [
+      {
+        question: "How do I change the cooldown length?",
+        answer: "Pass seconds, for example seconds={60}. It shows as m:ss and the button width is reserved for that length.",
+      },
+      {
+        question: "What happens if onResend fails?",
+        answer:
+          "If the promise rejects, the button goes back to Resend code right away without starting a new cooldown, so the user can try again.",
+      },
+    ],
+  },
+  "pin-button": {
+    overview:
+      "Pin Button is a toggle for pinning an item to the top of a list. Pinning lifts the pin and leans it back, then drops it straight down on a bouncy spring. A small shadow under the tip grows as it falls, a ring pulses where it lands, and the head fills with the primary color. Unpinning yanks the pin up and back to the outline in a shorter beat. With showLabel the text morphs between Pin and Pinned; without it the button is icon only and shows a tooltip.",
+    useWhen: [
+      "Pinning notes, chats or files to the top of a list.",
+      "Keeping a key item in view in a feed or sidebar.",
+      "An icon-only pin action on list rows.",
+    ],
+    accessibility:
+      "It is a real button with aria-pressed, and its name stays Pin (or Pin {name} when you pass name), so screen readers announce the state change instead of a new label. The icon and the morphing label are hidden from assistive tech. Icon-only mode adds a tooltip with the same name. Focus shows a visible ring. With reduced motion the pin does not lift, lean, bounce or pulse, and the press does not scale; the fill and color still change.",
+    faq: [
+      {
+        question: "How do I move a pinned row to the top?",
+        answer:
+          "Keep the pinned ids in state, pass pinned and onPinnedChange to each button, sort pinned rows first, and give the rows motion layout so they glide.",
+      },
+      {
+        question: "Can I hide the label?",
+        answer:
+          "Set showLabel to false. The button becomes a round icon button with a tooltip, and name gives each row its own accessible name.",
+      },
+    ],
+  },
+  "back-to-top": {
+    overview:
+      "Back To Top is a round icon button with a progress ring drawn from useScroll. It watches the window, or a scroll container passed as target, and mounts only once the content has scrolled past threshold (300px by default), springing up into place with a small bounce. When the ring fills at the end of the content, the arrow turns primary and hops once. Pressing it launches the arrow up and out of the button and scrolls to the top. It is not fixed by default, so place it with className, for example fixed right-6 bottom-6, or absolute inside a relative wrapper around a scroll box.",
+    useWhen: [
+      "Long pages like docs, blogs or changelogs where readers need a quick way back up.",
+      "Scrollable panels, feeds or chat logs that should show how far down the reader is.",
+      "Any place that wants a compact scroll progress cue without a full width bar.",
+    ],
+    accessibility:
+      "It is a real button with an accessible name, Back to top, that you can translate through labels, plus a tooltip with the same text. It has a visible focus ring. The ring and icon are hidden from screen readers. While the button leaves, it is made inert so it cannot be clicked or focused mid exit. With reduced motion the button fades in and out without rising, the arrow does not hop or launch (it still turns primary), there is no press scale, and the jump to the top is instant instead of smooth; the ring still tracks scroll position.",
+    faq: [
+      {
+        question: "How do I use it with a scroll container instead of the window?",
+        answer:
+          "Pass a ref to the scrolling element as target. The ring tracks that element and pressing the button scrolls it to the top. Position the button absolute inside a relative wrapper around the container.",
+      },
+      {
+        question: "Why is it not fixed to the corner by default?",
+        answer:
+          "So it works inside panels and cards too. For a page level button add fixed right-6 bottom-6 (or your own offsets) through className.",
+      },
+    ],
+  },
   "lock-toggle": {
     overview:
       "Lock Toggle is a React padlock toggle built with Framer Motion. Locking swings the shackle back over the body and drops it in, a touch past home, so the body knocks as it seats. The body then fills solid around a cut-out keyhole and the key turns a quarter and back. Unlocking turns the key back, drains the fill, and pops the shackle up and open on its right leg, while the label morphs between Locked and Unlocked with Text Morph.",
