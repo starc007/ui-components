@@ -11,7 +11,7 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "title": "beUI v2",
     "items": [
       {
@@ -31,7 +31,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Micro interactions: 22 small animated controls, from like, bookmark, follow and upvote buttons to copy, send, star rating, reactions, status icons, confetti and click bursts.",
+        "text": "Micro interactions: 29 small animated controls, from like, bookmark, follow, clap and upvote buttons to copy, send, star rating, reactions, status icons, confetti, click bursts, a password reveal, a pricing toggle, task check-off, a resend code timer, a pin button and back to top.",
         "href": "/micro-interactions"
       },
       {

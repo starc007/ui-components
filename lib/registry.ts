@@ -1823,6 +1823,83 @@ export const registry: CategoryEntry[] = [
         launchedAt: "2026-11-25",
         keywords: ["click burst react", "click particles", "sparkle click effect", "checkbox celebration", "click animation"],
       },
+      {
+        slug: "clap-button",
+        name: "Clap Button",
+        description:
+          "A clap button with a count: each tap pops the hands, fans out a small burst of lines and floats a +N streak bubble while the total rolls up; holding claps at a steady rate, and at the cap the hands shake instead.",
+        file: "components/motion/clap-button.tsx",
+        usageFile: "components/previews/micro-interactions/clap-button.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["clap button", "applause counter", "medium style clap", "press and hold counter"],
+      },
+      {
+        slug: "password-reveal",
+        name: "Password Reveal",
+        description:
+          "A password input whose eye blinks as it toggles, drawing a slash in on hide, while the masked dots turn into letters one by one left to right and back to dots right to left, a little faster.",
+        file: "components/motion/password-reveal.tsx",
+        usageFile: "components/previews/micro-interactions/password-reveal.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["password input show hide", "password visibility toggle", "eye icon toggle animation", "reveal password field"],
+      },
+      {
+        slug: "task-check",
+        name: "Task Check",
+        description:
+          "A to-do row whose round box fills with the primary color and draws a check, then strikes a line through the task text from left to right as it dims, and retracts it faster on undo.",
+        file: "components/motion/task-check.tsx",
+        usageFile: "components/previews/micro-interactions/task-check.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["todo checkbox", "task strikethrough", "checklist item", "complete task animation"],
+      },
+      {
+        slug: "resend-button",
+        name: "Resend Button",
+        description:
+          "A resend code button with a cooldown: a small ring drains as the seconds roll down, then the ring fades into a resend arrow and the label morphs to Resend code.",
+        file: "components/motion/resend-button.tsx",
+        usageFile: "components/previews/micro-interactions/resend-button.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["resend code button", "otp resend cooldown", "countdown button", "verification code timer"],
+      },
+      {
+        slug: "pricing-toggle",
+        name: "Pricing Toggle",
+        description:
+          "A Monthly and Yearly pill switch above a price: going yearly rolls the digits down to the lower amount, pops a Save badge in beside the switch and fades in the yearly total, and going back rolls the digits up while the badge leaves faster.",
+        file: "components/motion/pricing-toggle.tsx",
+        usageFile: "components/previews/micro-interactions/pricing-toggle.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["pricing toggle", "monthly yearly switch", "billing period toggle", "annual pricing switch"],
+      },
+      {
+        slug: "pin-button",
+        name: "Pin Button",
+        description:
+          "A pin toggle: pinning lifts and leans the pin, then drops it straight into place with a small bounce while a ring pulses at its tip and the head fills; unpinning pops it up and back to the outline, faster.",
+        file: "components/motion/pin-button.tsx",
+        usageFile: "components/previews/micro-interactions/pin-button.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["pin button", "pin toggle", "pin to top", "pinned item button"],
+      },
+      {
+        slug: "back-to-top",
+        name: "Back To Top",
+        description:
+          "A round back to top button whose ring fills as you scroll; it fades and rises in past a threshold, and on press the arrow nudges up as the page scrolls smoothly to the top.",
+        file: "components/motion/back-to-top.tsx",
+        usageFile: "components/previews/micro-interactions/back-to-top.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-09",
+        keywords: ["back to top button", "scroll to top", "scroll progress ring", "scroll progress button"],
+      },
     ],
   },
   {

@@ -332,6 +332,27 @@ export const previews: Record<string, ComponentType> = {
   "micro-interactions/click-burst": dynamic(() =>
     import("./micro-interactions/click-burst.preview").then((m) => m.ClickBurstPreview),
   ),
+  "micro-interactions/clap-button": dynamic(() =>
+    import("./micro-interactions/clap-button.preview").then((m) => m.ClapButtonPreview),
+  ),
+  "micro-interactions/password-reveal": dynamic(() =>
+    import("./micro-interactions/password-reveal.preview").then((m) => m.PasswordRevealPreview),
+  ),
+  "micro-interactions/task-check": dynamic(() =>
+    import("./micro-interactions/task-check.preview").then((m) => m.TaskCheckPreview),
+  ),
+  "micro-interactions/resend-button": dynamic(() =>
+    import("./micro-interactions/resend-button.preview").then((m) => m.ResendButtonPreview),
+  ),
+  "micro-interactions/pricing-toggle": dynamic(() =>
+    import("./micro-interactions/pricing-toggle.preview").then((m) => m.PricingTogglePreview),
+  ),
+  "micro-interactions/pin-button": dynamic(() =>
+    import("./micro-interactions/pin-button.preview").then((m) => m.PinButtonPreview),
+  ),
+  "micro-interactions/back-to-top": dynamic(() =>
+    import("./micro-interactions/back-to-top.preview").then((m) => m.BackToTopPreview),
+  ),
   "sounds/sound-kit": dynamic(() =>
     import("./sounds/sound-kit.preview").then((m) => m.SoundKitPreview),
   ),
