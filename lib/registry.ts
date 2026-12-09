@@ -1838,7 +1838,7 @@ export const registry: CategoryEntry[] = [
         slug: "password-reveal",
         name: "Password Reveal",
         description:
-          "A password input whose eye blinks as it toggles, drawing a slash in on hide, while the masked dots turn into letters one by one left to right and back to dots right to left, a little faster.",
+          "A password input whose eye morphs shut with lashes and springs back open, while each masked dot bursts and its letter bounces in left to right, then squashes back into a dot right to left on hide.",
         file: "components/motion/password-reveal.tsx",
         usageFile: "components/previews/micro-interactions/password-reveal.usage.tsx",
         badge: "new",

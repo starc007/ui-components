@@ -4181,14 +4181,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "password-reveal": {
     overview:
-      "A password input with a show and hide button. The eye blinks as it switches, and a slash draws across it when the password is hidden. Revealing turns each masked dot into its letter from left to right; hiding turns them back from right to left, a little faster. The animation plays on a layer over the real input, so typing, the caret, selection and autofill keep working, and any edit ends it at once. Value and visibility can each be controlled or left to the component.",
+      "A password input with a show and hide button. The eye morphs as it switches: hiding drops the upper lid shut and fans out lashes, and showing springs it open with a little overshoot while the pupil pops back. While the eye is open, the pupil follows the mouse anywhere on the page, and glances at the caret as you type or move it; on touch it rests centered. Revealing bursts each masked dot and bounces its letter in from left to right; hiding squashes the letters back into dots from right to left, a little faster. The animation plays on a layer over the real input, so typing, the caret, selection and autofill keep working, and any edit ends it at once. Value and visibility can each be controlled or left to the component.",
     useWhen: [
       "Sign in and sign up forms that need a show password button.",
       "Settings pages where people confirm or change a password.",
       "Fields for API keys or secrets that people want to check before saving.",
     ],
     accessibility:
-      "The field is a real input that switches between type password and text, with an accessible name of Password unless you pass aria-label or aria-labelledby. The toggle is a real button with the steady name Show password, aria-pressed for its state and aria-controls pointing at the input; a tooltip shows Show password or Hide password. The letter layer is aria-hidden. With reduced motion the eye does not blink and the dots do not stagger: the text swaps at once and the slash fades in or out.",
+      "The field is a real input that switches between type password and text, with an accessible name of Password unless you pass aria-label or aria-labelledby. The toggle is a real button with the steady name Show password, aria-pressed for its state and aria-controls pointing at the input; a tooltip shows Show password or Hide password. The letter layer is aria-hidden. With reduced motion the lids swap without springing, the pupil stays centered and only fades, as do the lashes, and the dots do not stagger: the text swaps at once.",
     faq: [
       {
         question: "Does the animation get in the way of typing?",
