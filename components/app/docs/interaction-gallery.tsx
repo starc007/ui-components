@@ -44,7 +44,6 @@ const CARDS: Record<string, { kind: Exclude<Filter, "all">; height: string }> = 
   "password-reveal": { kind: "tap", height: "h-48" },
   "task-check": { kind: "select", height: "h-48" },
   "resend-button": { kind: "feedback", height: "h-48" },
-  "pricing-toggle": { kind: "select", height: "h-48" },
   "pin-button": { kind: "tap", height: "h-64" },
   "back-to-top": { kind: "feedback", height: "h-72" },
 };

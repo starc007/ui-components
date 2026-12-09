@@ -31,7 +31,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Micro interactions: 29 small animated controls, from like, bookmark, follow, clap and upvote buttons to copy, send, star rating, reactions, status icons, confetti, click bursts, a password reveal, a pricing toggle, task check-off, a resend code timer, a pin button and back to top.",
+        "text": "Micro interactions: 28 small animated controls, from like, bookmark, follow, clap and upvote buttons to copy, send, star rating, reactions, status icons, confetti, click bursts, a password reveal, task check-off, a resend code timer, a pin button and back to top.",
         "href": "/micro-interactions"
       },
       {

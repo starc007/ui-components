@@ -4246,28 +4246,6 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
-  "pricing-toggle": {
-    overview:
-      "Pricing Toggle puts a pill switch for Monthly and Yearly above a price. Pick yearly and each digit rolls down to the lower per month price, a Save badge pops in next to the switch, and a muted line with the yearly total fades in below. Pick monthly and it all reverses, with the badge leaving faster than it came. The savings percent is worked out from the two prices you pass, and the price keeps a fixed width so nothing shifts.",
-    useWhen: [
-      "A pricing page or plan card that offers monthly and yearly billing.",
-      "You want the yearly discount to be seen at the moment of switching.",
-      "An upgrade dialog that shows one plan price per billing period.",
-    ],
-    accessibility:
-      "The switch is the library Tabs: a tablist named Billing period with two tabs that expose aria-selected and arrow key movement. The visible price, badge and total line are hidden from screen readers; a polite live region reads the current price instead, such as $19 per month, billed $228 yearly. Save 21%. With reduced motion the digits and the badge fade without moving or scaling, and the total line fades in place.",
-    faq: [
-      {
-        question: "How is the savings percent worked out?",
-        answer:
-          "It is 1 minus yearly divided by monthly, rounded to a whole percent. The badge only shows when the yearly price is lower.",
-      },
-      {
-        question: "Can I control which period is shown?",
-        answer: "Yes. Pass period and onPeriodChange to control it, or defaultPeriod to let it manage its own state.",
-      },
-    ],
-  },
   "pin-button": {
     overview:
       "Pin Button is a toggle for pinning an item to the top of a list. Pinning lifts the pin and leans it back, then drops it straight down on a bouncy spring while a small ring pulses at its tip and the head fills with the primary color. Unpinning pops the pin up and back to the outline in a shorter beat. With showLabel the text morphs between Pin and Pinned; without it the button is icon only and shows a tooltip.",

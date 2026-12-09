@@ -757,11 +757,6 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free React resend code button: the pill charges as the seconds roll down, then wakes up, sends and confirms. Tailwind, Framer Motion, shadcn install.",
   },
-  "pricing-toggle": {
-    title: "React Pricing Toggle: Monthly and Yearly Switch",
-    description:
-      "Free React pricing toggle: a monthly and yearly switch that rolls the price digits and pops a savings badge. Framer Motion, Tailwind, shadcn install.",
-  },
   "pin-button": {
     title: "React Pin Button: Animated Pin Toggle",
     description:

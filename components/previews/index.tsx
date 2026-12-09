@@ -344,9 +344,6 @@ export const previews: Record<string, ComponentType> = {
   "micro-interactions/resend-button": dynamic(() =>
     import("./micro-interactions/resend-button.preview").then((m) => m.ResendButtonPreview),
   ),
-  "micro-interactions/pricing-toggle": dynamic(() =>
-    import("./micro-interactions/pricing-toggle.preview").then((m) => m.PricingTogglePreview),
-  ),
   "micro-interactions/pin-button": dynamic(() =>
     import("./micro-interactions/pin-button.preview").then((m) => m.PinButtonPreview),
   ),

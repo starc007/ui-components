@@ -1868,17 +1868,6 @@ export const registry: CategoryEntry[] = [
         keywords: ["resend code button", "otp resend cooldown", "countdown button", "verification code timer"],
       },
       {
-        slug: "pricing-toggle",
-        name: "Pricing Toggle",
-        description:
-          "A Monthly and Yearly pill switch above a price: going yearly rolls the digits down to the lower amount, pops a Save badge in beside the switch and fades in the yearly total, and going back rolls the digits up while the badge leaves faster.",
-        file: "components/motion/pricing-toggle.tsx",
-        usageFile: "components/previews/micro-interactions/pricing-toggle.usage.tsx",
-        badge: "new",
-        launchedAt: "2026-12-09",
-        keywords: ["pricing toggle", "monthly yearly switch", "billing period toggle", "annual pricing switch"],
-      },
-      {
         slug: "pin-button",
         name: "Pin Button",
         description:

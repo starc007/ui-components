@@ -31,7 +31,6 @@ const COMPONENT_DATES = {
   "micro-interactions/password-reveal": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
   "micro-interactions/task-check": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
   "micro-interactions/resend-button": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
-  "micro-interactions/pricing-toggle": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
   "micro-interactions/pin-button": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
   "micro-interactions/back-to-top": { publishedAt: "2026-12-09", updatedAt: "2026-12-09" },
   "sounds/sound-kit": { publishedAt: "2026-11-24", updatedAt: "2026-11-26" },

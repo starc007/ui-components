@@ -6,7 +6,6 @@ import { BackToTop } from "@/components/motion/back-to-top";
 import { ClapButton } from "@/components/motion/clap-button";
 import { PasswordReveal } from "@/components/motion/password-reveal";
 import { PinButton } from "@/components/motion/pin-button";
-import { PricingToggle } from "@/components/motion/pricing-toggle";
 import { ResendButton } from "@/components/motion/resend-button";
 import { TaskCheck } from "@/components/motion/task-check";
 
@@ -64,18 +63,6 @@ test("resend button announces the send and stays focusable while cooling", async
   await act(() => new Promise((resolve) => setTimeout(resolve, 1300)));
   expect(button.getAttribute("aria-disabled")).toBe("true");
   expect(button.getAttribute("aria-describedby")).toBeTruthy();
-  expect((await axe(container)).violations).toEqual([]);
-});
-
-test("pricing toggle switches period and announces the price", async () => {
-  const { container, getByRole, getByText } = render(<PricingToggle monthly={24} yearly={19} />);
-  const yearly = getByRole("tab", { name: "Yearly" });
-  expect(getByRole("tablist", { name: "Billing period" })).toBeTruthy();
-  expect(yearly.getAttribute("aria-selected")).toBe("false");
-  expect(getByText("$24 per month")).toBeTruthy();
-  await act(async () => fireEvent.click(yearly));
-  expect(yearly.getAttribute("aria-selected")).toBe("true");
-  expect(getByText("$19 per month, billed $228 yearly. Save 21%")).toBeTruthy();
   expect((await axe(container)).violations).toEqual([]);
 });
 
