@@ -26,7 +26,7 @@ export const SPONSOR_PLANS: Record<SponsorTier, { price: string; slots: number }
 export type DiamondSponsor = {
   name: string;
   /** Key under Pages.sponsors.sponsorTaglines. */
-  tagline: "tracwell" | "illos";
+  tagline: "tracwell" | "illos" | "reactionstock";
   domain: string;
   /** Icon basename in /public/sponsors, with -light and -dark variants. */
   icon: string;
@@ -35,6 +35,12 @@ export type DiamondSponsor = {
 export const DIAMOND_SPONSORS: DiamondSponsor[] = [
   { name: "Tracwell", tagline: "tracwell", domain: "tracwell.app", icon: "tracwell-icon" },
   { name: "Illos", tagline: "illos", domain: "illos.dev", icon: "illos-icon" },
+  {
+    name: "Reaction Stock",
+    tagline: "reactionstock",
+    domain: "reactionstock.com",
+    icon: "reactionstock-icon",
+  },
 ];
 
 export const SPONSOR_EVM_ADDRESS: string | undefined = "0xD740387440012782E6D760b86B21b17b8d1166B5";

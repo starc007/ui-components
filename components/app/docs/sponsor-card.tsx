@@ -15,6 +15,12 @@ const SIDEBAR_SPONSORS = [
     domain: "illos.dev",
     icon: "illos-icon",
   },
+  {
+    name: "Reaction Stock",
+    tagline: "reactionstock",
+    domain: "reactionstock.com",
+    icon: "reactionstock-icon",
+  },
 ] as const;
 
 export function SponsorCard() {
