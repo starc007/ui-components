@@ -50,4 +50,5 @@ export const PRO_URL = (content: string) =>
 export const SPONSORS = [
   { name: "Tracwell", domain: "tracwell.app", icon: "tracwell-icon" },
   { name: "Illos", domain: "illos.dev", icon: "illos-icon" },
+  { name: "Reaction Stock", domain: "reactionstock.com", icon: "reactionstock-icon" },
 ];
