@@ -755,7 +755,7 @@ export const componentSeo: Record<string, ComponentSeo> = {
   "resend-button": {
     title: "React Resend Code Button with Cooldown Timer",
     description:
-      "Free React resend code button: a draining ring, rolling seconds and a label morph when the cooldown ends. Tailwind, Framer Motion, shadcn install.",
+      "Free React resend code button: the pill charges as the seconds roll down, then wakes up, sends and confirms. Tailwind, Framer Motion, shadcn install.",
   },
   "pricing-toggle": {
     title: "React Pricing Toggle: Monthly and Yearly Switch",

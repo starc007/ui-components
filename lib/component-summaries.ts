@@ -169,7 +169,7 @@ export const componentSummaries: Record<string, string> = {
   "clap-button": "Tap or hold to clap, with a streak bubble and a rolling total.",
   "password-reveal": "A password field whose dots turn into letters as the eye blinks open.",
   "task-check": "A to-do row that checks off and strikes through its text.",
-  "resend-button": "A resend code button with a draining ring and rolling countdown.",
+  "resend-button": "A resend code button that charges up as the countdown rolls down.",
   "pricing-toggle": "A monthly and yearly billing switch that rolls the price and shows savings.",
   "pin-button": "A pin toggle that drops into place with a bounce and a pulse at its tip.",
   "back-to-top": "A back to top button with a ring that fills as you scroll.",

@@ -1860,7 +1860,7 @@ export const registry: CategoryEntry[] = [
         slug: "resend-button",
         name: "Resend Button",
         description:
-          "A resend code button with a cooldown: a small ring drains as the seconds roll down, then the ring fades into a resend arrow and the label morphs to Resend code.",
+          "A resend code button that is its own timer: a primary tint charges across the pill as the seconds roll down, then it turns solid with a spinning arrow, sends, and pops a check with Code sent.",
         file: "components/motion/resend-button.tsx",
         usageFile: "components/previews/micro-interactions/resend-button.usage.tsx",
         badge: "new",

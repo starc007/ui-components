@@ -49,12 +49,19 @@ test("task check is a checkbox named by its text", async () => {
   expect((await axe(container)).violations).toEqual([]);
 });
 
-test("resend button stays focusable while cooling and resends once available", async () => {
-  const { container, getByRole } = render(<ResendButton startOnMount={false} onResend={() => {}} />);
+test("resend button announces the send and stays focusable while cooling", async () => {
+  const { container, getByRole, getByText } = render(
+    <ResendButton startOnMount={false} onResend={() => {}} />,
+  );
   const button = getByRole("button", { name: "Resend code" });
   expect(button.getAttribute("aria-disabled")).toBeNull();
   expect((await axe(container)).violations).toEqual([]);
   await act(async () => fireEvent.click(button));
+  // Code sent holds a beat before the cooldown starts.
+  expect(button.getAttribute("aria-disabled")).toBe("true");
+  expect(getByText("Code sent", { selector: "[aria-live]" })).toBeTruthy();
+  expect((await axe(container)).violations).toEqual([]);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1300)));
   expect(button.getAttribute("aria-disabled")).toBe("true");
   expect(button.getAttribute("aria-describedby")).toBeTruthy();
   expect((await axe(container)).violations).toEqual([]);

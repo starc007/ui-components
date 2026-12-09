@@ -4226,14 +4226,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
   },
   "resend-button": {
     overview:
-      "A button for one-time code screens. After a code is sent it counts down, showing Resend in 0:30 with a small ring that drains and seconds that roll down. When time runs out the ring fades into a resend arrow, the label morphs to Resend code and the button wakes up. Pressing calls onResend; if it returns a promise a spinner shows until it resolves, then the cooldown starts again.",
+      "A button for one-time code screens. The button is its own timer: after a code is sent it shows Resend in 0:30 while a primary tint charges across the pill from left to right and the seconds roll down. Fully charged, the button turns solid primary, the arrow spins a full turn with a wobble and the label morphs to Resend code. Pressing calls onResend; if it returns a promise a spinner shows with Sending until it resolves. Then a check pops in with Code sent, and the charge starts again from empty.",
     useWhen: [
       "Sign in or sign up flows that send a one-time code by SMS or email.",
       "Email verification screens with a rate limit on resends.",
       "Any action that must wait a set time before it can run again.",
     ],
     accessibility:
-      "It is a real button with a steady name, Resend code. During the cooldown it uses aria-disabled instead of disabled, so it stays focusable, and an aria-describedby text reads the time left. While sending it sets aria-busy. A polite live region speaks once when the button becomes available, never on each second. The labels are stacked in one cell so the width never shifts. With reduced motion the ring steps once a second instead of draining smoothly, icons fade without scaling, the spinner stays still and the press scale is dropped.",
+      "It is a real button with a steady name, Resend code. During the cooldown it uses aria-disabled instead of disabled, so it stays focusable, and an aria-describedby text reads the time left. While sending it sets aria-busy. A polite live region speaks when the button becomes available and when a code is sent, never on each second. The labels are stacked in one cell so the width never shifts. With reduced motion the charge steps once a second instead of filling smoothly, icons fade without scaling or spinning, the spinner stays still and the press scale is dropped.",
     faq: [
       {
         question: "How do I change the cooldown length?",
