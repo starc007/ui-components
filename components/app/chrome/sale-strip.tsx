@@ -3,27 +3,28 @@
 import { BorderBeam } from "border-beam";
 import { ArrowRight } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useTranslations } from "use-intl";
 import { useId } from "react";
-import { blackFriday, blackFridayProUrl, useBlackFridayLive } from "@/components/app/black-friday";
+import { useTranslations } from "use-intl";
+import { sale, saleProUrl, useSaleLive } from "@/components/app/sale";
 import { ButtonLink } from "@/components/motion/button";
-import styles from "./native-strip.module.css";
-
-const PRO_MOBILE_URL =
-  "https://pro.beui.dev/mobile?utm_source=beui&utm_medium=referral&utm_campaign=mobile_launch&utm_content=strip";
+import { SaleCountdown } from "./sale-countdown";
+import styles from "./sale-strip.module.css";
+import { Snowfall } from "./snowfall";
 
 /**
- * Site-wide announcement above the header: the beUI Pro Black Friday sale
- * while it runs, otherwise beUI Pro for mobile. It sits in the page flow
- * above the sticky header, so it scrolls away with the page.
+ * Site-wide announcement above the header while a beUI Pro sale runs. It sits
+ * in the page flow above the sticky header, so it scrolls away with the page,
+ * and it renders nothing once the sale ends.
  */
-export function NativeStrip() {
-  const t = useTranslations("Chrome.nativeStrip");
+export function SaleStrip() {
+  const t = useTranslations("Chrome.saleStrip");
   const waveGradientId = useId();
   const reduceMotion = useReducedMotion();
-  const onSale = useBlackFridayLive();
-  const saleValues = { percent: blackFriday.percent, end: blackFriday.endLabel };
-  const label = onSale ? t("saleLabel") : t("label");
+  const onSale = useSaleLive();
+  if (!onSale) return null;
+
+  const values = { percent: sale.percent, end: sale.endLabel };
+  const label = t("label");
 
   return (
     <aside
@@ -57,11 +58,13 @@ export function NativeStrip() {
         >
           <path fill={`url(#${waveGradientId})`} d="M0 30 Q180 70 360 30 T720 30 Q900 70 1080 30 T1440 30 V80 H0Z" />
         </svg>
+        <Snowfall className="opacity-50" />
       </div>
       <p className="truncate">
-        {t.rich(onSale ? "saleAnnouncement" : "announcement", {
-          ...saleValues,
+        {t.rich("announcement", {
+          ...values,
           more: (chunks) => <span className="hidden sm:inline">{chunks}</span>,
+          timer: () => <SaleCountdown endsAt={sale.endsAt} />,
           strong: (chunks) => (
             <strong className="font-medium text-primary-foreground">{chunks}</strong>
           ),
@@ -78,12 +81,12 @@ export function NativeStrip() {
         theme="auto"
       >
         <ButtonLink
-          href={onSale ? blackFridayProUrl("strip") : PRO_MOBILE_URL}
+          href={saleProUrl("strip")}
           variant="outline"
           size="sm"
           className="h-7 gap-1 rounded-full bg-background px-2.5 text-xs text-foreground hover:bg-background/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
         >
-          {onSale ? t("saleCta", saleValues) : t("explore")}
+          {t("cta", values)}
           <span className="sr-only"> {label}</span>
           <ArrowRight aria-hidden className="size-3 shrink-0" />
         </ButtonLink>

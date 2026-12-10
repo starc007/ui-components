@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "use-intl";
-import { blackFriday, blackFridayProUrl, useBlackFridayLive } from "@/components/app/black-friday";
 import { ProSalePrice } from "@/components/app/docs/pro-sale-price";
 import { ProCta } from "@/components/app/pro-cta";
+import { sale, saleProUrl, useSaleLive } from "@/components/app/sale";
 
 /** Mobile lifetime on pro.beui.dev. */
 const PRO_MOBILE_PRICE_USD = 149;
@@ -15,7 +15,7 @@ const PRO_MOBILE_URL =
 export function ProMobileCard() {
   const t = useTranslations("Docs.proMobileCard");
   const tSale = useTranslations("Docs.proSale");
-  const onSale = useBlackFridayLive();
+  const onSale = useSaleLive();
 
   return (
     <section
@@ -37,7 +37,7 @@ export function ProMobileCard() {
           id="beui-pro-mobile-card-title"
           className="text-sm font-medium leading-tight text-foreground"
         >
-          {onSale ? tSale("heading", { percent: blackFriday.percent }) : t("title")}
+          {onSale ? tSale("heading", { percent: sale.percent }) : t("title")}
         </h2>
         <p className="mt-1 text-xs leading-4.5 text-muted-foreground">
           {t("description")}
@@ -45,7 +45,7 @@ export function ProMobileCard() {
         {onSale ? <ProSalePrice dollars={PRO_MOBILE_PRICE_USD} /> : null}
       </div>
       <ProCta
-        href={onSale ? blackFridayProUrl("native_sidebar", "/mobile") : PRO_MOBILE_URL}
+        href={onSale ? saleProUrl("native_sidebar", "/mobile") : PRO_MOBILE_URL}
         target="_blank"
         rel="noreferrer noopener"
         className="min-h-9 w-full text-xs"

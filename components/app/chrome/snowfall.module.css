@@ -1,0 +1,44 @@
+/* Each column spans the strip's height and slides down by that height, so a
+   flake parked just above the top edge falls to just below the bottom edge on
+   any strip height, with transform only. */
+.column {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation: fall linear infinite;
+  will-change: transform;
+}
+
+.flake {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  border-radius: 9999px;
+  /* The strip is light in dark mode, so the flakes take its text colour. */
+  background: var(--primary-foreground);
+  animation: sway ease-in-out infinite alternate;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100% + 0.5rem));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-0.375rem);
+  }
+  to {
+    transform: translateX(0.375rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    display: none;
+  }
+}

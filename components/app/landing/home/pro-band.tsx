@@ -2,10 +2,10 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "use-intl";
-import { blackFridayProUrl, formatUsd, useBlackFridayLive } from "@/components/app/black-friday";
 import { PRO_BUNDLE_PRICE_USD } from "@/components/app/docs/pro-card";
 import { ProSalePrice } from "@/components/app/docs/pro-sale-price";
 import { ProCta } from "@/components/app/pro-cta";
+import { formatUsd, saleProUrl, useSaleLive } from "@/components/app/sale";
 import { cn } from "@/lib/utils";
 import { PRO_URL } from "./landing-data";
 import { SectionHeading } from "./section-heading";
@@ -16,7 +16,7 @@ const FEATURES = ["blocks", "mobile", "templates", "illustrations"] as const;
 export function ProBand({ placement, className }: { placement: string; className?: string }) {
   const t = useTranslations("Landing.pro");
   const tHero = useTranslations("Landing.hero");
-  const onSale = useBlackFridayLive();
+  const onSale = useSaleLive();
 
   return (
     <section aria-labelledby="landing-pro" className={cn("mx-auto max-w-6xl px-4", className)}>
@@ -29,7 +29,7 @@ export function ProBand({ placement, className }: { placement: string; className
           action={
             <div className="flex flex-col items-start gap-1 sm:items-end">
               <ProCta
-                href={onSale ? blackFridayProUrl(placement) : PRO_URL(placement)}
+                href={onSale ? saleProUrl(placement) : PRO_URL(placement)}
                 target="_blank"
                 rel="noreferrer noopener"
               >
