@@ -5,6 +5,8 @@ publishedAt: 2026-12-10
 tags: react, accessibility, framermotion, typescript
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-tabs-component-animated-and-accessible-with-code-57p6
+medium: https://saurra3h.medium.com/react-tabs-component-animated-and-accessible-with-code-c58b4e230802
 ---
 
 Most React tabs component examples are a row of buttons and a `useState`. They look right and fail the moment someone uses a keyboard or a screen reader.
