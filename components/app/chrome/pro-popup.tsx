@@ -4,9 +4,9 @@ import { ArrowUpRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { blackFriday, blackFridayPrice, blackFridayProUrl, formatUsd, useBlackFridayLive } from "@/components/app/black-friday";
 import { PRO_BUNDLE_PRICE_USD } from "@/components/app/docs/pro-card";
 import { ProCta } from "@/components/app/pro-cta";
+import { formatUsd, sale, salePrice, saleProUrl, useSaleLive } from "@/components/app/sale";
 import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_IN, EASE_OUT } from "@/lib/ease";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
@@ -98,7 +98,7 @@ export function ProPopup() {
   const pathname = usePathname();
   const still = useReducedMotion() ?? false;
   const canHover = useHoverCapable();
-  const onSale = useBlackFridayLive();
+  const onSale = useSaleLive();
   const [open, setOpen] = useState(false);
   const [spread, setSpread] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -120,7 +120,7 @@ export function ProPopup() {
 
   useDismiss(open, close, panel, { outsidePress: false });
 
-  const price = onSale ? blackFridayPrice(PRO_BUNDLE_PRICE_USD) : PRO_BUNDLE_PRICE_USD;
+  const price = onSale ? salePrice(PRO_BUNDLE_PRICE_USD) : PRO_BUNDLE_PRICE_USD;
 
   return (
     <AnimatePresence>
@@ -153,7 +153,7 @@ export function ProPopup() {
                   </span>
                   {onSale ? (
                     <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
-                      {t("saleBadge", { percent: blackFriday.percent })}
+                      {t("saleBadge", { percent: sale.percent })}
                     </span>
                   ) : null}
                 </div>
@@ -189,11 +189,11 @@ export function ProPopup() {
                     <span className="text-xs text-muted-foreground">{t("lifetime")}</span>
                   </p>
                   {onSale ? (
-                    <p className="text-xs text-muted-foreground">{t("saleEnds", { end: blackFriday.endLabel })}</p>
+                    <p className="text-xs text-muted-foreground">{t("saleEnds", { end: sale.endLabel })}</p>
                   ) : null}
                 </div>
                 <ProCta
-                  href={onSale ? blackFridayProUrl("popup") : PRO_URL}
+                  href={onSale ? saleProUrl("popup") : PRO_URL}
                   target="_blank"
                   rel="noreferrer noopener"
                   onClick={close}

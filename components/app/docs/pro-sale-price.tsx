@@ -1,7 +1,7 @@
 import { useTranslations } from "use-intl";
-import { blackFriday, blackFridayPrice, formatUsd } from "@/components/app/black-friday";
+import { formatUsd, sale, salePrice } from "@/components/app/sale";
 
-/** The Black Friday price line on the sidebar Pro cards: was, now, and the end date. */
+/** The sale price line on the sidebar Pro cards: was, now, and the end date. */
 export function ProSalePrice({ dollars }: { dollars: number }) {
   const t = useTranslations("Docs.proSale");
   return (
@@ -9,11 +9,11 @@ export function ProSalePrice({ dollars }: { dollars: number }) {
       <span className="font-medium text-foreground">
         {t.rich("price", {
           was: formatUsd(dollars),
-          price: formatUsd(blackFridayPrice(dollars)),
+          price: formatUsd(salePrice(dollars)),
           del: (chunks) => <del className="font-normal text-muted-foreground">{chunks}</del>,
         })}
       </span>
-      <span>{t("ends", { end: blackFriday.endLabel })}</span>
+      <span>{t("ends", { end: sale.endLabel })}</span>
     </p>
   );
 }

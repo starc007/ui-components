@@ -134,13 +134,11 @@
     "close": "Close",
     "opensInNewTab": "(opens in a new tab)"
   },
-  "nativeStrip": {
-    "label": "beUI Pro for mobile",
-    "announcement": "beUI Pro for mobile is live<more>, with <strong>70+ React Native blocks and screens</strong></more>",
-    "explore": "Explore",
-    "saleLabel": "beUI Pro Black Friday sale",
-    "saleAnnouncement": "<strong>Black Friday: {percent}% off <more>beUI </more>Pro</strong><more> until {end}, applied at checkout</more>",
-    "saleCta": "Get {percent}% off"
+  "saleStrip": {
+    "label": "beUI Pro Christmas sale",
+    "announcement": "<strong>Christmas sale: {percent}% off <more>beUI </more>Pro</strong><more> · ends in <timer>0</timer></more>",
+    "cta": "Get {percent}% off",
+    "units": { "d": "d", "h": "h", "m": "m", "s": "s" }
   },
   "notFound": {
     "title": "Page not found",

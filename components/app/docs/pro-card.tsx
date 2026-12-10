@@ -1,14 +1,9 @@
 "use client";
 
 import { useTranslations } from "use-intl";
-import {
-  blackFriday,
-  blackFridayProUrl,
-  formatUsd,
-  useBlackFridayLive,
-} from "@/components/app/black-friday";
 import { ProSalePrice } from "@/components/app/docs/pro-sale-price";
 import { ProCta } from "@/components/app/pro-cta";
+import { formatUsd, sale, saleProUrl, useSaleLive } from "@/components/app/sale";
 
 /** Web + Mobile lifetime on pro.beui.dev. */
 export const PRO_BUNDLE_PRICE_USD = 249;
@@ -19,7 +14,7 @@ const PRO_URL =
 export function ProCard() {
   const t = useTranslations("Docs.proCard");
   const tSale = useTranslations("Docs.proSale");
-  const onSale = useBlackFridayLive();
+  const onSale = useSaleLive();
 
   return (
     <section
@@ -41,7 +36,7 @@ export function ProCard() {
           id="beui-pro-card-title"
           className="text-sm font-medium leading-tight text-foreground"
         >
-          {onSale ? tSale("heading", { percent: blackFriday.percent }) : t("heading")}
+          {onSale ? tSale("heading", { percent: sale.percent }) : t("heading")}
         </h2>
         <p className="mt-1 text-xs leading-4.5 text-muted-foreground">
           {t("summary")}
@@ -55,7 +50,7 @@ export function ProCard() {
         )}
       </div>
       <ProCta
-        href={onSale ? blackFridayProUrl("component_sidebar") : PRO_URL}
+        href={onSale ? saleProUrl("component_sidebar") : PRO_URL}
         target="_blank"
         rel="noreferrer noopener"
         className="min-h-9 w-full text-xs"
