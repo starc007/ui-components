@@ -116,14 +116,15 @@ export function LandingShowcase({ phones }: { phones: NativePhone[] }) {
             </div>
           </div>
         </div>
-
-        <SponsorRow placement="landing_hero" className="mt-10" />
       </section>
 
       <LiveWall tiles={tiles} className="pt-16 sm:pt-20" />
       <AgentsBento className="pt-16 sm:pt-24" />
       <NativeBand phones={phones} className="pt-16 sm:pt-24" />
       <TestimonialRows className="pt-16 sm:pt-24" />
+      <div className="mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
+        <SponsorRow placement="landing_sponsors" />
+      </div>
       <ProBand placement="landing_pro_band" className="pt-16 sm:pt-24" />
       <FaqList className="pt-16 sm:pt-24" />
       <ContactStrip className="py-16 sm:py-24" />

@@ -4,8 +4,9 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl";
-import { PlatformSwitch } from "@/components/app/docs/native/platform-switch";
+import { ICONS_URL } from "@/components/app/icons-launch";
 import { SidebarNav } from "@/components/app/chrome/site-sidebar";
+import { PlatformSwitch } from "@/components/app/docs/native/platform-switch";
 import { Button } from "@/components/motion/button";
 import { Drawer } from "@/components/motion/drawer";
 import { Tooltip } from "@/components/motion/tooltip";
@@ -21,7 +22,7 @@ import {
 import { Link, usePathname } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-type Section = { href: string; label: string; active: boolean };
+type Section = { href: string; label: string; active: boolean; external?: boolean };
 
 /** Mobile nav: a header hamburger that opens the site navigation in a drawer from the left. */
 export function MobileNav() {
@@ -76,6 +77,7 @@ export function MobileNav() {
     ...(platformSwitch
       ? []
       : [{ href: NATIVE_PATH, label: "React Native", active: isNativePath(pathname) }]),
+    { href: ICONS_URL, label: t("header.icons"), active: false, external: true },
     { href: "/playground", label: t("header.playground"), active: pathname.startsWith("/playground") },
     { href: "/themes", label: t("header.themes"), active: pathname.startsWith("/themes") },
     { href: "/sponsors", label: t("header.sponsors"), active: pathname.startsWith("/sponsors") },
@@ -141,22 +143,35 @@ export function MobileNav() {
                   <PlatformSwitch layout="block" className="mb-3" />
                 ) : null}
                 <nav aria-label={t("mobileNav.title")} className="grid grid-cols-2 gap-0.5">
-                  {sections.map((section) => (
-                    <Link
-                      key={section.href}
-                      href={section.href}
-                      onClick={close}
-                      aria-current={section.active ? "page" : undefined}
-                      className={cn(
-                        "flex h-9 items-center truncate rounded-lg px-3 text-sm transition-colors",
-                        section.active
-                          ? "bg-foreground/[0.06] font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
-                      )}
-                    >
-                      {section.label}
-                    </Link>
-                  ))}
+                  {sections.map((section) =>
+                    section.external ? (
+                      <a
+                        key={section.href}
+                        href={section.href}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        onClick={close}
+                        className="flex h-9 items-center truncate rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
+                      >
+                        {section.label}
+                      </a>
+                    ) : (
+                      <Link
+                        key={section.href}
+                        href={section.href}
+                        onClick={close}
+                        aria-current={section.active ? "page" : undefined}
+                        className={cn(
+                          "flex h-9 items-center truncate rounded-lg px-3 text-sm transition-colors",
+                          section.active
+                            ? "bg-foreground/[0.06] font-medium text-foreground"
+                            : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
+                        )}
+                      >
+                        {section.label}
+                      </Link>
+                    ),
+                  )}
                 </nav>
                 <div className="my-3 h-px bg-border" />
                 <SidebarNav onNavigate={close} />

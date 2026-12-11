@@ -6,6 +6,7 @@ import { IntlProvider } from "use-intl";
 import { GoogleAnalytics } from "@/components/app/analytics/google-analytics";
 import { JsonLd } from "@/components/app/analytics/json-ld";
 import { KeyboardShortcuts } from "@/components/app/chrome/keyboard-shortcuts";
+import { IconsLaunchPopup } from "@/components/app/chrome/icons-launch-popup";
 import { ProPopup } from "@/components/app/chrome/pro-popup";
 import { SaleStrip } from "@/components/app/chrome/sale-strip";
 import { SiteFrame } from "@/components/app/chrome/site-frame";
@@ -114,6 +115,7 @@ function SiteLayout({ children }: { children: ReactNode }) {
               <SiteFrame>{children}</SiteFrame>
             </main>
             <ProPopup />
+            <IconsLaunchPopup />
             <GoogleAnalytics measurementId={googleAnalyticsId} />
           </SiteSoundProvider>
         </ThemeProvider>
