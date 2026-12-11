@@ -18,6 +18,7 @@ import { useTranslations } from "use-intl";
 import { MorphNav, type MorphNavItem } from "@/components/app/chrome/morph-nav";
 import { NATIVE_LATEST_LAUNCH } from "@/components/app/chrome/site-sidebar/nav-data";
 import { NewBadge } from "@/components/app/docs/new-badge";
+import { ICONS_LAUNCHED_AT, ICONS_URL } from "@/components/app/icons-launch";
 import { categoryPath, isNativePath, NATIVE_PATH } from "@/lib/component-paths";
 import { registry } from "@/lib/registry";
 
@@ -37,6 +38,7 @@ const RESOURCES = [
   { key: "blog", href: "/blog", icon: Newspaper },
   { key: "sponsors", href: "/sponsors", icon: Heart },
 ] as const satisfies readonly { key: string; href: string; icon: LucideIcon }[];
+
 
 /** Installable components in a category, variants included. */
 function categoryCount(slug: string) {
@@ -115,6 +117,15 @@ export function HeaderNav({ pathname }: { pathname: string }) {
           label: t("sounds"),
           href: sounds,
           active: within(pathname, sounds),
+        },
+        {
+          kind: "link",
+          id: "icons",
+          label: t("icons"),
+          href: ICONS_URL,
+          active: false,
+          external: true,
+          badge: <NewBadge launchedAt={ICONS_LAUNCHED_AT} className="ml-0.5" />,
         },
         {
           kind: "link",

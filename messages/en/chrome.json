@@ -7,6 +7,7 @@
     "casino": "Casino",
     "micro-interactions": "Interactions",
     "sounds": "Sounds",
+    "icons": "Icons",
     "playground": "Playground",
     "themes": "Themes",
     "sponsors": "Sponsors",
@@ -131,6 +132,15 @@
     "cta": "Get Pro",
     "lifetime": "lifetime",
     "saleEnds": "until {end}",
+    "close": "Close",
+    "opensInNewTab": "(opens in a new tab)"
+  },
+  "iconsLaunch": {
+    "badge": "New",
+    "title": "beUI Icons is live",
+    "body": "2,349 React icons in 9 styles: metallic glass, clay, stickers, dither, blueprint and more. Copy one, or install it with the CLI.",
+    "note": "Free to start. Included in Pro Lifetime.",
+    "cta": "Explore icons",
     "close": "Close",
     "opensInNewTab": "(opens in a new tab)"
   },
