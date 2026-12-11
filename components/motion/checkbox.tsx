@@ -93,7 +93,7 @@ export function Checkbox({
           checked ? "checked" : indeterminate ? "indeterminate" : "unchecked"
         }
         className={cn(
-          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 outline-none transition-colors duration-200",
+          "relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 outline-none transition-colors duration-200",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:cursor-not-allowed disabled:opacity-60",
           showMark
@@ -105,6 +105,8 @@ export function Checkbox({
           {showMark ? (
             <motion.svg
               key={indeterminate ? "indeterminate" : "checked"}
+              // Stacked, so the outgoing and incoming marks overlap instead of sitting side by side.
+              className="absolute inset-0 m-auto"
               width="12"
               height="12"
               viewBox="0 0 24 24"
