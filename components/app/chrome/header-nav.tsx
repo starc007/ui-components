@@ -18,7 +18,7 @@ import { useTranslations } from "use-intl";
 import { MorphNav, type MorphNavItem } from "@/components/app/chrome/morph-nav";
 import { NATIVE_LATEST_LAUNCH } from "@/components/app/chrome/site-sidebar/nav-data";
 import { NewBadge } from "@/components/app/docs/new-badge";
-import { ICONS_LAUNCHED_AT, ICONS_URL } from "@/components/app/icons-launch";
+import { ICONS_LAUNCHED_AT, iconsUrl } from "@/components/app/icons-launch";
 import { categoryPath, isNativePath, NATIVE_PATH } from "@/lib/component-paths";
 import { registry } from "@/lib/registry";
 
@@ -122,7 +122,7 @@ export function HeaderNav({ pathname }: { pathname: string }) {
           kind: "link",
           id: "icons",
           label: t("icons"),
-          href: ICONS_URL,
+          href: iconsUrl("navbar"),
           active: false,
           external: true,
           badge: <NewBadge launchedAt={ICONS_LAUNCHED_AT} className="ml-0.5" />,

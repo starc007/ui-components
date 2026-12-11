@@ -4,7 +4,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { ICONS_LAUNCH_SEEN_KEY, ICONS_LAUNCHED_AT, ICONS_URL } from "@/components/app/icons-launch";
+import { ICONS_LAUNCH_SEEN_KEY, ICONS_LAUNCHED_AT, iconsUrl } from "@/components/app/icons-launch";
 import { ProCta } from "@/components/app/pro-cta";
 import { Tooltip } from "@/components/motion/tooltip";
 import { trackEvent } from "@/lib/analytics";
@@ -169,7 +169,7 @@ export function IconsLaunchPopup() {
               <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-3 sm:px-4">
                 <p className="text-xs text-muted-foreground">{t("note")}</p>
                 <ProCta
-                  href={ICONS_URL}
+                  href={iconsUrl("popup")}
                   target="_blank"
                   rel="noreferrer noopener"
                   onClick={() => {
