@@ -12,8 +12,9 @@ import {
   type ProCatalogItem,
   type ProPackageManager,
 } from "./pro-registry.js";
+import { type IconsEnv, registerIconTools } from "./icons.js";
 
-type ProEnv = {
+type ProEnv = IconsEnv & {
   PRO_REGISTRY_URL?: string;
 };
 
@@ -338,6 +339,9 @@ export function createProServer(env: ProEnv, authorization: string) {
       }
     },
   );
+
+  // The same public icon tools as the free server, so Pro users need no second connection.
+  registerIconTools(server, env);
 
   return server;
 }

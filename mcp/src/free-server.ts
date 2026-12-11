@@ -13,9 +13,10 @@ import {
   type PackageManager,
   type RegistryIndex,
 } from "./registry.js";
+import { type IconsEnv, registerIconTools } from "./icons.js";
 import { searchComponents } from "./search.js";
 
-export type FreeEnv = {
+export type FreeEnv = IconsEnv & {
   REGISTRY_URL?: string;
 };
 
@@ -313,6 +314,8 @@ export function createFreeServer(env: FreeEnv) {
       }
     },
   );
+
+  registerIconTools(server, env);
 
   return server;
 }
