@@ -61,7 +61,7 @@ export type RegistryEntry = {
 
 const TTL_SECONDS = 300;
 
-async function fetchJson<T>(url: string): Promise<T> {
+export async function fetchJson<T>(url: string): Promise<T> {
   const cache = caches.default;
   const cacheKey = new Request(url, { headers: { accept: "application/json" } });
 
@@ -120,7 +120,7 @@ export async function getMarkdown(env: { REGISTRY_URL?: string }, slug: string) 
   return body;
 }
 
-const PM_PREFIX = {
+export const PM_PREFIX = {
   bun: "bunx --bun",
   npm: "npx",
   pnpm: "pnpm dlx",

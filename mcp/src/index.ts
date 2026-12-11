@@ -15,6 +15,7 @@ import { createProServer } from "./pro-server.js";
 interface Env extends OAuthEnv {
   REGISTRY_URL?: string;
   PRO_REGISTRY_URL?: string;
+  ICONS_URL?: string;
 }
 
 const LANDING = `beUI MCP server
@@ -26,8 +27,10 @@ Connect your MCP client to:
   https://mcp.beui.dev/pro/mcp   (beUI Pro, bearer token required)
 
 Tools: list_components, search_components, get_component, get_install_command,
-       list_native_components, get_native_component
+       list_native_components, get_native_component,
+       list_icon_styles, search_icons, get_icon_install
 Docs:  https://beui.dev
+Icons: https://icons.beui.dev
 `;
 
 class ProMcpHandler extends WorkerEntrypoint<Env, McpOAuthProps> {

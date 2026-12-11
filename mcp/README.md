@@ -65,6 +65,23 @@ results, or cache authenticated source responses.
 
 The native tools read `beui.dev/native/r` and `beui.dev/native/r/{slug}`.
 
+### beUI Icons
+
+Both endpoints also carry the beUI Icons tools (`src/icons.ts`), so icons-only
+buyers use the free endpoint and Pro users get them on the connection they
+already have:
+
+| tool | input | returns |
+|---|---|---|
+| `list_icon_styles` | none | every style with its icon and free counts, the `--stroke` options, the categories and the license rule |
+| `search_icons` | `query?`, `category?`, `free_only?` | matching icon names (the same in every style) with category and free flag |
+| `get_icon_install` | `style`, `icons`, `stroke?`, `packageManager?` | the `beui-icons add` command, each icon's component, import and usage, and which icons need a license |
+
+They read the public catalog at `icons.beui.dev/r/index.json` (set `ICONS_URL`
+to point elsewhere) and only return CLI commands. The `beui-icons` CLI fetches
+each icon itself, with the user's own key for licensed ones, so no icon source
+or key passes through this server.
+
 The Pro endpoint exposes `get_setup`, `list_components`, `search_components`,
 `get_component_docs`, `get_component` and `get_install_command` against the
 installable `@beui-pro` catalog. `get_component` returns the licensed source
@@ -86,6 +103,8 @@ Pro also has `list_mobile_components` (`query?`, `kind?`), which reads
 their install slug (`native-<slug>`), kind, catalog page and Expo SDK. Licenses
 without mobile access get an error naming the Mobile and Web + Mobile licenses.
 Install a mobile item with `get_component` or `get_install_command`.
+
+Pro also has the three beUI Icons tools above.
 
 ## Develop
 

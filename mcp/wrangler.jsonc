@@ -8,7 +8,8 @@
   "vars": {
     "REGISTRY_URL": "https://beui.dev",
     "PRO_REGISTRY_URL": "https://pro.beui.dev",
-    "PRO_API_URL": "https://api.beui.dev"
+    "PRO_API_URL": "https://api.beui.dev",
+    "ICONS_URL": "https://icons.beui.dev"
   },
   "kv_namespaces": [
     {
