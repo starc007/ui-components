@@ -4,9 +4,9 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl";
-import { ICONS_URL } from "@/components/app/icons-launch";
 import { SidebarNav } from "@/components/app/chrome/site-sidebar";
 import { PlatformSwitch } from "@/components/app/docs/native/platform-switch";
+import { iconsUrl } from "@/components/app/icons-launch";
 import { Button } from "@/components/motion/button";
 import { Drawer } from "@/components/motion/drawer";
 import { Tooltip } from "@/components/motion/tooltip";
@@ -77,7 +77,7 @@ export function MobileNav() {
     ...(platformSwitch
       ? []
       : [{ href: NATIVE_PATH, label: "React Native", active: isNativePath(pathname) }]),
-    { href: ICONS_URL, label: t("header.icons"), active: false, external: true },
+    { href: iconsUrl("mobile_nav"), label: t("header.icons"), active: false, external: true },
     { href: "/playground", label: t("header.playground"), active: pathname.startsWith("/playground") },
     { href: "/themes", label: t("header.themes"), active: pathname.startsWith("/themes") },
     { href: "/sponsors", label: t("header.sponsors"), active: pathname.startsWith("/sponsors") },
