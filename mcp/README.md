@@ -65,10 +65,17 @@ results, or cache authenticated source responses.
 
 The native tools read `beui.dev/native/r` and `beui.dev/native/r/{slug}`.
 
-The Pro endpoint exposes the same four tool names against the installable
-`@beui-pro` catalog. `get_component` returns the licensed source files, while
-`get_install_command` also returns the registry configuration required by the
-shadcn CLI. Standalone templates that are not in the private shadcn index are
+The Pro endpoint exposes `get_setup`, `list_components`, `search_components`,
+`get_component_docs`, `get_component` and `get_install_command` against the
+installable `@beui-pro` catalog. `get_component` returns the licensed source
+files plus the item's `props` and `types` (each with a description) and its
+docs URL. `get_component_docs` returns the public Markdown page from
+`pro.beui.dev/components/{slug}.md` and also accepts an install slug, which it
+resolves through the licensed registry item. `get_setup` returns the
+components.json registries and the `BEUI_PRO_TOKEN` variable. `get_install_command`
+checks the slug against the license's catalog without loading source: a page
+slug returns its variants' commands, and an unknown slug returns the closest
+matches. Standalone templates that are not in the private shadcn index are
 not exposed as installable components. List and search read the slim
 `pro.beui.dev/r/catalog.json` (names and descriptions, no file lists) rather
 than the full `registry.json`, and each result carries a `platform` of `web`
