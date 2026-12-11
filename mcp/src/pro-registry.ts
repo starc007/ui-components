@@ -13,6 +13,15 @@ export type ProRegistryItem = {
   author: string;
   dependencies: string[];
   registryDependencies: string[];
+  /** One line pointing at the item's docs page. */
+  docs?: string;
+  /** Props and the object types they take, with descriptions, and the
+   * Markdown docs URL. Missing on items with no documented API. */
+  meta?: {
+    docsUrl: string;
+    props: unknown[];
+    types: unknown[];
+  };
   files: ProRegistryFile[];
 };
 
@@ -108,6 +117,38 @@ export function getProEntry(
     `${base(env)}/r/${encodeURIComponent(slug)}.json`,
     authorization,
   );
+}
+
+async function fetchMarkdown(url: string) {
+  const response = await fetch(url, {
+    headers: { accept: "text/markdown" },
+  });
+  return response.ok ? response.text() : null;
+}
+
+/**
+ * An item's docs as Markdown: usage, every prop with its type, default and
+ * description, and the types they take. The docs pages are public. A page
+ * slug resolves directly; an install slug (a page's variant) resolves
+ * through its registry item, which checks the license too.
+ */
+export async function getProMarkdown(
+  env: { PRO_REGISTRY_URL?: string },
+  authorization: string,
+  slug: string,
+) {
+  const direct = await fetchMarkdown(
+    `${base(env)}/components/${encodeURIComponent(slug)}.md`,
+  );
+  if (direct) return direct;
+
+  const item = await getProEntry(env, authorization, slug);
+  const docsUrl = item.meta?.docsUrl;
+  const viaItem = docsUrl ? await fetchMarkdown(docsUrl) : null;
+  if (!viaItem) {
+    throw new ProRegistryError(`No docs page for "${slug}".`, 404);
+  }
+  return viaItem;
 }
 
 const PM_PREFIX = {

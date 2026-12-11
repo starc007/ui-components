@@ -3,9 +3,11 @@ import { z } from "zod";
 import {
   getProEntry,
   getProCatalog,
+  getProMarkdown,
   getProMobileComponents,
   PRO_PACKAGE_MANAGERS,
   PRO_REGISTRY_SETUP,
+  ProRegistryError,
   proInstallCommand,
   type ProCatalogItem,
   type ProPackageManager,
@@ -42,6 +44,38 @@ function summary(item: ProCatalogItem) {
     platform: item.platform,
   };
 }
+
+/**
+ * What to try when a slug is not installable: a page's variants (installed
+ * as `<page>-<variant>`), else the closest names.
+ */
+function closest(items: ProCatalogItem[], slug: string) {
+  const variants = items.filter((item) => item.name.startsWith(`${slug}-`));
+  if (variants.length) {
+    return {
+      note: `"${slug}" is a page with separate variants; install one of them.`,
+      variants: variants.map(summary),
+    };
+  }
+  const words = slug.split("-").filter(Boolean);
+  const matches = items
+    .map((item) => ({
+      item,
+      relevance: words.reduce((total, word) => total + score(item, word), 0),
+    }))
+    .filter(({ relevance }) => relevance > 0)
+    .sort((a, b) => b.relevance - a.relevance)
+    .slice(0, 5)
+    .map(({ item }) => item.name);
+  return {
+    note: `"${slug}" is not an installable beUI Pro slug for this license.${
+      matches.length ? ` Closest: ${matches.join(", ")}.` : ""
+    } Use search_components to find one.`,
+  };
+}
+
+const notFound = (cause: unknown) =>
+  cause instanceof ProRegistryError && cause.status === 404;
 
 /** Matches a search term against a mobile item's name, slug, kind and text. */
 function matchesMobile(
@@ -158,7 +192,7 @@ export function createProServer(env: ProEnv, authorization: string) {
     "get_component",
     {
       description:
-        "Get a licensed beUI Pro item with its dependencies and complete source files. Use the returned source to install or adapt the block in the current project.",
+        "Get a licensed beUI Pro item with its dependencies, its props and the types they take (each with a description), and complete source files. Use the returned source to install or adapt the block in the current project; get_component_docs has usage and composition.",
       inputSchema: {
         slug: z
           .string()
@@ -177,6 +211,9 @@ export function createProServer(env: ProEnv, authorization: string) {
           registryDependencies: item.registryDependencies,
           install: proInstallCommand(item.name, "bun"),
           requiredRegistries: PRO_REGISTRY_SETUP,
+          docs: item.meta?.docsUrl ?? item.docs,
+          props: item.meta?.props ?? [],
+          types: item.meta?.types ?? [],
           files: item.files.map((file) => ({
             path: file.path,
             target: file.target,
@@ -185,11 +222,66 @@ export function createProServer(env: ProEnv, authorization: string) {
           })),
         });
       } catch (cause) {
+        if (notFound(cause)) {
+          const items = await getProCatalog(env, authorization).catch(() => []);
+          return error(closest(items, slug).note);
+        }
         return error(
           `Could not load beUI Pro component "${slug}": ${(cause as Error).message}`,
         );
       }
     },
+  );
+
+  server.registerTool(
+    "get_component_docs",
+    {
+      description:
+        "Get a beUI Pro item's documentation as Markdown: install command, usage code, every prop with its type, default and description, the data types its props take, and composition. Read this before writing code that uses the block.",
+      inputSchema: {
+        slug: z
+          .string()
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+          .describe(
+            "A page slug such as 'churn-breakdown', or an install slug such as 'churn-breakdown-reasons'.",
+          ),
+      },
+    },
+    async ({ slug }) => {
+      try {
+        const text = await getProMarkdown(env, authorization, slug);
+        return { content: [{ type: "text" as const, text }] };
+      } catch (cause) {
+        return error(
+          `No docs for "${slug}": ${(cause as Error).message} Use search_components to find a valid slug.`,
+        );
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_setup",
+    {
+      description:
+        "One-time project setup for beUI Pro: what a project needs, the components.json registries, and the BEUI_PRO_TOKEN environment variable the shadcn CLI sends. Call this once before installing Pro items into a new project.",
+      inputSchema: {},
+    },
+    async () =>
+      json({
+        requirements: [
+          "React 18 or 19",
+          "Tailwind CSS v4",
+          "the shadcn CLI (npx shadcn@latest init, once)",
+        ],
+        steps: [
+          "Add both registries below to components.json under `registries`. Pro items depend on free @beui components.",
+          "Set BEUI_PRO_TOKEN to the license key in the environment the CLI runs in (for example .env.local). Never commit it.",
+          "Install an item with get_install_command's command. It brings its files, npm dependencies and beUI theme tokens.",
+        ],
+        requiredEnvironmentVariable: "BEUI_PRO_TOKEN",
+        requiredRegistries: PRO_REGISTRY_SETUP,
+        docs: "https://pro.beui.dev/components/installation.md",
+      }),
   );
 
   server.registerTool(
@@ -210,9 +302,24 @@ export function createProServer(env: ProEnv, authorization: string) {
     },
     async ({ slug, packageManager }) => {
       try {
-        // Verify the slug and entitlement before returning an install command.
-        const item = await getProEntry(env, authorization, slug);
+        // The license's catalog lists exactly what it can install, so it
+        // checks the slug and entitlement without loading any source.
+        const items = await getProCatalog(env, authorization);
+        const item = items.find((entry) => entry.name === slug);
         const pm = packageManager as ProPackageManager;
+        if (!item) {
+          const suggestion = closest(items, slug);
+          return "variants" in suggestion && suggestion.variants
+            ? json({
+                slug,
+                note: suggestion.note,
+                variants: suggestion.variants.map((variant) => ({
+                  ...variant,
+                  command: proInstallCommand(variant.slug, pm),
+                })),
+              })
+            : error(suggestion.note);
+        }
         return json({
           slug: item.name,
           packageManager: pm,
