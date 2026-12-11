@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { PRO_BUNDLE_PRICE_USD } from "@/components/app/docs/pro-card";
+import { ICONS_LAUNCH_SEEN_KEY, ICONS_LAUNCHED_AT } from "@/components/app/icons-launch";
+import { getNewBadgeRemainingMs } from "@/lib/component-status";
 import { ProCta } from "@/components/app/pro-cta";
 import { formatUsd, sale, salePrice, saleProUrl, useSaleLive } from "@/components/app/sale";
 import { Tooltip } from "@/components/motion/tooltip";
@@ -107,6 +109,8 @@ export function ProPopup() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-runs once per page, so the path is the trigger.
   useEffect(() => {
     if (Number(read("local", SNOOZE_KEY) ?? 0) > Date.now()) return;
+    // Never on top of the Icons launch popup: wait until that one is done.
+    if (getNewBadgeRemainingMs(ICONS_LAUNCHED_AT) > 0 && read("local", ICONS_LAUNCH_SEEN_KEY) === null) return;
     const seen = Number(read("session", PAGES_KEY) ?? 0) + 1;
     if (!write("session", PAGES_KEY, String(seen)) || seen < PAGES_BEFORE) return;
     const timer = setTimeout(() => setOpen(true), DELAY_MS);

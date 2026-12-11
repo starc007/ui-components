@@ -7,14 +7,20 @@ declare global {
       action: string,
       params?: GtagParams,
     ) => void;
+    /** Tracwell's script tag (production only) exposes its client here. */
+    tracwell?: {
+      track: (eventName: string, properties?: GtagParams) => void;
+    };
   }
 }
 
 /**
- * Fire a client-side GA4 event. No-ops when gtag is absent (analytics id
- * unset, ad-blocker, SSR), so callers never need to guard.
+ * Fire a client-side event to GA4 and Tracwell. Each no-ops when its script
+ * is absent (analytics id unset, ad-blocker, SSR, dev), so callers never
+ * need to guard.
  */
 export function trackEvent(name: string, params?: GtagParams) {
   if (typeof window === "undefined") return;
   window.gtag?.("event", name, params);
+  window.tracwell?.track(name, params);
 }
