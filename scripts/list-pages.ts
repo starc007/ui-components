@@ -12,7 +12,7 @@ const EXTRA_PAGES = ["/sponsors", "/playground", "/404"];
 const paths = new Set<string>(EXTRA_PAGES);
 for (const entry of sitemap()) {
   const path = entry.url.slice(SITE_URL.length) || "/";
-  // Machine files (llms.txt) come from build-static, not the router.
+  // Machine files come from build-static, not the router.
   if (!/\.[a-z]+$/i.test(path)) paths.add(path);
 }
 
