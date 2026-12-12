@@ -5,6 +5,8 @@ publishedAt: 2026-12-12
 tags: reactnative, animation, expo, typescript
 product: native
 draft: false
+devto: https://dev.to/saurra3h/react-native-animation-8-examples-with-reanimated-3nma
+medium: https://saurra3h.medium.com/react-native-animation-8-examples-with-reanimated-03226a752de1
 ---
 
 Most React Native animation tutorials stop at a fading box. Real apps need a button that gives under your thumb, a card you can fling away, a field that shakes on a bad password.
