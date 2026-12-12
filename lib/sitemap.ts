@@ -69,7 +69,6 @@ export function sitemap(): SitemapEntry[] {
   ];
   const feedPages: SitemapEntry[] = [
     { url: `${SITE}/changelog`, lastModified: changelogEntries[0]?.date, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${SITE}/llms.txt`, lastModified: newestComponentDate, changeFrequency: "weekly", priority: 0.5 },
   ];
 
   const categoryPages: SitemapEntry[] = registry.map((category) => {

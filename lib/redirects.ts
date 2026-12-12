@@ -1,4 +1,4 @@
-import { docsPathFor, findVariant, variantPath } from "@/lib/variant-pages";
+import { allVariantPages, docsPathFor, findVariant, variantPath } from "@/lib/variant-pages";
 
 const CHART_COMPONENTS =["heat-calendar", "returns-calendar", "price-target-fan"];
 
@@ -131,6 +131,16 @@ const REDIRECTS: Redirect[] = [
     source,
     destination: legacyDestination(source, destination),
   })),
+  // Crawlers and agents build variant URLs from the install slug
+  // (`/text-animation/text-reveal`); the page lives at the variant slug.
+  ...allVariantPages()
+    .filter(({ example }) => example.installSlug !== example.slug)
+    .flatMap(({ category, comp, example }) =>
+      ["", ".md"].map((extension) => ({
+        source: `${variantPath(category, comp.slug, example.installSlug)}${extension}`,
+        destination: `${variantPath(category, comp.slug, example.slug)}${extension}`,
+      })),
+    ),
 ];
 
 /**
