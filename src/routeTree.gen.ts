@@ -13,6 +13,7 @@ import { Route as SiteRouteRouteImport } from './routes/_site/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as SiteSplatRouteImport } from './routes/_site/$'
 import { Route as Site404RouteImport } from './routes/_site/404'
+import { Route as SiteAboutRouteImport } from './routes/_site/about'
 import { Route as SiteBrandRouteImport } from './routes/_site/brand'
 import { Route as SiteChangelogRouteImport } from './routes/_site/changelog'
 import { Route as SitePlaygroundRouteImport } from './routes/_site/playground'
@@ -65,6 +66,11 @@ const SiteSplatRoute = SiteSplatRouteImport.update({
 const Site404Route = Site404RouteImport.update({
   id: '/404',
   path: '/404',
+  getParentRoute: () => SiteRouteRoute,
+} as any)
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => SiteRouteRoute,
 } as any)
 const SiteBrandRoute = SiteBrandRouteImport.update({
@@ -247,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/$': typeof SiteSplatRoute
   '/404': typeof Site404Route
+  '/about': typeof SiteAboutRoute
   '/brand': typeof SiteBrandRoute
   '/changelog': typeof SiteChangelogRoute
   '/playground': typeof SitePlaygroundRoute
@@ -285,6 +292,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/$': typeof SiteSplatRoute
   '/404': typeof Site404Route
+  '/about': typeof SiteAboutRoute
   '/brand': typeof SiteBrandRoute
   '/changelog': typeof SiteChangelogRoute
   '/playground': typeof SitePlaygroundRoute
@@ -326,6 +334,7 @@ export interface FileRoutesById {
   '/_site': typeof SiteRouteRouteWithChildren
   '/_site/$': typeof SiteSplatRoute
   '/_site/404': typeof Site404Route
+  '/_site/about': typeof SiteAboutRoute
   '/_site/brand': typeof SiteBrandRoute
   '/_site/changelog': typeof SiteChangelogRoute
   '/_site/playground': typeof SitePlaygroundRoute
@@ -368,6 +377,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/404'
+    | '/about'
     | '/brand'
     | '/changelog'
     | '/playground'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
   to:
     | '/$'
     | '/404'
+    | '/about'
     | '/brand'
     | '/changelog'
     | '/playground'
@@ -446,6 +457,7 @@ export interface FileRouteTypes {
     | '/_site'
     | '/_site/$'
     | '/_site/404'
+    | '/_site/about'
     | '/_site/brand'
     | '/_site/changelog'
     | '/_site/playground'
@@ -515,6 +527,13 @@ declare module '@tanstack/react-router' {
       path: '/404'
       fullPath: '/404'
       preLoaderRoute: typeof Site404RouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
+    '/_site/about': {
+      id: '/_site/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
       parentRoute: typeof SiteRouteRoute
     }
     '/_site/brand': {
@@ -761,6 +780,7 @@ declare module '@tanstack/react-router' {
 interface SiteRouteRouteChildren {
   SiteSplatRoute: typeof SiteSplatRoute
   Site404Route: typeof Site404Route
+  SiteAboutRoute: typeof SiteAboutRoute
   SiteBrandRoute: typeof SiteBrandRoute
   SiteChangelogRoute: typeof SiteChangelogRoute
   SitePlaygroundRoute: typeof SitePlaygroundRoute
@@ -801,6 +821,7 @@ interface SiteRouteRouteChildren {
 const SiteRouteRouteChildren: SiteRouteRouteChildren = {
   SiteSplatRoute: SiteSplatRoute,
   Site404Route: Site404Route,
+  SiteAboutRoute: SiteAboutRoute,
   SiteBrandRoute: SiteBrandRoute,
   SiteChangelogRoute: SiteChangelogRoute,
   SitePlaygroundRoute: SitePlaygroundRoute,

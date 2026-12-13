@@ -2,7 +2,15 @@ import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { getTranslations } from "@/i18n/server";
-import { BLOG_FEED_PATH, BLOG_PATH, blogPostMeta, blogPostPath, blogPosts, findBlogPost } from "@/lib/blog";
+import {
+  BLOG_FEED_PATH,
+  BLOG_PATH,
+  blogPostFaq,
+  blogPostMeta,
+  blogPostPath,
+  blogPosts,
+  findBlogPost,
+} from "@/lib/blog";
 import { renderBlogMarkdown } from "@/lib/blog-markdown";
 import { pageMetadata } from "@/lib/head";
 import { ogImagePath } from "@/lib/og-paths";
@@ -44,6 +52,7 @@ export const getBlogPost = createServerFn({ method: "GET" })
     });
     return {
       post: blogPostMeta(post),
+      faq: blogPostFaq(post.body),
       blocks: await renderBlogMarkdown(post.body),
       metadata,
     };

@@ -127,6 +127,30 @@ export function blogPostMarkdown(post: BlogPost, siteUrl: string) {
   ].join("\n");
 }
 
+/**
+ * The questions under a post's `## FAQ` heading: each `### Question` and the
+ * text below it, as plain text for FAQPage markup. Empty when there is none.
+ */
+export function blogPostFaq(body: string): { question: string; answer: string }[] {
+  const section = body.split(/^## /m).find((part) => /^FAQ\b/i.test(part));
+  if (!section) return [];
+  return section
+    .split(/^### /m)
+    .slice(1)
+    .map((entry) => {
+      const [question, ...rest] = entry.split("\n");
+      const answer = rest
+        .join("\n")
+        .replace(/```[\s\S]*?```/g, "")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return { question: question.trim(), answer };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
 export function blogPostMeta({ body: _body, ...meta }: BlogPost): BlogPostMeta {
   return meta;
 }

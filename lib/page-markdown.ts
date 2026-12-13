@@ -4,6 +4,7 @@
 // it with rel="alternate" type="text/markdown". Build scripts only: it reads
 // the native catalog and every message file.
 import { messages } from "@/i18n/messages";
+import { ABOUT_PATH, aboutCopy } from "@/lib/about";
 import { BLOG_FEED_PATH, BLOG_PATH, blogPostPath, blogPosts } from "@/lib/blog";
 import { CHANGE_LABELS, CHANGELOG_FEED_PATH, CHANGELOG_PATH, changelogEntries, changelogItemLink } from "@/lib/changelog";
 import { componentPath, NATIVE_PATH, nativeComponentPath } from "@/lib/component-paths";
@@ -213,6 +214,19 @@ export function sponsorsMarkdown() {
   if (SPONSOR_EVM_ADDRESS) body.push(`- ${copy.crypto} (EVM): \`${SPONSOR_EVM_ADDRESS}\``);
   if (SPONSOR_SOL_ADDRESS) body.push(`- ${copy.crypto} (Solana): \`${SPONSOR_SOL_ADDRESS}\``);
   return page("/sponsors", copy.meta.title, copy.meta.description, body);
+}
+
+/** /about: what beUI is, who it is for and who builds it. */
+export function aboutMarkdown() {
+  const copy = aboutCopy();
+  const body = [copy.intro];
+  for (const section of copy.sections) {
+    body.push("", `## ${section.heading}`);
+    for (const paragraph of section.paragraphs ?? []) body.push("", paragraph);
+    if (section.list?.length) body.push("", ...section.list.map((item) => `- ${item}`));
+  }
+  body.push("", `## ${copy.linksHeading}`, "", ...copy.links.map((link) => `- [${link.label}](${link.href})`));
+  return page(ABOUT_PATH, copy.title, copy.description, body);
 }
 
 /** /privacy, /terms and /refunds, word for word. */

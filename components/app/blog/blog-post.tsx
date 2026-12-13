@@ -7,10 +7,21 @@ import type { BlogPostMeta } from "@/lib/blog";
 import type { BlogBlock } from "@/lib/blog-markdown";
 import { Link } from "@/lib/navigation";
 import { blogCoverPath, ogImagePath } from "@/lib/og-paths";
-import { breadcrumbJsonLd, docsArticleJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, docsArticleJsonLd, faqJsonLd } from "@/lib/seo";
 
-/** One blog post. `blocks` is the body from the page's server function. */
-export function BlogPost({ post, blocks }: { post: BlogPostMeta; blocks: BlogBlock[] }) {
+/**
+ * One blog post. `blocks` is the body and `faq` the questions under its FAQ
+ * heading, both from the page's server function.
+ */
+export function BlogPost({
+  post,
+  blocks,
+  faq,
+}: {
+  post: BlogPostMeta;
+  blocks: BlogBlock[];
+  faq: { question: string; answer: string }[];
+}) {
   const t = useTranslations("Native.blog");
   const format = useFormatter();
   const path = `/blog/${post.slug}`;
@@ -32,6 +43,7 @@ export function BlogPost({ post, blocks }: { post: BlogPostMeta; blocks: BlogBlo
             datePublished: post.publishedAt,
             dateModified: post.updatedAt,
           }),
+          ...(faq.length ? [faqJsonLd(path, faq)] : []),
         ]}
       />
       <Link

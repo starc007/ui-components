@@ -8,10 +8,10 @@ export const Route = createFileRoute("/_site/blog/$slug")({
   loader: ({ params }) => loadBlogPost(params.slug),
   head: loaderHead,
   component: function Page() {
-    const { post, blocks } = Route.useLoaderData();
+    const { post, blocks, faq } = Route.useLoaderData();
     return (
       <>
-        <BlogPost post={post} blocks={blocks} />
+        <BlogPost post={post} blocks={blocks} faq={faq} />
         <SiteFooter />
       </>
     );

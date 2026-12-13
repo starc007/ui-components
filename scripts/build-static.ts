@@ -17,6 +17,7 @@ import { variantCopy } from "../lib/variant-copy";
 import { allVariantPages, docsPathFor, variantPath } from "../lib/variant-pages";
 import { categoryPath, componentPath, NATIVE_PATH, nativeComponentPath } from "../lib/component-paths";
 import {
+  aboutMarkdown,
   blogIndexMarkdown,
   brandMarkdown,
   changelogMarkdown,
@@ -238,6 +239,7 @@ async function buildMarkdownPages() {
   await write("/themes.md", themesMarkdown());
   await write("/playground.md", playgroundMarkdown());
   await write("/sponsors.md", sponsorsMarkdown());
+  await write("/about.md", aboutMarkdown());
   for (const key of ["privacy", "terms", "refunds"] as const) {
     await write(`/${key}.md`, legalMarkdown(key));
   }
@@ -368,7 +370,7 @@ async function buildLlmsTxt() {
     "## Start here",
     "",
     `1. Set up once: a shadcn project needs nothing more (run \`npx shadcn@latest init\` if it has no components.json). Without shadcn, paste ${idx.endpoints.theme_css} into globals.css.`,
-    `2. Find a component: the Components list below, the index at ${idx.endpoints.index} (every page with its \`install_slugs\` and \`variants\`), or the MCP server's \`search_components\`.`,
+    `2. Find a component: the category lists linked under Components below, the index at ${idx.endpoints.index} (every page with its \`install_slugs\` and \`variants\`), or the MCP server's \`search_components\`.`,
     `3. Read its docs before writing code: ${idx.endpoints.markdown_by_slug} has usage, every prop with its type and default, the data types its props take, composition and accessibility.`,
     "4. Install: `npx shadcn@latest add @beui/<install-slug>`. A page that splits into variants (Button) installs only by its variants' slugs.",
     "5. Compose with the named exports in the added files. There is no runtime `beui` package.",
@@ -391,18 +393,16 @@ async function buildLlmsTxt() {
     "",
     "## Components",
     "",
+    // One line per category keeps this file small enough to read first; each
+    // category's Markdown lists its pages with install slugs.
     ...registry.flatMap((category) => {
-      const list = componentList(idx, category.slug);
-      if (!list.length) return [];
+      const pages = idx.components.filter((c) => c.category === category.slug).length;
+      if (!pages) return [];
       return [
-        `### ${category.name}`,
-        "",
-        `All ${category.name} docs in one file: ${SITE_URL}/llms/${category.slug}.txt`,
-        "",
-        ...list,
-        "",
+        `- [${category.name}](${SITE_URL}${categoryPath(category.slug)}.md): ${category.description} ${pages} pages. Full docs: ${SITE_URL}/llms/${category.slug}.txt`,
       ];
     }),
+    "",
     "## Guides",
     "",
     `- [Theme Setup](${SITE_URL}/docs/theme.md): The tokens components use, with shadcn or as pasted CSS.`,
@@ -434,14 +434,10 @@ async function buildLlmsTxt() {
     "",
     `> ${nativeIndex.description}`,
     "",
-    `- All native components: ${SITE_URL}/react-native`,
+    `- All ${nativeIndex.components.length} native components: ${SITE_URL}/react-native.md`,
     `- Native index (JSON): ${nativeIndex.endpoints.index}`,
     `- Native detail (JSON, every file with contents): ${nativeIndex.endpoints.detail}`,
     `- Source: ${nativeIndex.repository}`,
-    "",
-    ...nativeIndex.components.map(
-      (c) => `- [${c.name}](${c.page_url}): ${c.description} JSON: ${c.detail_url}`,
-    ),
     "",
     "To add a native component, run `npx beui-native add <slug>` from the app's root. To do it by hand: fetch its detail JSON, run its `install` commands, then copy every file in `files` to its `path`, keeping the folder layout. Add the `theme` file once per app.",
     "",
