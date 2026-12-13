@@ -116,6 +116,7 @@ export function SiteFooter() {
       id: "beui",
       title: t("footer.columns.beui"),
       links: [
+        { href: "/about", label: t("footer.about") },
         { href: PRO_URL, label: "beUI Pro" },
         { href: "/playground", label: t("header.playground") },
         { href: "/themes", label: t("header.themes") },

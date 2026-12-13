@@ -1012,5 +1012,58 @@
       "body": "Every <componentsLink>React Native component</componentsLink> page has a recording in light and dark, so you can see the motion first. Coding agents can fetch any component with its install commands and files from <code>{url}</code>, or through the beUI MCP server. See the <agentLink>Agent Guide</agentLink>.",
       "note": "Every component follows the system Reduce Motion setting and takes a <code>disableAnimation</code> prop. The source is on <link>GitHub</link>."
     }
+  },
+  "about": {
+    "meta": {
+      "title": "About beUI",
+      "description": "What beUI is, who it is for, what is in it and who builds it. Free, open-source animated components for React, Next.js and React Native."
+    },
+    "heading": "About beUI",
+    "intro": "beUI is a free, open-source library of {components} animated components for React and Next.js, plus {native} components for React Native. You add each one with the shadcn CLI and its source lands in your project, so you own it and can change anything.",
+    "sections": [
+      {
+        "heading": "Who it is for",
+        "paragraphs": [
+          "Developers and design engineers building React, Next.js or Expo apps who want motion that feels finished without writing it from scratch. It fits projects that already use shadcn/ui and Tailwind CSS.",
+          "AI coding agents too: every component has Markdown docs, a registry endpoint and an MCP server, so an agent can find, read and install one on its own."
+        ]
+      },
+      {
+        "heading": "What is in it",
+        "list": [
+          "Components: buttons, menus, dialogs, inputs, sliders, tabs and more",
+          "AI agent interfaces: chat, tool calls, reasoning and approvals",
+          "Charts: animated data visualizations",
+          "Blocks and casino games: composed widgets ready to drop in",
+          "Micro-interactions and interface sounds",
+          "beUI Native: React Native components built with Reanimated"
+        ]
+      },
+      {
+        "heading": "How it is built",
+        "paragraphs": [
+          "React, TypeScript, Tailwind CSS v4 and Framer Motion on the web, Reanimated and Uniwind in React Native. Components respect reduced motion, interactive ones work with the keyboard and screen readers, and every one takes a className and translatable labels."
+        ]
+      },
+      {
+        "heading": "Pricing",
+        "paragraphs": [
+          "beUI is MIT licensed and free for personal and commercial work. beUI Pro sells premium animated blocks and full page templates built on top of it."
+        ]
+      },
+      {
+        "heading": "Who builds it",
+        "paragraphs": [
+          "beUI is built and maintained by Saurabh Chauhan, a design engineer in Bengaluru, India. Development happens in the open on GitHub, where issues and pull requests are welcome."
+        ]
+      }
+    ],
+    "linksHeading": "Links",
+    "links": {
+      "github": "beUI on GitHub",
+      "native": "beUI Native on GitHub",
+      "pro": "beUI Pro",
+      "x": "Saurabh on X"
+    }
   }
 }

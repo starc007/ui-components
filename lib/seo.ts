@@ -111,6 +111,7 @@ export function siteJsonLd(): JsonLdSchema[] {
       programmingLanguage: "TypeScript",
       runtimePlatform: "React",
       isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD", url: SITE },
       author: { "@type": "Person", name: AUTHOR },
       publisher: { "@id": `${SITE}/#org` },
     },
