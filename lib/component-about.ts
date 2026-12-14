@@ -1585,7 +1585,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A dashboard shows short notifications in a screen corner without blocking the page.",
     ],
     accessibility:
-      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the island shows one at a time. The island is a labeled Notifications region that Tab reaches; focusing it opens the list, where each close control is a real button labeled Dismiss toast and actions render as buttons, and Escape closes it. Countdowns pause while the island is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, the island resizes at once and toasts change with opacity fades only; swipe to dismiss still works.",
+      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the island shows one at a time. The island is a labeled Notifications region that Tab reaches; focusing it opens the list, where each close control is a real button labeled Dismiss toast and actions render as buttons, and Escape closes it. When the last toast leaves, the island stops taking focus and pointer input as soon as the exit starts. Countdowns pause while the island is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, the island resizes at once and toasts change with opacity fades only; swipe to dismiss still works.",
     faq: [
       {
         question: "How do I add toast notifications in React?",

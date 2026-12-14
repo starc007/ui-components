@@ -56,6 +56,11 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         "type": "fixed",
         "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens. Chart tooltips and message markers that wrap to several lines get rounded corners instead of pill ends, and a Number Ticker suffix such as \" people\" keeps its space. Tooltip, Mines, Plinko and Sankey Chart no longer throw in Vite apps, Marquee stops scrolling under reduced motion and lets you scroll it yourself, Tabs installs without lucide-react, Prediction Market Card sends \"no\" from its No buttons, and the token picker in Swap lists trending tokens first."
+      },
+      {
+        "type": "fixed",
+        "text": "Animated Toast Stack releases keyboard and pointer input as the last toast exits.",
+        "component": "animated-toast-stack"
       }
     ]
   },

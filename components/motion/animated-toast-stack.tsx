@@ -5,6 +5,7 @@ import { type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState 
 import { createPortal } from "react-dom";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { PresenceGate, type PresenceGateRenderProps } from "@/lib/presence-gate";
 import { useSound } from "@/lib/sound";
 import { errorSound } from "@/lib/sounds/error";
 import { notifySound } from "@/lib/sounds/notify";
@@ -220,18 +221,22 @@ export function AnimatedToastStack({
       </div>
       <AnimatePresence>
         {visible.length > 0 ? (
-          <Island
-            key="island"
-            toasts={visible}
-            position={position}
-            onDismiss={onDismiss}
-            classNames={classNames}
-            icons={icons}
-            renderToast={renderToast}
-            labels={{ dismiss: t("dismiss"), region: t("region"), more: (count) => t("more", { count }) }}
-            onPause={onPause}
-            onResume={onResume}
-          />
+          <PresenceGate key="island">
+            {(presence) => (
+              <Island
+                presence={presence}
+                toasts={visible}
+                position={position}
+                onDismiss={onDismiss}
+                classNames={classNames}
+                icons={icons}
+                renderToast={renderToast}
+                labels={{ dismiss: t("dismiss"), region: t("region"), more: (count) => t("more", { count }) }}
+                onPause={onPause}
+                onResume={onResume}
+              />
+            )}
+          </PresenceGate>
         ) : null}
       </AnimatePresence>
     </div>
@@ -243,6 +248,7 @@ export function AnimatedToastStack({
 }
 
 function Island({
+  presence: { isPresent, gate },
   toasts,
   position,
   onDismiss,
@@ -253,6 +259,7 @@ function Island({
   onPause,
   onResume,
 }: {
+  presence: PresenceGateRenderProps;
   toasts: AnimatedToast[];
   position: ToastPosition;
   onDismiss?: (id: string) => void;
@@ -325,6 +332,7 @@ function Island({
 
   return (
     <motion.section
+      {...gate}
       ref={shellRef}
       aria-label={labels.region}
       // Reachable from the keyboard even as a pill with nothing to press.
@@ -346,7 +354,8 @@ function Island({
             : { opacity: 0, width: DOT, height: DOT, y: 10 * edge, filter: "blur(6px)", transition: FOLD }
       }
       transition={shellTransition}
-      drag={!open && canSwipe ? "x" : false}
+      // Enabling drag during exit can leave Motion waiting on a new layout subscriber.
+      drag={isPresent && !open && canSwipe ? "x" : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.2}
       onDragEnd={(_, info) => {
@@ -382,7 +391,7 @@ function Island({
         setTapped(false);
         (document.activeElement as HTMLElement | null)?.blur();
       }}
-      style={{ borderRadius: RADIUS }}
+      style={{ borderRadius: RADIUS, ...(isPresent ? {} : gate.style) }}
       className={cn(
         // A ring, not a border: the shell's box stays exactly the content's
         // size, so leaving content is pinned where it was drawn.
