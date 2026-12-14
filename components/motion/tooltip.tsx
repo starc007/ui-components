@@ -22,6 +22,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { TooltipSurface } from "@/components/motion/tooltip-surface";
+import { devWarn } from "@/lib/dev-warn";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverGesture } from "@/lib/hooks/use-hover-gesture";
 import { useTapGesture } from "@/lib/hooks/use-tap-gesture";
@@ -574,8 +575,8 @@ export function TooltipTrigger({ asChild = false, children, ref, ...props }: Too
   );
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && child && !attached.current) {
-      console.warn(
+    if (child && !attached.current) {
+      devWarn(
         "TooltipTrigger: the child did not attach a ref, so the tooltip has nothing to listen to. Render a DOM element or a component that passes `ref` through.",
       );
     }

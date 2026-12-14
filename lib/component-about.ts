@@ -918,7 +918,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A news, ticker or announcement bar loops short messages across the top of a page.",
     ],
     accessibility:
-      "The content is duplicated to make the loop seamless, and the copy is hidden from screen readers and made inert, so assistive technology reads each item once and keyboard users do not tab through duplicates. Pause on hover is on by default, which gives mouse users time to read moving content.",
+      "The content is duplicated to make the loop seamless, and the copy is hidden from screen readers and made inert, so assistive technology reads each item once and keyboard users do not tab through duplicates. Pause on hover is on by default, which gives mouse users time to read moving content. With reduced motion turned on, the track stops, the copy is removed, and the row scrolls by hand so items past the edge stay reachable.",
     faq: [
       {
         question: "How do I make an infinite scrolling logo marquee in React?",

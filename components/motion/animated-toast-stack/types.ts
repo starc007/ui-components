@@ -60,8 +60,6 @@ export type ToastClassNames = {
   action?: string;
   /** The close button. */
   close?: string;
-  /** Not applied yet; the toast has no progress bar. */
-  progress?: string;
 };
 
 export interface UseAnimatedToastStackOptions {
