@@ -24,9 +24,11 @@ Animated components and premium blocks for React and Next.js.
 
 Connect your MCP client to:
   https://mcp.beui.dev/mcp   (stateless Streamable HTTP)
-  https://mcp.beui.dev/pro/mcp   (beUI Pro, bearer token required)
+  https://mcp.beui.dev/pro/mcp   (beUI Pro, OAuth or license key)
+  Pro setup: https://pro.beui.dev/components/agents#mcp
 
-Tools: list_components, search_components, get_component, get_install_command,
+Tools: list_components, search_components, get_component, get_component_docs,
+       get_install_command, get_setup,
        list_native_components, get_native_component,
        list_icon_styles, search_icons, get_icon_install
 Docs:  https://beui.dev
