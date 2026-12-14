@@ -116,6 +116,8 @@ bun run typecheck
 
 ## Deploy
 
+Cloudflare Workers Builds deploys the `beui-mcp` worker when a push to `main` changes `mcp/` (root directory `mcp`, watch path `mcp/*`). The site worker excludes `mcp/*`, so each deploys only for its own changes. To deploy by hand:
+
 ```bash
 bun run deploy
 ```
