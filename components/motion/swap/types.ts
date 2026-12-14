@@ -24,7 +24,7 @@ export type Token = {
   balance?: number;
   /** Price of 1 token in US dollars, for the fiat value and rate. */
   usd?: number;
-  /** Marks a trending token for your own data; the components do not read it. */
+  /** Lists the token first in the token picker's unfiltered "Trending" list. */
   trending?: boolean;
   /** Lists the token in the picker's Popular row, which shows the first 6. */
   popular?: boolean;

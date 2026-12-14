@@ -65,7 +65,7 @@ export function TokenPicker({
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return tokens.filter((token) => {
+    const list = tokens.filter((token) => {
       if (chainFilter !== "all" && token.chainId !== chainFilter) return false;
       if (!needle) return true;
       const chain = chainById.get(token.chainId);
@@ -73,6 +73,11 @@ export function TokenPicker({
         h?.toLowerCase().includes(needle),
       );
     });
+    // The unfiltered list is headed "Trending": lead with those tokens, the
+    // rest after in their given order (sort is stable).
+    return !needle && chainFilter === "all"
+      ? list.sort((a, b) => Number(Boolean(b.trending)) - Number(Boolean(a.trending)))
+      : list;
   }, [q, chainFilter, tokens, chainById]);
 
   return (

@@ -34,7 +34,9 @@ export function Marquee({
     <div
       className={cn(
         "group relative flex overflow-hidden",
-        vertical ? "flex-col" : "flex-row",
+        // Reduced motion: no scroll animation, so let people scroll to the
+        // items past the edge themselves.
+        vertical ? "flex-col motion-reduce:overflow-y-auto" : "flex-row motion-reduce:overflow-x-auto",
         fade && !vertical && "[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]",
         fade && vertical && "[mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]",
         className,
@@ -57,6 +59,9 @@ export function Marquee({
             "flex shrink-0 items-center",
             vertical ? "flex-col animate-marquee-vertical" : "flex-row animate-marquee",
             pauseOnHover && "group-hover:[animation-play-state:paused]",
+            // The copy only exists to close the loop; a still list shows once.
+            "motion-reduce:animate-none",
+            dup === 1 && "motion-reduce:hidden",
           )}
         >
           {items.map((child, i) => (

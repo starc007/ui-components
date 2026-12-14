@@ -41,7 +41,7 @@ export interface PredictionMarketCardOutcome {
 export interface PredictionMarketCardSelection {
 	/** The `id` of the outcome that was picked. */
 	outcomeId: string;
-	/** The side picked. The card's outcome buttons always send "yes". */
+	/** The side picked: the button's own label, "yes" on the 1st, 3rd, … outcome and "no" on the others. */
 	side: "yes" | "no";
 }
 
@@ -202,7 +202,10 @@ export function PredictionMarketCard({
 									outcome={outcome}
 									t={t}
 									onClick={() =>
-										onOutcomeClick?.({ outcomeId: outcome.id, side: "yes" })
+										onOutcomeClick?.({
+											outcomeId: outcome.id,
+											side: index % 2 === 0 ? "yes" : "no",
+										})
 									}
 								/>
 							</div>

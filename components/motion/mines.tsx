@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/motion/button";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Tooltip } from "@/components/motion/tooltip";
+import { devWarn } from "@/lib/dev-warn";
 import { EASE_OUT } from "@/lib/ease";
 import { createGameSounds, type GameSounds } from "@/lib/game-sounds";
 import { useMessages } from "@/lib/i18n";
@@ -149,8 +150,8 @@ export function Mines({
   const reduce = useReducedMotion() ?? false;
   const size = Math.max(2, Math.round(sizeProp) || 2);
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && size !== sizeProp)
-      console.warn(`Mines: size must be a whole number of at least 2; using ${size}.`);
+    if (size !== sizeProp)
+      devWarn(`Mines: size must be a whole number of at least 2; using ${size}.`);
   }, [size, sizeProp]);
   const tiles = size * size;
   const [internalMines, setInternalMines] = useState(defaultMines);

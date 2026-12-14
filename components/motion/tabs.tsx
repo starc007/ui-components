@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cancelFrame, frame, motion, MotionConfig, useReducedMotion, useSpring, type MotionValue, type Transition } from "motion/react";
 import {
   createContext,
@@ -441,7 +440,7 @@ export function TabsList({
     <div ref={rootRef} className={cn("relative isolate flex w-full max-w-full min-w-0 items-center", edges.overflow && surfaceClass, wrapperClassName)}>
       {edges.overflow && (
         <button type="button" aria-label={t("scrollLeft")} aria-controls={viewportId} disabled={!edges.left} onClick={() => scroll(-1)} className={cn(controlClass, "left-0 rounded-l-full")}>
-          <ChevronLeft size={20} aria-hidden="true" />
+          <ScrollChevron direction="left" />
         </button>
       )}
       <motion.div
@@ -468,10 +467,32 @@ export function TabsList({
       )}
       {edges.overflow && (
         <button type="button" aria-label={t("scrollRight")} aria-controls={viewportId} disabled={!edges.right} onClick={() => scroll(1)} className={cn(controlClass, "right-0 rounded-r-full")}>
-          <ChevronRight size={20} aria-hidden="true" />
+          <ScrollChevron direction="right" />
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * The scroll buttons' chevron, drawn inline so Tabs installs without an icon
+ * library. Same 24px grid and 2px stroke as lucide's chevrons.
+ */
+function ScrollChevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+    </svg>
   );
 }
 
