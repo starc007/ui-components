@@ -4,7 +4,7 @@ import {
   transformerNotationHighlight,
   transformerStyleToClass,
 } from "@shikijs/transformers";
-import { codeToHtml } from "@/lib/docs-highlighter";
+import { codeToHtml, hasLanguage } from "@/lib/docs-highlighter";
 
 /** A code sample highlighted at build time, ready for `<CodeBlock {...block} />`. */
 export type HighlightedCode = {
@@ -20,6 +20,7 @@ const LANG_MAP: Record<string, string> = {
   js: "javascript",
   jsx: "jsx",
   css: "css",
+  html: "html",
   json: "json",
   bash: "bash",
   sh: "bash",
@@ -53,7 +54,9 @@ export function highlight(
 const cache = new Map<string, Promise<HighlightedCode>>();
 
 async function render(code: string, lang: string, filename: string | undefined): Promise<HighlightedCode> {
-  const shikiLang = LANG_MAP[lang.toLowerCase()] ?? lang;
+  const mapped = LANG_MAP[lang.toLowerCase()] ?? lang;
+  // An unloaded grammar throws, which drops the whole page from the prerender.
+  const shikiLang = (await hasLanguage(mapped)) ? mapped : "text";
   const styleToClass = transformerStyleToClass({ classPrefix: "k" });
   const highlighted = await codeToHtml(code, {
     lang: shikiLang,
