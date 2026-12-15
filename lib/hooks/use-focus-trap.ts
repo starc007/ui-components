@@ -63,8 +63,10 @@ export function useFocusTrap(
         escapeRef.current();
         return;
       }
+      // A trap or dialog open on top owns Tab wherever focus sits, even on
+      // the page body or a dialog's own wrapper, outside its panel.
       const active = document.activeElement;
-      if (event.defaultPrevented || (active && inLayerAbove(layer, active))) return;
+      if (event.defaultPrevented || trapAbove(layer) || (active && inLayerAbove(layer, active))) return;
       cycleTab(event, panel.current);
     };
     document.addEventListener("focusin", onFocus);

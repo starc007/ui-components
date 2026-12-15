@@ -113,8 +113,30 @@ export function MenuPanel({
       return;
     }
     const items = enabledItems(panel);
-    (focus === "last" ? items[items.length - 1] : items[0])?.focus({ preventScroll: true });
+    const item = focus === "last" ? items[items.length - 1] : items[0];
+    item?.focus({ preventScroll: true });
+    // preventScroll keeps the page still while the panel animates in; scroll
+    // only the panel so a last row below its fold is in view.
+    item?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [placed, present, focus, panelRef]);
+
+  // A row that keeps the menu open can unmount while focused (a "load more"
+  // row swapped for a spinner). Focus then drops to the body, where the
+  // panel's keys can't hear it, so pull it back into the panel.
+  const lastFocused = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!placed || !present || gate.inert || !panel) return;
+    const observer = new MutationObserver(() => {
+      const last = lastFocused.current;
+      const active = document.activeElement;
+      if (!last || last.isConnected || (active && active !== document.body)) return;
+      lastFocused.current = null;
+      panel.focus({ preventScroll: true });
+    });
+    observer.observe(panel, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [placed, present, gate.inert, panelRef]);
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     // Submenus render inside this panel's React tree, so their keys bubble
@@ -212,6 +234,9 @@ export function MenuPanel({
         if (event.pointerType !== "touch") setGlide(true);
       }}
       onFocus={(event) => {
+        // Only this panel's own rows: a submenu's panel tracks its own.
+        if (event.target.closest("[data-menu-panel]") === event.currentTarget)
+          lastFocused.current = event.target;
         if (event.target === event.currentTarget) setActiveId(null);
       }}
       onPointerEnter={onPointerEnter}
