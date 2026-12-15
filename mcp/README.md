@@ -74,13 +74,17 @@ already have:
 | tool | input | returns |
 |---|---|---|
 | `list_icon_styles` | none | every style with its icon and free counts, the `--stroke` options, the categories and the license rule |
-| `search_icons` | `query?`, `category?`, `free_only?` | matching icon names (the same in every style) with category and free flag |
+| `search_icons` | `query?`, `category?`, `free_only?` | matching icon names (the same in every style) with category and free flag; `not_in_library` when nothing matches by name, pointing to `get_icon_draw_guide` |
 | `get_icon_install` | `style`, `icons`, `stroke?`, `packageManager?` | the `beui-icons add` command, each icon's component, import and usage, and which icons need a license |
+| `get_icon_draw_guide` | `icon?`, `styles?` | the license rule, the `beui-icons draw` steps (`--check`, then `--style … --preview preview.html`) and the drawing guide from `icons.beui.dev/r/draw-guide` |
 
-They read the public catalog at `icons.beui.dev/r/index.json` (set `ICONS_URL`
-to point elsewhere) and only return CLI commands. The `beui-icons` CLI fetches
-each icon itself, with the user's own key for licensed ones, so no icon source
-or key passes through this server.
+They read the public catalog at `icons.beui.dev/r/index.json` and the public
+draw guide at `icons.beui.dev/r/draw-guide` (set `ICONS_URL` to point
+elsewhere, such as a local `http://localhost:3100`) and only return CLI
+commands. The `beui-icons` CLI fetches each icon itself, with the user's own
+key for licensed ones, and `npx beui-icons draw` downloads the licensed draw
+kit and renders new icons on the user's machine, so no icon source or key
+passes through this server and it never draws anything.
 
 The Pro endpoint exposes `get_setup`, `list_components`, `search_components`,
 `get_component_docs`, `get_component` and `get_install_command` against the

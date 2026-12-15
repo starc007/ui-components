@@ -30,7 +30,7 @@ Connect your MCP client to:
 Tools: list_components, search_components, get_component, get_component_docs,
        get_install_command, get_setup,
        list_native_components, get_native_component,
-       list_icon_styles, search_icons, get_icon_install
+       list_icon_styles, search_icons, get_icon_install, get_icon_draw_guide
 Docs:  https://beui.dev
 Icons: https://icons.beui.dev
 `;
