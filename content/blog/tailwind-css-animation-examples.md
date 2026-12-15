@@ -5,6 +5,8 @@ publishedAt: 2026-12-15
 tags: tailwindcss, animation, react, webdev
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/tailwind-css-animation-10-examples-you-can-copy-kce
+medium: https://saurra3h.medium.com/tailwind-css-animation-10-examples-you-can-copy-dec913df3ec9
 ---
 
 You want a spinner, a hover lift and a fade in. Tailwind animation does all three, no JavaScript library needed.
