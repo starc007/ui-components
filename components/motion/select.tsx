@@ -176,6 +176,7 @@ export function Select({
   >(new Map());
   const [placement, setPlacement] = useState<Placement>("bottom");
   const [instant, setInstant] = useState(false);
+  const [pointerFocusTarget, setPointerFocusTarget] = useState<HTMLElement | null>(null);
 
   const controlled = value !== undefined;
   const current = controlled ? value : internal;
@@ -203,27 +204,43 @@ export function Select({
     [onOpenChange, openControlled, open, playOpen, playClose],
   );
 
-  // The panel turns inert as it closes, which would drop focus held inside it
-  // on the page body. Hand it back to the trigger before that happens.
+  // A pending hover update can focus an option before the close commits.
+  // Restore focus in the commit so that update cannot steal it back.
+  useLayoutEffect(() => {
+    if (!pointerFocusTarget) return;
+    const active = document.activeElement;
+    if (
+      rootRef.current?.contains(pointerFocusTarget) &&
+      (active === document.body || rootRef.current.contains(active))
+    )
+      pointerFocusTarget.focus({ preventScroll: true });
+    setPointerFocusTarget(null);
+  }, [pointerFocusTarget]);
+
+  // The panel turns inert as it closes, which can drop focus on the page body.
+  // Keyboard closes restore focus synchronously so Tab can continue from it.
   const close = useCallback(
-    (quiet = false, now = false) => {
+    (quiet = false, now = false, pointerPick = false) => {
       const trigger = document.getElementById(`${baseId}-trigger`);
       if (
+        trigger &&
         rootRef.current?.contains(document.activeElement) &&
         document.activeElement !== trigger
-      )
-        trigger?.focus();
+      ) {
+        if (pointerPick) setPointerFocusTarget(trigger);
+        else trigger.focus();
+      }
       setOpen(false, quiet, now);
     },
     [baseId, setOpen],
   );
 
   const select = useCallback(
-    (next: string, now = false) => {
+    (next: string, fromKeyboard = false) => {
       playSelect();
       if (!controlled) setInternal(next);
       onValueChange?.(next);
-      close(true, now);
+      close(true, fromKeyboard, !fromKeyboard);
     },
     [controlled, onValueChange, close, playSelect],
   );
