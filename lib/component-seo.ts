@@ -258,7 +258,7 @@ export const componentSeo: Record<string, ComponentSeo> = {
   "animated-toast-stack": {
     title: "Animated Toast Notifications for React",
     description:
-      "Small React toast notifications: 36px pills that stack behind each other and fan out on hover, with status icons, Undo actions and swipe to dismiss. shadcn install.",
+      "Small React toast notifications with a Sonner-style toast() API: pills that stack and fan out on hover, promise toasts, Undo actions and swipe to dismiss.",
   },
   "theme-toggle": {
     title: "Animated Theme Toggle for React (View Transitions)",

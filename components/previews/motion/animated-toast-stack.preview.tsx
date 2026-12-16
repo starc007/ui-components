@@ -1,64 +1,58 @@
 "use client";
 
-import {
-  AnimatedToastStack,
-  type ToastInput,
-  useAnimatedToastStack,
-} from "@/components/motion/animated-toast-stack";
+import { Toaster, toast } from "@/components/motion/animated-toast-stack";
 import { Button } from "@/components/motion/button/base";
 
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+const examples: Array<{ label: string; run: () => void }> = [
+  { label: "Plain", run: () => toast("Link copied") },
+  { label: "Success", run: () => toast.success("Changes saved") },
+  { label: "Error", run: () => toast.error("Couldn't reach the server") },
+  { label: "Warning", run: () => toast.warning("Storage almost full") },
+  {
+    label: "Promise",
+    run: () =>
+      toast.promise(wait(1600).then(() => "beui.dev"), {
+        loading: "Publishing",
+        success: (site) => `Published to ${site}`,
+        error: "Couldn't publish",
+      }),
+  },
+  {
+    label: "Action",
+    run: () =>
+      toast("Moved 4 items to trash", {
+        action: { label: "Undo", onClick: () => toast.success("Restored 4 items") },
+      }),
+  },
+  {
+    label: "Cancel",
+    run: () =>
+      toast("Delete this draft?", {
+        cancel: { label: "Keep", onClick: () => {} },
+        action: { label: "Delete", onClick: () => toast("Draft deleted") },
+        duration: 8000,
+      }),
+  },
+  {
+    label: "Description",
+    run: () =>
+      toast.success("Invite sent", {
+        description: "Maya will get an email shortly.",
+        closeButton: true,
+      }),
+  },
+  {
+    label: "Rich colors",
+    run: () => toast.error("Payment failed", { richColors: true }),
+  },
+];
+
 export function AnimatedToastStackPreview() {
-  const { toasts, showToast, updateToast, dismissToast, pause, resume } = useAnimatedToastStack({
-    limit: 5,
-  });
-
-  const examples: Array<{ label: string; run: () => void }> = [
-    { label: "Plain", run: () => showToast({ title: "Link copied" }) },
-    { label: "Success", run: () => showToast({ status: "success", title: "Changes saved" }) },
-    { label: "Error", run: () => showToast({ status: "error", title: "Couldn't reach the server" }) },
-    { label: "Warning", run: () => showToast({ status: "warning", title: "Storage almost full" }) },
-    {
-      label: "Promise",
-      run: () => {
-        const id = showToast({ status: "loading", title: "Publishing", duration: 0 });
-        window.setTimeout(() => {
-          updateToast(id, { status: "success", title: "Published", duration: 4000 });
-        }, 1600);
-      },
-    },
-    {
-      label: "Undo",
-      run: () => {
-        const toast: ToastInput = {
-          title: "Moved 4 items to trash",
-          action: { label: "Undo", onClick: ({ id }) => dismissToast(id) },
-        };
-        showToast(toast);
-      },
-    },
-    {
-      label: "Description",
-      run: () =>
-        showToast({
-          status: "success",
-          title: "Invite sent",
-          description: "Maya will get an email shortly.",
-          closeButton: true,
-        }),
-    },
-  ];
-
   return (
     <div className="flex min-h-72 w-full flex-col items-center justify-center gap-4">
-      <AnimatedToastStack
-        sound
-        toasts={toasts}
-        onDismiss={dismissToast}
-        onPause={pause}
-        onResume={resume}
-        position="bottom-center"
-        placement="fixed"
-      />
+      <Toaster sound />
       <div className="flex max-w-md flex-wrap items-center justify-center gap-2">
         {examples.map((example) => (
           <Button key={example.label} variant="secondary" size="sm" onClick={example.run}>

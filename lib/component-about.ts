@@ -1578,29 +1578,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "animated-toast-stack": {
     overview:
-      "Animated Toast Stack is a small React toast notification component built with Framer Motion. Each toast is a 36px pill with a status icon, a one-line title and an optional action such as Undo or a close button; a description turns it into a small two-line card. Toasts rise in from the bottom center by default, and older ones tuck 6px behind the newest and shrink, so the stack never covers the page. Hover, focus or a tap fans the stack out into a list. A status change, for example from loading to success, swaps the icon and text in place. Toasts swipe away sideways. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
+      "Animated Toast Stack is a small React toast notification component built with Framer Motion, with the same API as Sonner. Render one Toaster and call toast() from anywhere: toast.success, info, warning, error, loading, promise, custom and dismiss. Each toast is a 36px pill with a status icon, a one-line title and optional action, cancel and close buttons; a description turns it into a small two-line card, and rich colors tint it in its status colour. Older toasts tuck 6px behind the newest and shrink, and hover, focus or a tap fans the stack out into a list, or set expand to keep it open. toast.promise shows loading, then success or error, and a toast updated by id swaps its icon and text in place. Toasts swipe away sideways or toward their edge. Set a position per toast, offsets, a gap and several named toasters. For state you own, useAnimatedToastStack with AnimatedToastStack does the same. With sound on, each status has its own sound.",
     useWhen: [
       "A form or settings page confirms a save, then shows an error with a retry action if the request fails.",
-      "An upload or export starts with a loading toast that updates in place to success when it finishes.",
-      "A dashboard shows short notifications in a screen corner without blocking the page.",
+      "An upload or export runs through toast.promise: loading while it works, then success or error.",
+      "A delete or archive offers Undo in the toast instead of a confirm dialog.",
     ],
     accessibility:
-      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the stack shows one at a time. The stack is a labeled Notifications region that Tab reaches; focusing it fans out the list, where actions and close controls are real buttons (close is labeled Dismiss toast), and Escape folds it back. Countdowns pause while the stack is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, toasts appear and leave with opacity fades only; swipe to dismiss still works.",
+      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the stack shows one at a time. The stack is a labeled Notifications region that Tab reaches, and Alt+T (the hotkey prop) moves focus to it from anywhere; focusing it fans out the list, where actions, cancel and close are real buttons (close is labeled Dismiss toast), and Escape folds it back. Countdowns hold while the stack is open and while the tab is hidden, and a loading toast never times out. With reduced motion enabled, toasts appear and leave with opacity fades only; swipe to dismiss still works.",
     faq: [
       {
         question: "How do I add toast notifications in React?",
         answer:
-          "Install the component with the shadcn CLI, call useAnimatedToastStack, and render AnimatedToastStack with the returned toasts and dismissToast as onDismiss. Call showToast with a title, description and status to add one.",
+          "Install the component with the shadcn CLI, render <Toaster /> once near the root of your app, and call toast(\"Saved\") or toast.success(\"Saved\") from any handler. It is the same call shape as Sonner, so most Sonner code works as is.",
       },
       {
-        question: "How do I update a loading toast to success?",
+        question: "How do I show a loading toast that turns into success?",
         answer:
-          "showToast returns an id. Call updateToast with that id and a patch such as a new status and title, and the icon and text swap in place instead of the toast being replaced.",
+          "Call toast.promise(promise, { loading, success, error }). success and error can be text or a function of the result. Or call toast.loading, keep the id it returns, and later call toast.success with { id } to update that toast in place.",
+      },
+      {
+        question: "How do I add an Undo button?",
+        answer:
+          "Pass action: { label: \"Undo\", onClick } in the options. Pressing it closes the toast; call event.preventDefault() in onClick to keep it open. cancel adds a quieter second button, and closeButton adds a close icon.",
       },
       {
         question: "How do I change where toasts appear and how long they stay?",
         answer:
-          "Set position, such as bottom-right or top-center (bottom-center by default), and placement to fixed for a page overlay. Each toast takes a duration in milliseconds, defaultDuration sets the hook default (4 seconds), and a duration of 0 keeps the toast until it is dismissed. Pass the hook's pause and resume to the stack's onPause and onResume so opening the stack holds the countdowns.",
+          "Set position on the Toaster (bottom-center by default) or on one toast, and offset and mobileOffset for the space from the edges. duration sets the default time in milliseconds (4 seconds), each toast can set its own, and 0 or Infinity keeps it until it is dismissed.",
       },
     ],
   },
