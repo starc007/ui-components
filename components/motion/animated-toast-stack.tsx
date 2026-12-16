@@ -280,7 +280,10 @@ export function AnimatedToastStack({
     <div
       style={resolvedPlacement === "static" ? undefined : offsetVars(offset, mobileOffset)}
       className={cn(
-        "pointer-events-none flex w-max max-w-[calc(100vw-2rem)] flex-col",
+        // A constant width, the widest a toast gets: the stack never resizes
+        // or re-centres under a toast, so one that is leaving, measured from
+        // the stack's edge, stays exactly where it was drawn.
+        "pointer-events-none flex w-[min(22.5rem,calc(100vw-2rem))] flex-col",
         ALIGN_CLASS[position],
         // Above dialogs and menus (z-[100]), so a toast fired from one shows;
         // below tooltips and popovers (z-[9999]).
@@ -488,12 +491,15 @@ function Stack({
         if (target?.closest("button")) return;
         setTapped((current) => !current);
       }}
-      onPointerEnter={(event) => {
+      // Over and out, not enter and leave: the section is click-through, so
+      // these bubble up from the toasts. Moving between parts of a toast fires
+      // out then over, and the over cancels the pending collapse.
+      onPointerOver={(event) => {
         if (event.pointerType === "touch") return;
         if (collapseTimer.current) window.clearTimeout(collapseTimer.current);
         setHovered(true);
       }}
-      onPointerLeave={(event) => {
+      onPointerOut={(event) => {
         if (event.pointerType === "touch") return;
         if (collapseTimer.current) window.clearTimeout(collapseTimer.current);
         collapseTimer.current = window.setTimeout(() => setHovered(false), COLLAPSE_DELAY);
@@ -509,14 +515,16 @@ function Stack({
         (document.activeElement as HTMLElement | null)?.blur();
       }}
       className={cn(
-        "pointer-events-auto relative flex max-w-full flex-col rounded-[22px] outline-none",
+        // Full width but click-through: only the toasts themselves take the
+        // pointer, and hovering one still opens the stack.
+        "pointer-events-none relative flex w-full flex-col rounded-[22px] outline-none",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground/20",
         ALIGN_CLASS[position],
       )}
     >
       <ol
         style={{ gap }}
-        className={cn("relative flex max-w-full", fromBottom ? "flex-col-reverse" : "flex-col", ALIGN_CLASS[position])}
+        className={cn("relative flex w-full", fromBottom ? "flex-col-reverse" : "flex-col", ALIGN_CLASS[position])}
       >
         <AnimatePresence initial={false} mode="popLayout" custom={{ ids } satisfies ExitContext}>
           {shown.map((toast, depth) => (
@@ -647,7 +655,7 @@ function Row({
       onDragEnd={onDragEnd}
       style={{ transformOrigin: edge === 1 ? "bottom center" : "top center" }}
       className={cn(
-        "relative max-w-[min(22.5rem,calc(100vw-2rem))]",
+        "pointer-events-auto relative max-w-full",
         // A vertical swipe needs the touch for itself; a sideways one leaves scrolling to the page.
         drag === true || drag === "y" ? "touch-none" : "touch-pan-y",
         classNames?.item,
