@@ -5,6 +5,8 @@ publishedAt: 2026-12-16
 tags: react, framermotion, accessibility, animation
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-drag-and-drop-build-a-sortable-list-with-framer-motion-1p0f
+medium: https://saurra3h.medium.com/react-drag-and-drop-build-a-sortable-list-with-framer-motion-4557b53d98d5
 ---
 
 A task list, a playlist, a settings page with a priority order. Sooner or later you need React drag and drop.
