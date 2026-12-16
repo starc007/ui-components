@@ -1578,14 +1578,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "animated-toast-stack": {
     overview:
-      "Animated Toast Stack is a React toast notification component built with Framer Motion. Every toast lives in one island anchored to a screen corner. It blooms out of a dot into a compact pill for a title, which grows to fit a long title on up to two lines before an ellipsis, springs open into a card when a toast has a description or action, shows a +N count for the others, and opens into the full list on hover, focus or a tap. A status change, for example from loading to success, morphs the icon and text in place. Toasts swipe away sideways, and the last one folds back into the dot. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
+      "Animated Toast Stack is a small React toast notification component built with Framer Motion. Each toast is a 36px pill with a status icon, a one-line title and an optional action such as Undo or a close button; a description turns it into a small two-line card. Toasts rise in from the bottom center by default, and older ones tuck 6px behind the newest and shrink, so the stack never covers the page. Hover, focus or a tap fans the stack out into a list. A status change, for example from loading to success, swaps the icon and text in place. Toasts swipe away sideways. A useAnimatedToastStack hook handles adding, updating, auto-dismissing and clearing toasts. With sound on, each status has its own sound, and a loading toast plays its result when it turns into success or an error.",
     useWhen: [
       "A form or settings page confirms a save, then shows an error with a retry action if the request fails.",
       "An upload or export starts with a loading toast that updates in place to success when it finishes.",
       "A dashboard shows short notifications in a screen corner without blocking the page.",
     ],
     accessibility:
-      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the island shows one at a time. The island is a labeled Notifications region that Tab reaches; focusing it opens the list, where each close control is a real button labeled Dismiss toast and actions render as buttons, and Escape closes it. Countdowns pause while the island is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, the island resizes at once and toasts change with opacity fades only; swipe to dismiss still works.",
+      "A hidden live region set to polite announces every new toast and every change to one, so screen readers hear each toast even though the stack shows one at a time. The stack is a labeled Notifications region that Tab reaches; focusing it fans out the list, where actions and close controls are real buttons (close is labeled Dismiss toast), and Escape folds it back. Countdowns pause while the stack is open and while the tab is hidden, so a toast never runs out while someone is reading it. With reduced motion enabled, toasts appear and leave with opacity fades only; swipe to dismiss still works.",
     faq: [
       {
         question: "How do I add toast notifications in React?",
@@ -1595,12 +1595,12 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       {
         question: "How do I update a loading toast to success?",
         answer:
-          "showToast returns an id. Call updateToast with that id and a patch such as a new status and title, and the toast morphs in place instead of being replaced.",
+          "showToast returns an id. Call updateToast with that id and a patch such as a new status and title, and the icon and text swap in place instead of the toast being replaced.",
       },
       {
         question: "How do I change where toasts appear and how long they stay?",
         answer:
-          "Set position, such as bottom-right or top-center, and placement to fixed for a page overlay. Each toast takes a duration in milliseconds, defaultDuration sets the hook default, and a duration of 0 keeps the toast until it is dismissed. Pass the hook's pause and resume to the stack's onPause and onResume so opening the island holds the countdowns.",
+          "Set position, such as bottom-right or top-center (bottom-center by default), and placement to fixed for a page overlay. Each toast takes a duration in milliseconds, defaultDuration sets the hook default (4 seconds), and a duration of 0 keeps the toast until it is dismissed. Pass the hook's pause and resume to the stack's onPause and onResume so opening the stack holds the countdowns.",
       },
     ],
   },

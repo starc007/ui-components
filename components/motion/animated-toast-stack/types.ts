@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type ToastStatus = "neutral" | "info" | "loading" | "success" | "error";
+export type ToastStatus = "neutral" | "info" | "loading" | "success" | "warning" | "error";
 export type ToastPosition =
   | "top-left"
   | "top-center"
@@ -10,7 +10,7 @@ export type ToastPosition =
   | "bottom-right";
 
 export type AnimatedToastAction = {
-  /** Text of the action button under the description. */
+  /** Text of the small pill button at the end of the toast. */
   label: ReactNode;
   /** Fires when the action button is pressed, with the toast it belongs to. */
   onClick: (toast: AnimatedToast) => void;
@@ -19,20 +19,22 @@ export type AnimatedToastAction = {
 export type AnimatedToast = {
   /** Unique key, used to update or dismiss the toast. */
   id: string;
-  /** Main line, shown in the closed island and the open list. */
+  /** Main line, one line that truncates. */
   title: ReactNode;
-  /** Muted second line, up to 2 lines, hidden in the closed island. */
+  /** Muted second line, up to 2 lines. Turns the pill into a small card. */
   description?: ReactNode;
-  /** Sets the icon and its colour; `loading` spins the icon. Default: `neutral` */
+  /** Sets the icon and its colour; `neutral` shows no icon and `loading` spins. Default: `neutral` */
   status?: ToastStatus;
-  /** Icon in the leading chip, used when the stack's `icons` has none for the status. */
+  /** Icon shown before the title, used when the stack's `icons` has none for the status. */
   icon?: ReactNode;
-  /** Optional button shown under the description. */
+  /** Optional pill button at the end of the toast, such as Undo. */
   action?: AnimatedToastAction;
   /** Time before the toast closes, in ms; 0 keeps it open. Default: the stack's `defaultDuration` */
   duration?: number;
-  /** Set to false to hide the close button. Default: true */
+  /** Set to false so the toast can't be swiped or closed by hand. Default: true */
   dismissible?: boolean;
+  /** Show a close button at the end of the toast. Default: the stack's `closeButton` */
+  closeButton?: boolean;
   /** When the countdown started, in ms since epoch. Set by the stack. */
   createdAt?: number;
 };
@@ -42,15 +44,15 @@ export type ToastInput = Omit<AnimatedToast, "id" | "createdAt"> & {
 };
 
 export type ToastClassNames = {
-  /** The anchored layer the island sits in. */
+  /** The anchored layer the stack sits in. */
   root?: string;
-  /** One row of the open list. */
+  /** One toast's list item, which carries its motion. */
   item?: string;
-  /** The island itself. */
+  /** The toast's pill or card. */
   surface?: string;
-  /** The round chip around the status icon. */
+  /** The box around the status icon. */
   iconWrap?: string;
-  /** The column holding the title, description and action. */
+  /** The column holding the title and description. */
   content?: string;
   /** The title text. */
   title?: string;
@@ -65,7 +67,7 @@ export type ToastClassNames = {
 export interface UseAnimatedToastStackOptions {
   /** Toasts in the stack on first render. */
   initialToasts?: ToastInput[];
-  /** Time before a toast without its own `duration` closes, in ms. Default: 4200 */
+  /** Time before a toast without its own `duration` closes, in ms. Default: 4000 */
   defaultDuration?: number;
   /** Most toasts kept. Older ones drop off when a new one arrives. */
   limit?: number;

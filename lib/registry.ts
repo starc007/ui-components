@@ -956,7 +956,7 @@ export const registry: CategoryEntry[] = [
       {
         slug: "animated-toast-stack",
         name: "Animated Toast Stack",
-        description: "Toasts in one morphing island: a pill that springs into a card, opens into a list on hover, and swipes away.",
+        description: "Small pill toasts with a status icon and an optional action. Older ones tuck behind the newest, fan out into a list on hover, and swipe away.",
         file: "components/motion/animated-toast-stack.tsx",
       },
       {

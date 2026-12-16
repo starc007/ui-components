@@ -27,7 +27,7 @@ type ToastTimer = {
 
 export function useAnimatedToastStack({
   initialToasts = [],
-  defaultDuration = 4200,
+  defaultDuration = 4000,
   limit,
 }: UseAnimatedToastStackOptions = {}) {
   const toastTimers = useRef<Map<string, ToastTimer>>(new Map());
