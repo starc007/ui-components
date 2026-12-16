@@ -75,7 +75,7 @@ export const componentSummaries: Record<string, string> = {
   "animated-badge": "Status badges with animated icons and a pulse on change.",
   "action-swap":
     "Swap a button's label and icon with blur, roll or cascade motion.",
-  "animated-toast-stack": "Toasts in one island that springs from pill to card to list.",
+  "animated-toast-stack": "Small pill toasts that stack and fan out on hover.",
   "theme-toggle":
     "Switch themes with a full-page wipe, circle or shutter reveal.",
   "wave-reveal": "A colourful wave that carries one screen into the next.",

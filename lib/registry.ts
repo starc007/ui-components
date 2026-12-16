@@ -956,8 +956,10 @@ export const registry: CategoryEntry[] = [
       {
         slug: "animated-toast-stack",
         name: "Animated Toast Stack",
-        description: "Toasts in one morphing island: a pill that springs into a card, opens into a list on hover, and swipes away.",
+        description: "Small pill toasts with a Sonner-style toast() API and a Toaster: status icons, promise toasts, action and cancel buttons. Older ones tuck behind the newest, fan out into a list on hover, and swipe away.",
         file: "components/motion/animated-toast-stack.tsx",
+        badge: "new",
+        launchedAt: "2026-12-16",
       },
       {
         slug: "theme-toggle",

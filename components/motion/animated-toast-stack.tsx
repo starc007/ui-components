@@ -1,7 +1,17 @@
 "use client";
 
 import { AnimatePresence, motion, type PanInfo, useReducedMotion } from "motion/react";
-import { type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
@@ -11,22 +21,31 @@ import { notifySound } from "@/lib/sounds/notify";
 import { popSound } from "@/lib/sounds/pop";
 import { successSound } from "@/lib/sounds/success";
 import { cn } from "@/lib/utils";
-import { ToastBody } from "./animated-toast-stack/toast-body";
+import { renderContent, ToastBody, toastShape, toastSurface } from "./animated-toast-stack/toast-body";
+import { toastStore } from "./animated-toast-stack/toast-store";
 import type {
   AnimatedToast,
   ToastClassNames,
+  ToastOffset,
   ToastPosition,
   ToastStatus,
+  ToastSwipeDirection,
 } from "./animated-toast-stack/types";
-import { useContentSize } from "./animated-toast-stack/use-content-size";
+import { useToastTimers } from "./animated-toast-stack/use-toast-timers";
 
+export { toast } from "./animated-toast-stack/toast-store";
 export type {
   AnimatedToast,
   AnimatedToastAction,
   ToastClassNames,
+  ToastContent,
   ToastInput,
+  ToastOffset,
+  ToastOptions,
   ToastPosition,
+  ToastPromiseOptions,
   ToastStatus,
+  ToastSwipeDirection,
   UseAnimatedToastStackOptions,
 } from "./animated-toast-stack/types";
 export { useAnimatedToastStack } from "./animated-toast-stack/use-animated-toast-stack";
@@ -35,7 +54,6 @@ export { useAnimatedToastStack } from "./animated-toast-stack/use-animated-toast
 export const animatedToastStackMessages = {
   dismiss: "Dismiss toast",
   region: "Notifications",
-  more: "{count} more",
 };
 
 export type AnimatedToastStackMessages = typeof animatedToastStackMessages;
@@ -43,9 +61,11 @@ export type AnimatedToastStackMessages = typeof animatedToastStackMessages;
 export interface AnimatedToastStackProps {
   /** Toasts to show, oldest first. Usually the `toasts` from `useAnimatedToastStack`. */
   toasts: AnimatedToast[];
-  /** Called with the toast id on close or swipe. Swipe and close work only when set. */
+  /** Called with the toast id when it closes: by hand, by swipe or when its time runs out. Closing works only when set. */
   onDismiss?: (id: string) => void;
-  /** Screen corner or edge the stack anchors to. Default: "bottom-right" */
+  /** Time before a toast without its own `duration` closes, in ms; 0 keeps toasts open. Default: 4000 */
+  duration?: number;
+  /** Screen corner or edge the stack anchors to. Default: "bottom-center" */
   position?: ToastPosition;
   /** How the stack is positioned. Overrides `fixed` when set. */
   placement?: "static" | "fixed" | "absolute";
@@ -55,100 +75,129 @@ export interface AnimatedToastStackProps {
   portal?: boolean;
   /** Element to portal into. Defaults to `document.body`. */
   portalRoot?: Element | null;
-  /** How many toasts the open island lists. Default 4. */
+  /** Space from the viewport edges at 640px and wider. Default: 24 */
+  offset?: ToastOffset;
+  /** Space from the viewport edges below 640px. Default: 16 */
+  mobileOffset?: ToastOffset;
+  /** How many toasts the stack holds on screen; the open list shows them all. Default: 3 */
   maxVisible?: number;
+  /** Show the toasts as an open list all the time instead of tucked behind each other. Default: false */
+  expand?: boolean;
+  /** Space between toasts in the open list, in px. Default: 8 */
+  gap?: number;
+  /** Show a close button on every toast. A toast's own `closeButton` wins. Default: false */
+  closeButton?: boolean;
+  /** Tint each toast in its status colour. A toast's own `richColors` wins. Default: false */
+  richColors?: boolean;
+  /** Directions a toast can be swiped away in. Default: left, right and toward the stack's edge */
+  swipeDirections?: ToastSwipeDirection[];
+  /** Keys that move focus to the stack and open it, as `KeyboardEvent` flags and codes. Empty turns it off. Default: ["altKey", "KeyT"] */
+  hotkey?: string[];
   /** Classes merged onto the root element. */
   className?: string;
   /** Classes for each inner part, keyed by slot. */
   classNames?: ToastClassNames;
   /** Icons per status, used in place of the built-in ones. */
   icons?: Partial<Record<ToastStatus, ReactNode>>;
-  /** Renders a toast's whole body in place of the built-in layout. */
+  /** Renders a toast's whole body in place of the built-in pill. */
   renderToast?: (toast: AnimatedToast) => ReactNode;
   /** Override any built-in string. */
   labels?: Partial<AnimatedToastStackMessages>;
   /**
    * Play a sound for each status: rising mallet notes for success, falling
-   * wooden knocks for an error, a bell for info and neutral, and a soft pop
-   * when a loading toast appears. A loading toast that turns into success or
-   * an error plays that result. One sound per update, error first. Off by
-   * default; a `SoundProvider` can mute it app-wide. Default: false
+   * wooden knocks for an error, a bell for info, warning and neutral, and a
+   * soft pop when a loading toast appears. A loading toast that turns into
+   * success or an error plays that result. One sound per update, error first.
+   * Off by default; a `SoundProvider` can mute it app-wide. Default: false
    */
   sound?: boolean;
-  /**
-   * Called when the island opens (hover, focus or a tap). Pass the hook's
-   * `pause` so toasts don't run out while someone is reading them.
-   */
+  /** Called when someone starts reading the stack (hover, focus or a tap). Countdowns hold until it closes. */
   onPause?: () => void;
-  /** Called when it closes again. Pass the hook's `resume`. */
+  /** Called when they stop and the countdowns run again. */
   onResume?: () => void;
 }
 
-// The island blooms out of a dot this size and folds back into one.
-const DOT = 40;
-// One radius, never animated: the browser clamps it to half the height, so
-// the dot, the pill and the card all fall out of the size spring.
-const RADIUS = 20;
-// The card and the open list share one width, so swapping between them only
-// moves the height.
-const CARD = "w-[22rem] max-w-[calc(100vw-2rem)]";
-// Closing waits a beat, so a shell resizing under the pointer never flaps.
+// Older toasts tuck behind the newest: each one 6px further back and 5% smaller.
+const TUCK = 6;
+const SHRINK = 0.05;
+// Back layers drawn behind the newest toast while the stack is closed.
+const BACK_LAYERS = 2;
+// Toasts rise this far as they arrive and drop it again as they leave.
+const RISE = 8;
+// Closing waits a beat, so moving the pointer across the gap between two
+// toasts never folds the list.
 const COLLAPSE_DELAY = 120;
-// The island's size spring. Less bounce than SPRING_MORPH: a toast resizes
-// often, and an overshooting height reads as a wobble. Local because only this
-// shell morphs between so many sizes.
-const ISLAND_SPRING = { type: "spring", duration: 0.45, bounce: 0.08 } as const;
-const FOLD = { duration: 0.25, ease: EASE_OUT } as const;
+const ENTER = { duration: 0.22, ease: EASE_OUT } as const;
+const EXIT = { duration: 0.16, ease: EASE_OUT } as const;
 const FADE = { duration: 0.12, ease: EASE_OUT } as const;
-// New content blooms in once the shell is most of the way open, instead of
-// riding the whole spring, so it is never seen half clipped.
-const CONTENT_IN = {
-  default: ISLAND_SPRING,
-  opacity: { duration: 0.18, delay: 0.05, ease: EASE_OUT },
-  filter: { duration: 0.22, delay: 0.05, ease: EASE_OUT },
-} as const;
-// Overlaps the incoming fade, so a swap is a crossfade and never a blank blink.
-const CONTENT_OUT = { duration: 0.1, ease: EASE_OUT } as const;
 // A swipe this far (px) or this fast (px/s) dismisses.
-const SWIPE_DISTANCE = 72;
-const SWIPE_SPEED = 520;
+const SWIPE_DISTANCE = 48;
+const SWIPE_SPEED = 500;
 
-const POSITION_CLASS: Record<ToastPosition, string> = {
-  "top-left": "left-4 top-4 justify-start",
-  "top-center": "left-1/2 top-4 -translate-x-1/2 justify-center",
-  "top-right": "right-4 top-4 justify-end",
-  "bottom-left": "bottom-6 left-4 justify-start",
-  "bottom-center": "bottom-6 left-1/2 -translate-x-1/2 justify-center",
-  "bottom-right": "bottom-6 right-4 justify-end",
+const ALIGN_CLASS: Record<ToastPosition, string> = {
+  "top-left": "items-start",
+  "top-center": "items-center",
+  "top-right": "items-end",
+  "bottom-left": "items-start",
+  "bottom-center": "items-center",
+  "bottom-right": "items-end",
 };
 
-// Content pins to the corner the island grows from: it holds still while the
-// shell opens around it, and the outgoing and incoming content share that
-// corner, so neither jumps when the other changes the size.
-const PIN_CLASS: Record<ToastPosition, string> = {
-  "top-left": "items-start justify-start",
-  "top-center": "items-start justify-center",
-  "top-right": "items-start justify-end",
-  "bottom-left": "items-end justify-start",
-  "bottom-center": "items-end justify-center",
-  "bottom-right": "items-end justify-end",
+// Edges read CSS variables, so `offset` and `mobileOffset` can differ by width.
+const EDGE_CLASS = {
+  top: "top-(--toast-m-top) sm:top-(--toast-top)",
+  bottom: "bottom-(--toast-m-bottom) sm:bottom-(--toast-bottom)",
+  left: "left-(--toast-m-left) sm:left-(--toast-left)",
+  right: "right-(--toast-m-right) sm:right-(--toast-right)",
+  center: "left-1/2 -translate-x-1/2",
 };
 
-const swiped = (info: PanInfo) =>
-  Math.abs(info.offset.x) > SWIPE_DISTANCE || Math.abs(info.velocity.x) > SWIPE_SPEED;
+const px = (value: number | string) => (typeof value === "number" ? `${value}px` : value);
+
+function offsetVars(offset: ToastOffset, mobile: ToastOffset): CSSProperties {
+  const sides = ["top", "right", "bottom", "left"] as const;
+  const vars: Record<string, string> = {};
+  const read = (value: ToastOffset, side: (typeof sides)[number], fallback: number) =>
+    typeof value === "object" ? px(value[side] ?? fallback) : px(value);
+  for (const side of sides) {
+    vars[`--toast-${side}`] = read(offset, side, 24);
+    vars[`--toast-m-${side}`] = read(mobile, side, 16);
+  }
+  return vars as CSSProperties;
+}
 
 /** Which status wins when one update brings several: an error is never drowned out. */
-const SOUND_RANK: Record<ToastStatus, number> = { loading: 0, neutral: 1, info: 1, success: 2, error: 3 };
+const SOUND_RANK: Record<ToastStatus, number> = {
+  loading: 0,
+  neutral: 1,
+  info: 1,
+  warning: 1,
+  success: 2,
+  error: 3,
+};
+
+const HOTKEY_NAMES: Record<string, string> = { altKey: "Alt", ctrlKey: "Control", metaKey: "Meta", shiftKey: "Shift" };
+const keyshortcut = (hotkey: string[]) =>
+  hotkey.map((key) => HOTKEY_NAMES[key] ?? key.replace(/^Key|^Digit/, "")).join("+");
 
 export function AnimatedToastStack({
   toasts,
   onDismiss,
-  position = "bottom-right",
+  duration = 4000,
+  position = "bottom-center",
   placement,
   fixed = false,
   portal,
   portalRoot,
-  maxVisible = 4,
+  offset = 24,
+  mobileOffset = 16,
+  maxVisible = 3,
+  expand = false,
+  gap = 8,
+  closeButton = false,
+  richColors = false,
+  swipeDirections,
+  hotkey = ["altKey", "KeyT"],
   className,
   classNames,
   icons,
@@ -160,6 +209,7 @@ export function AnimatedToastStack({
 }: AnimatedToastStackProps) {
   const t = useMessages("animatedToastStack", animatedToastStackMessages, labels);
   const [portalTarget, setPortalTarget] = useState<Element | null>(null);
+  const [reading, setReading] = useState(false);
   const playSuccess = useSound(successSound, { enabled: sound });
   const playError = useSound(errorSound, { enabled: sound });
   const playNotify = useSound(notifySound, { enabled: sound });
@@ -186,9 +236,41 @@ export function AnimatedToastStack({
     else if (loudest === SOUND_RANK.info) playNotify();
     else if (loudest === SOUND_RANK.loading) playLoading();
   }, [toasts, playSuccess, playError, playNotify, playLoading]);
-  const visible = toasts.slice(-maxVisible);
+
+  // Countdowns hold while someone reads the stack and while the tab is hidden.
+  useToastTimers(toasts, {
+    duration,
+    paused: reading,
+    onExpire: (toast) => {
+      toast.onAutoClose?.(toast);
+      onDismiss?.(toast.id);
+    },
+  });
+
+  const latest = useRef({ onPause, onResume });
+  useLayoutEffect(() => {
+    latest.current = { onPause, onResume };
+  });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!started.current && !reading) return;
+    started.current = true;
+    if (reading) latest.current.onPause?.();
+    else latest.current.onResume?.();
+  }, [reading]);
+
+  const close = useCallback(
+    (toast: AnimatedToast) => {
+      toast.onDismiss?.(toast);
+      onDismiss?.(toast.id);
+    },
+    [onDismiss],
+  );
+
+  const visible = toasts.slice(-Math.max(1, maxVisible));
   const resolvedPlacement = placement ?? (fixed ? "fixed" : "static");
   const shouldPortal = portal ?? resolvedPlacement === "fixed";
+  const [y, x] = position.split("-") as ["top" | "bottom", "left" | "center" | "right"];
 
   useEffect(() => {
     setPortalTarget(shouldPortal ? (portalRoot ?? document.body) : null);
@@ -196,44 +278,49 @@ export function AnimatedToastStack({
 
   const layer = (
     <div
+      style={resolvedPlacement === "static" ? undefined : offsetVars(offset, mobileOffset)}
       className={cn(
-        "pointer-events-none flex",
+        // A constant width, the widest a toast gets: the stack never resizes
+        // or re-centres under a toast, so one that is leaving, measured from
+        // the stack's edge, stays exactly where it was drawn.
+        "pointer-events-none flex w-[min(22.5rem,calc(100vw-2rem))] flex-col",
+        ALIGN_CLASS[position],
         // Above dialogs and menus (z-[100]), so a toast fired from one shows;
         // below tooltips and popovers (z-[9999]).
         resolvedPlacement === "fixed" && "fixed z-[200]",
         resolvedPlacement === "absolute" && "absolute z-20",
-        resolvedPlacement !== "static" && cn(CARD, POSITION_CLASS[position]),
+        resolvedPlacement !== "static" && cn(EDGE_CLASS[y], EDGE_CLASS[x]),
         classNames?.root,
         className,
       )}
     >
-      {/* One island cannot announce each toast, so a hidden live region does:
-          every new toast, and every change to one, is read out politely. */}
+      {/* The stack shows one toast at a time, so a hidden live region reads
+          out every new toast, and every change to one, politely. */}
       <div className="sr-only" aria-live="polite" aria-atomic="false">
         {toasts.map((toast) => (
           <p key={toast.id}>
-            {toast.title}
+            {renderContent(toast.title)}
             {toast.description ? ". " : null}
-            {toast.description}
+            {renderContent(toast.description)}
           </p>
         ))}
       </div>
-      <AnimatePresence>
-        {visible.length > 0 ? (
-          <Island
-            key="island"
-            toasts={visible}
-            position={position}
-            onDismiss={onDismiss}
-            classNames={classNames}
-            icons={icons}
-            renderToast={renderToast}
-            labels={{ dismiss: t("dismiss"), region: t("region"), more: (count) => t("more", { count }) }}
-            onPause={onPause}
-            onResume={onResume}
-          />
-        ) : null}
-      </AnimatePresence>
+      <Stack
+        toasts={visible}
+        position={position}
+        expand={expand}
+        gap={gap}
+        hotkey={hotkey}
+        swipeDirections={swipeDirections}
+        onClose={onDismiss ? close : undefined}
+        onReadingChange={setReading}
+        closeButton={closeButton}
+        richColors={richColors}
+        classNames={classNames}
+        icons={icons}
+        renderToast={renderToast}
+        labels={{ dismiss: t("dismiss"), region: t("region") }}
+      />
     </div>
   );
 
@@ -242,118 +329,160 @@ export function AnimatedToastStack({
   return layer;
 }
 
-function Island({
+export interface ToasterProps
+  extends Omit<AnimatedToastStackProps, "toasts" | "onDismiss" | "placement" | "fixed"> {
+  /** Name for this toaster; toasts with a matching `toasterId` show here. Default: none, for toasts without one */
+  id?: string;
+}
+
+/**
+ * Renders the toasts from `toast()`. Put one near the root of your app; a toast
+ * with its own `position` gets its own stack at that edge.
+ */
+export function Toaster({ id, position = "bottom-center", ...props }: ToasterProps) {
+  const all = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getServerSnapshot);
+  const mine = all.filter((toast) => toast.toasterId === id);
+  // Every edge that has shown a toast keeps its stack mounted, so the last
+  // toast there still plays its exit.
+  const [edges, setEdges] = useState<ToastPosition[]>([position]);
+  const wanted = [position, ...mine.map((toast) => toast.position ?? position)];
+  const missing = wanted.filter((edge, index) => !edges.includes(edge) && wanted.indexOf(edge) === index);
+  if (missing.length > 0) setEdges([...edges, ...missing]);
+  const dismiss = useCallback((toastId: string) => toastStore.dismiss(toastId), []);
+
+  return (
+    <>
+      {edges.map((edge) => (
+        <AnimatedToastStack
+          key={edge}
+          {...props}
+          // Only the main stack answers the hotkey.
+          hotkey={edge === position ? props.hotkey : []}
+          position={edge}
+          placement="fixed"
+          toasts={mine.filter((toast) => (toast.position ?? position) === edge)}
+          onDismiss={dismiss}
+        />
+      ))}
+    </>
+  );
+}
+
+type ExitContext = { ids: Set<string> };
+
+function Stack({
   toasts,
   position,
-  onDismiss,
+  expand,
+  gap,
+  hotkey,
+  swipeDirections,
+  onClose,
+  onReadingChange,
+  closeButton,
+  richColors,
   classNames,
   icons,
   renderToast,
   labels,
-  onPause,
-  onResume,
 }: {
   toasts: AnimatedToast[];
   position: ToastPosition;
-  onDismiss?: (id: string) => void;
+  expand: boolean;
+  gap: number;
+  hotkey: string[];
+  swipeDirections?: ToastSwipeDirection[];
+  onClose?: (toast: AnimatedToast) => void;
+  onReadingChange: (reading: boolean) => void;
+  closeButton: boolean;
+  richColors: boolean;
   classNames?: ToastClassNames;
   icons?: Partial<Record<ToastStatus, ReactNode>>;
   renderToast?: (toast: AnimatedToast) => ReactNode;
-  labels: { dismiss: string; region: string; more: (count: number) => string };
-  onPause?: () => void;
-  onResume?: () => void;
+  labels: { dismiss: string; region: string };
 }) {
   const reduce = useReducedMotion() ?? false;
-  const [sizer, size] = useContentSize<HTMLDivElement>();
-  const shellRef = useRef<HTMLElement>(null);
-  const newest = toasts[toasts.length - 1];
-  const others = toasts.length - 1;
+  const sectionRef = useRef<HTMLElement>(null);
   const fromBottom = position.startsWith("bottom");
+  // +1 when the stack grows up from the bottom edge, -1 when it hangs from the top.
   const edge = fromBottom ? 1 : -1;
-  const compact = !newest.description && !newest.action && !renderToast;
-  const canSwipe = newest.dismissible !== false && Boolean(onDismiss);
+  const newest = toasts[toasts.length - 1];
+  const directions: ToastSwipeDirection[] = swipeDirections ?? ["left", "right", fromBottom ? "bottom" : "top"];
 
-  // The island opens into the full list while it is hovered or focused, or
-  // after a tap on a touch screen, and holds every countdown while open.
+  // Someone is reading while the stack is hovered or focused, or after a tap
+  // on a touch screen: it fans out into a list and every countdown holds.
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [tapped, setTapped] = useState(false);
-  const open = hovered || focused || tapped;
+  const reading = (hovered || focused || tapped) && toasts.length > 0;
+  const open = (expand || reading) && toasts.length > 0;
   const collapseTimer = useRef<number | null>(null);
-  // Set when a swipe throws away the last toast: the island leaves that way.
-  const [flung, setFlung] = useState<-1 | 0 | 1>(0);
 
-  const latest = useRef({ onPause, onResume });
-  useLayoutEffect(() => {
-    latest.current = { onPause, onResume };
-  });
   useEffect(() => {
-    if (open) latest.current.onPause?.();
-    else latest.current.onResume?.();
-  }, [open]);
+    onReadingChange(reading);
+  }, [reading, onReadingChange]);
   useEffect(
     () => () => {
       if (collapseTimer.current) window.clearTimeout(collapseTimer.current);
-      latest.current.onResume?.();
     },
     [],
   );
+
+  // With nothing left to read, the stack closes, so the next toast arrives
+  // into a closed stack and its countdown runs.
+  useEffect(() => {
+    if (toasts.length > 0) return;
+    setHovered(false);
+    setTapped(false);
+  }, [toasts.length]);
 
   // A tap anywhere else closes what a tap opened.
   useEffect(() => {
     if (!tapped) return;
     const onDown = (event: PointerEvent) => {
-      if (!shellRef.current?.contains(event.target as Node)) setTapped(false);
+      if (!sectionRef.current?.contains(event.target as Node)) setTapped(false);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [tapped]);
 
-  const ordered = fromBottom ? toasts : [...toasts].reverse();
-  const rowTransition = reduce ? FADE : CONTENT_IN;
-  const shellTransition = reduce
-    ? { width: { duration: 0 }, height: { duration: 0 }, default: { duration: 0.15, ease: EASE_OUT } }
-    : {
-        default: ISLAND_SPRING,
-        opacity: { duration: 0.18, ease: EASE_OUT },
-        filter: { duration: 0.24, ease: EASE_OUT },
-      };
-  // Outgoing content holds the corner it was pinned to while it fades.
-  const anchorX = position.endsWith("right") ? "right" : "left";
-  const anchorY = fromBottom ? "bottom" : "top";
-  const origin = `${anchorY} ${position.endsWith("center") ? "center" : anchorX}`;
+  // The hotkey moves focus to the stack, which opens it.
+  const hotkeyId = hotkey.join("+");
+  useEffect(() => {
+    const keys = hotkeyId ? hotkeyId.split("+") : [];
+    if (keys.length === 0) return;
+    const onKey = (event: KeyboardEvent) => {
+      const pressed = keys.every(
+        (key) => (key in event && Boolean(event[key as keyof KeyboardEvent])) || event.code === key,
+      );
+      if (pressed && sectionRef.current?.tabIndex === 0) sectionRef.current.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [hotkeyId]);
+
+  // Ids on screen in the last commit: a newest toast that was already among
+  // them comes forward from the back, a new one rises in from the edge.
+  const known = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    known.current = new Set(toasts.map((toast) => toast.id));
+  }, [toasts]);
+
+  const ids = new Set(toasts.map((toast) => toast.id));
+  // Newest first in the DOM; flex direction puts it at the anchored edge.
+  const shown = open ? [...toasts].reverse() : newest ? [newest] : [];
+  // Your own content has a shape the back layers can't match, so it stands alone.
+  const custom = Boolean(renderToast) || newest?.jsx !== undefined;
+  const backLayers = open || custom ? 0 : Math.min(toasts.length - 1, BACK_LAYERS);
+  const hasToasts = toasts.length > 0;
 
   return (
     <motion.section
-      ref={shellRef}
-      aria-label={labels.region}
-      // Reachable from the keyboard even as a pill with nothing to press.
-      tabIndex={0}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, width: DOT, height: DOT, y: 16 * edge, filter: "blur(6px)" }}
-      animate={{
-        opacity: 1,
-        x: 0,
-        y: 0,
-        filter: "blur(0px)",
-        ...(size ? { width: size.width, height: size.height } : {}),
-      }}
-      // Folds back into the dot, or flies off the way it was swiped.
-      exit={
-        reduce
-          ? { opacity: 0, transition: FADE }
-          : flung
-            ? { opacity: 0, x: flung * 160, filter: "blur(4px)", transition: FOLD }
-            : { opacity: 0, width: DOT, height: DOT, y: 10 * edge, filter: "blur(6px)", transition: FOLD }
-      }
-      transition={shellTransition}
-      drag={!open && canSwipe ? "x" : false}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.2}
-      onDragEnd={(_, info) => {
-        if (!canSwipe || !swiped(info)) return;
-        if (toasts.length === 1) setFlung(info.offset.x < 0 ? -1 : 1);
-        onDismiss?.(newest.id);
-      }}
+      ref={sectionRef}
+      aria-label={hasToasts ? labels.region : undefined}
+      aria-keyshortcuts={hasToasts && hotkey.length > 0 ? keyshortcut(hotkey) : undefined}
+      // Reachable from the keyboard even when no toast has a button.
+      tabIndex={hasToasts ? 0 : -1}
       onTap={(event) => {
         const pointer = (event as PointerEvent).pointerType;
         if (pointer !== "touch" && pointer !== "pen") return;
@@ -362,12 +491,15 @@ function Island({
         if (target?.closest("button")) return;
         setTapped((current) => !current);
       }}
-      onPointerEnter={(event) => {
+      // Over and out, not enter and leave: the section is click-through, so
+      // these bubble up from the toasts. Moving between parts of a toast fires
+      // out then over, and the over cancels the pending collapse.
+      onPointerOver={(event) => {
         if (event.pointerType === "touch") return;
         if (collapseTimer.current) window.clearTimeout(collapseTimer.current);
         setHovered(true);
       }}
-      onPointerLeave={(event) => {
+      onPointerOut={(event) => {
         if (event.pointerType === "touch") return;
         if (collapseTimer.current) window.clearTimeout(collapseTimer.current);
         collapseTimer.current = window.setTimeout(() => setHovered(false), COLLAPSE_DELAY);
@@ -382,164 +514,189 @@ function Island({
         setTapped(false);
         (document.activeElement as HTMLElement | null)?.blur();
       }}
-      style={{ borderRadius: RADIUS }}
       className={cn(
-        // A ring, not a border: the shell's box stays exactly the content's
-        // size, so leaving content is pinned where it was drawn.
-        "pointer-events-auto relative flex touch-pan-y overflow-hidden bg-card text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)] ring-1 ring-border outline-none",
-        "focus-visible:ring-2 focus-visible:ring-ring",
-        PIN_CLASS[position],
-        classNames?.surface,
+        // Full width but click-through: only the toasts themselves take the
+        // pointer, and hovering one still opens the stack.
+        "pointer-events-none relative flex w-full flex-col rounded-[22px] outline-none",
+        "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground/20",
+        ALIGN_CLASS[position],
       )}
     >
-      {/* w-max keeps this at the natural size of what is shown; the shell
-          springs its real width and height toward it. */}
-      <div ref={sizer} className="w-max shrink-0">
-        <AnimatePresence mode="popLayout" initial={false} anchorX={anchorX} anchorY={anchorY}>
-          {open || !compact ? (
-            // The card and the open list are one stack: the newest toast's row
-            // stays mounted while the others fade in around it, so opening
-            // never redraws the text that is already on screen.
-            <Slot key="stack" fromBottom={fromBottom} origin={origin} reduce={reduce} className={CARD}>
-              <ol className="relative divide-y divide-border">
-                <AnimatePresence initial={false} mode="popLayout" anchorY={anchorY}>
-                  {(open ? ordered : [newest]).map((toast) => (
-                    <Row
-                      key={toast.id}
-                      toast={toast}
-                      others={open ? 0 : others}
-                      swipe={open}
-                      onDismiss={onDismiss}
-                      classNames={classNames}
-                      icons={icons}
-                      renderToast={renderToast}
-                      labels={labels}
-                      reduce={reduce}
-                      transition={rowTransition}
-                    />
-                  ))}
-                </AnimatePresence>
-              </ol>
-            </Slot>
-          ) : (
-            <Slot key={`${newest.id}-pill`} fromBottom={fromBottom} origin={origin} reduce={reduce}>
-              <ToastBody
-                toast={newest}
-                compact
-                others={others}
-                onDismiss={onDismiss}
-                dismissLabel={labels.dismiss}
-                moreLabel={labels.more(others)}
-                classNames={classNames}
-                icons={icons}
-                renderToast={renderToast}
-                reduce={reduce}
-              />
-            </Slot>
-          )}
+      <ol
+        style={{ gap }}
+        className={cn("relative flex w-full", fromBottom ? "flex-col-reverse" : "flex-col", ALIGN_CLASS[position])}
+      >
+        <AnimatePresence initial={false} mode="popLayout" custom={{ ids } satisfies ExitContext}>
+          {shown.map((toast, depth) => (
+            <Row
+              key={toast.id}
+              toast={toast}
+              depth={depth}
+              fresh={!known.current.has(toast.id)}
+              backLayers={depth === 0 ? backLayers : 0}
+              edge={edge}
+              directions={directions}
+              onClose={onClose}
+              closeButton={closeButton}
+              richColors={richColors}
+              classNames={classNames}
+              icons={icons}
+              renderToast={renderToast}
+              dismissLabel={labels.dismiss}
+              reduce={reduce}
+            />
+          ))}
         </AnimatePresence>
-      </div>
+      </ol>
     </motion.section>
   );
 }
 
-/** What the island shows: it unfurls out of the edge and is sucked back into it. */
-function Slot({
-  ref,
-  fromBottom,
-  origin,
-  reduce,
-  className,
-  children,
-}: {
-  // popLayout measures and pins the outgoing slot through this ref.
-  ref?: Ref<HTMLDivElement>;
-  fromBottom: boolean;
-  origin: string;
-  reduce: boolean;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <motion.div
-      ref={ref}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: fromBottom ? 4 : -4, filter: "blur(4px)" }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-      // Out fast and blur-free, before the resizing shell can clip it.
-      exit={reduce ? { opacity: 0, transition: FADE } : { opacity: 0, scale: 0.97, transition: CONTENT_OUT }}
-      transition={reduce ? FADE : CONTENT_IN}
-      style={{ transformOrigin: origin }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/** One toast in the open island: its own close, and a swipe of its own. */
+/** One toast, with the stack's back layers behind it when it is in front. */
 function Row({
   ref,
   toast,
-  others,
-  swipe,
-  onDismiss,
+  depth,
+  fresh,
+  backLayers,
+  edge,
+  directions,
+  onClose,
+  closeButton,
+  richColors,
   classNames,
   icons,
   renderToast,
-  labels,
+  dismissLabel,
   reduce,
-  transition,
 }: {
   // popLayout pins a leaving row through this ref while the others close up.
   ref?: Ref<HTMLLIElement>;
   toast: AnimatedToast;
-  // The collapsed card counts the toasts waiting behind it.
-  others: number;
-  // Rows swipe on their own only in the open list; the collapsed island swipes whole.
-  swipe: boolean;
-  onDismiss?: (id: string) => void;
+  // 0 is the newest toast, at the anchored edge.
+  depth: number;
+  // Just arrived, rather than already in the stack.
+  fresh: boolean;
+  backLayers: number;
+  edge: 1 | -1;
+  directions: ToastSwipeDirection[];
+  onClose?: (toast: AnimatedToast) => void;
+  closeButton: boolean;
+  richColors: boolean;
   classNames?: ToastClassNames;
   icons?: Partial<Record<ToastStatus, ReactNode>>;
   renderToast?: (toast: AnimatedToast) => ReactNode;
-  labels: { dismiss: string; more: (count: number) => string };
+  dismissLabel: string;
   reduce: boolean;
-  transition: object;
 }) {
-  const [flung, setFlung] = useState<-1 | 0 | 1>(0);
-  const canSwipe = swipe && toast.dismissible !== false && Boolean(onDismiss);
+  const [flung, setFlung] = useState<{ x: number; y: number } | null>(null);
+  const canSwipe = toast.dismissible !== false && Boolean(onClose);
+  const horizontal = directions.includes("left") || directions.includes("right");
+  const vertical = directions.includes("top") || directions.includes("bottom");
+  const drag = !canSwipe ? false : horizontal && vertical ? true : horizontal ? "x" : vertical ? "y" : false;
+  const tucked = { opacity: 0, y: -TUCK * edge, scale: 1 - SHRINK };
+
+  const initial = reduce
+    ? { opacity: 0 }
+    : fresh && depth === 0
+      ? { opacity: 0, y: RISE * edge }
+      : depth === 0
+        ? tucked
+        : // Fanning out: each toast slides out from behind the one in front.
+          { opacity: 0, y: RISE * 1.5 * edge, scale: 1 - SHRINK };
+
+  const variants = {
+    exit: ({ ids }: ExitContext) => {
+      if (reduce) return { opacity: 0, transition: FADE };
+      if (flung) return { opacity: 0, ...flung, transition: EXIT };
+      // Still in the stack: the front toast steps back for a newer one, and a
+      // row of the open list folds back behind the front.
+      if (ids.has(toast.id)) {
+        return depth === 0
+          ? { ...tucked, transition: EXIT }
+          : { opacity: 0, y: RISE * 1.5 * edge, scale: 1 - SHRINK, transition: EXIT };
+      }
+      // Dismissed or timed out: it drops back the way it came in.
+      return { opacity: 0, y: RISE * edge, transition: EXIT };
+    },
+  };
+
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    const { x, y } = info.offset;
+    const along = Math.abs(x) >= Math.abs(y);
+    const direction: ToastSwipeDirection = along ? (x < 0 ? "left" : "right") : y < 0 ? "top" : "bottom";
+    const distance = along ? Math.abs(x) : Math.abs(y);
+    const speed = Math.abs(along ? info.velocity.x : info.velocity.y);
+    if (!directions.includes(direction) || (distance < SWIPE_DISTANCE && speed < SWIPE_SPEED)) return;
+    const sign = direction === "left" || direction === "top" ? -1 : 1;
+    setFlung(along ? { x: sign * 120, y: 0 } : { x: 0, y: sign * 48 });
+    onClose?.(toast);
+  };
+
   return (
     <motion.li
       ref={ref}
-      layout="position"
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      exit={
-        reduce || !flung
-          ? { opacity: 0, transition: FADE }
-          : { opacity: 0, x: flung * 160, transition: FOLD }
-      }
-      transition={transition}
-      drag={canSwipe ? "x" : false}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.2}
-      onDragEnd={(_, info) => {
-        if (!canSwipe || !swiped(info)) return;
-        setFlung(info.offset.x < 0 ? -1 : 1);
-        onDismiss?.(toast.id);
+      layout={reduce ? false : "position"}
+      initial={initial}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+      exit="exit"
+      variants={variants}
+      transition={reduce ? FADE : ENTER}
+      drag={drag}
+      dragDirectionLock={drag === true}
+      dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
+      // Pulls freely toward a direction that dismisses, barely against one that doesn't.
+      dragElastic={{
+        left: directions.includes("left") ? 0.4 : 0.04,
+        right: directions.includes("right") ? 0.4 : 0.04,
+        top: directions.includes("top") ? 0.4 : 0.04,
+        bottom: directions.includes("bottom") ? 0.4 : 0.04,
       }}
-      className={cn("relative bg-card", classNames?.item)}
+      onDragEnd={onDragEnd}
+      style={{ transformOrigin: edge === 1 ? "bottom center" : "top center" }}
+      className={cn(
+        "pointer-events-auto relative max-w-full",
+        // A vertical swipe needs the touch for itself; a sideways one leaves scrolling to the page.
+        drag === true || drag === "y" ? "touch-none" : "touch-pan-y",
+        classNames?.item,
+      )}
     >
-      <ToastBody
-        toast={toast}
-        others={others}
-        onDismiss={onDismiss}
-        dismissLabel={labels.dismiss}
-        moreLabel={labels.more(others)}
-        classNames={classNames}
-        icons={icons}
-        renderToast={renderToast}
-        reduce={reduce}
-      />
+      <AnimatePresence initial={false}>
+        {/* Farthest first, so each layer paints behind the one nearer the front. */}
+        {Array.from({ length: backLayers }, (_, index) => {
+          const level = backLayers - index;
+          return (
+            <motion.div
+              key={level}
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 0, scale: 1 }}
+              animate={{ opacity: level === 1 ? 1 : 0.6, y: -TUCK * level * edge, scale: 1 - SHRINK * level }}
+              exit={{ opacity: 0, y: 0, scale: 1, transition: EXIT }}
+              transition={reduce ? { duration: 0 } : ENTER}
+              // Scaled from the edge that peeks out, so each layer shows exactly TUCK px.
+              style={{ transformOrigin: edge === 1 ? "top center" : "bottom center" }}
+              className={cn(
+                "absolute inset-0",
+                toastSurface(toast, toast.richColors ?? richColors),
+                toastShape(toast),
+              )}
+            />
+          );
+        })}
+      </AnimatePresence>
+      <div className="relative">
+        <ToastBody
+          toast={toast}
+          onClose={onClose}
+          closeButton={closeButton}
+          richColors={richColors}
+          dismissLabel={dismissLabel}
+          classNames={classNames}
+          icons={icons}
+          renderToast={renderToast}
+          reduce={reduce}
+        />
+      </div>
     </motion.li>
   );
 }

@@ -54,7 +54,7 @@ export function ThemeBoard() {
   const [sync, setSync] = useState(false);
   const [plan, setPlan] = useState("pro");
   const [sort, setSort] = useState("recent");
-  const { toasts, showToast, dismissToast, pause, resume } = useAnimatedToastStack({
+  const { toasts, showToast, dismissToast } = useAnimatedToastStack({
     defaultDuration: 3200,
     limit: 3,
   });
@@ -172,8 +172,6 @@ export function ThemeBoard() {
           sound
           toasts={toasts}
           onDismiss={dismissToast}
-          onPause={pause}
-          onResume={resume}
           position="bottom-right"
           placement="fixed"
           maxVisible={3}
