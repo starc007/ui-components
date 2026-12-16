@@ -2,7 +2,7 @@ import type { ToastStatus } from "./types";
 
 // The glyph is filled with the status colour; its mark is cut out in the
 // toast's own surface colour, so it reads the same in light and dark.
-const MARK = "var(--color-card, #fff)";
+const MARK = "var(--color-background, #fff)";
 
 /** The 16px status glyph. `neutral` has none. */
 export function StatusIcon({ status }: { status: ToastStatus }) {

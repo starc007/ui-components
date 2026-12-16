@@ -9,22 +9,25 @@ import { cn } from "@/lib/utils";
 import { StatusIcon } from "./status-icon";
 import type { AnimatedToast, AnimatedToastAction, ToastClassNames, ToastContent, ToastStatus } from "./types";
 
-/** The surface every toast and the stack's back layers share. */
-export const TOAST_SURFACE = "border border-border-strong bg-card text-foreground";
+/**
+ * The surface every toast and the stack's back layers share: the page
+ * colour, not the gray card fill, with the border doing the separation.
+ */
+export const TOAST_SURFACE = "border border-border-strong bg-background text-foreground";
 /** One line: a 36px pill. A description makes it a small card instead. */
 export const toastShape = (toast: AnimatedToast) => (toast.description ? "rounded-2xl" : "rounded-full");
 
 // Rich colors tint the whole surface in the status colour. Mixed into the
-// card colour, not layered on it, so the surface stays opaque over the back
+// page colour, not layered on it, so the surface stays opaque over the back
 // layers behind it.
 const RICH: Partial<Record<ToastStatus, string>> = {
   success:
-    "border-success/30 bg-[color-mix(in_oklab,var(--color-success)_12%,var(--color-card))]",
-  info: "border-primary/30 bg-[color-mix(in_oklab,var(--color-primary)_10%,var(--color-card))]",
+    "border-success/30 bg-[color-mix(in_oklab,var(--color-success)_12%,var(--color-background))]",
+  info: "border-primary/30 bg-[color-mix(in_oklab,var(--color-primary)_10%,var(--color-background))]",
   warning:
-    "border-warning/35 bg-[color-mix(in_oklab,var(--color-warning)_14%,var(--color-card))]",
+    "border-warning/35 bg-[color-mix(in_oklab,var(--color-warning)_14%,var(--color-background))]",
   error:
-    "border-destructive/30 bg-[color-mix(in_oklab,var(--color-destructive)_10%,var(--color-card))]",
+    "border-destructive/30 bg-[color-mix(in_oklab,var(--color-destructive)_10%,var(--color-background))]",
 };
 
 /** The surface classes for a toast, tinted when rich colors are on. */
