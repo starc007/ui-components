@@ -5,6 +5,8 @@ publishedAt: 2026-12-17
 tags: react, framermotion, animation, accessibility
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-toast-notifications-build-an-animated-toast-stack-4j5c
+medium: https://saurra3h.medium.com/react-toast-notifications-build-an-animated-toast-stack-23a383ae01c2
 ---
 
 Something saved. Something failed. The user needs to know, and a modal is too much.
