@@ -1010,7 +1010,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A product page or card wants a select that grows into its menu instead of opening a separate floating panel.",
     ],
     accessibility:
-      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape or a click outside closes the menu and returns focus to the trigger, and the closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
+      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
     faq: [
       {
         question: "How do I make a custom animated select in React?",
