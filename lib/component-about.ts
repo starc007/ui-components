@@ -311,6 +311,11 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
         answer:
           "The shortcut is Cmd or Ctrl plus B, defined as a constant at the top of the source file. Since you own the code, change it there.",
       },
+      {
+        question: "How do I change a menu item's corners?",
+        answer:
+          "Pass a radius utility such as rounded-2xl to AnimatedSidebarMenuButton's className. The selected highlight inherits the radius of the button or link.",
+      },
     ],
   },
 
