@@ -3375,6 +3375,15 @@ export const registry: CategoryEntry[] = [
         launchedAt: "2026-06-26",
       },
       {
+        slug: "liquid-action-menu",
+        name: "Liquid Action Menu",
+        description: "A round action button whose actions bud off it as drops of liquid through an SVG goo filter, stretch on the way out and spread into labeled pills, then melt back in on close. Controlled or uncontrolled, Escape and outside press close it, and reduced motion swaps the goo for a fade.",
+        file: "components/motion/liquid-action-menu.tsx",
+        badge: "new",
+        launchedAt: "2026-12-17",
+        keywords: ["liquid action menu", "gooey menu", "floating action button", "fab menu", "speed dial", "goo filter menu"],
+      },
+      {
         slug: "feedback-widget",
         name: "Feedback Widget",
         description: "Corner trigger that morphs open into a feedback popup with message entry and animated sending, success and retry states.",

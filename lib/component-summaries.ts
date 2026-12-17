@@ -248,6 +248,8 @@ export const componentSummaries: Record<string, string> = {
     "Cards that arc and flip between a deck, a fanned hand and a discard pile.",
   "bloom-menu":
     "A button that blooms open from its center into a grid of items.",
+  "liquid-action-menu":
+    "Action pills that bud off a round button like drops of liquid.",
   "feedback-widget":
     "A corner button that morphs into a feedback form with send states.",
   "not-found": "404 pages in five styles, from glitch text to a typed terminal.",

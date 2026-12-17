@@ -3735,6 +3735,35 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "liquid-action-menu": {
+    overview:
+      "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop pinches off the button through an SVG goo filter, rises straight up, stretching as it speeds, bounces a little past its row, then spreads into a pill that wobbles like jelly as its icon and label come out of a light blur; pressing a pill squashes it the same way; the farthest one leaves first. Closing pulls the drops back into the button, nearest first, and an action you pick goes back last. Turning it around mid-flight carries on from where each drop is. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",
+    useWhen: [
+      "A notes, files or chat app needs a create button that opens a short list of new item types.",
+      "A mobile layout wants a floating quick actions button in a screen corner.",
+      "A landing page or demo wants a playful menu reveal that shows off motion.",
+    ],
+    accessibility:
+      "The trigger is a button with aria-expanded and aria-controls pointing at the list of actions, each a real button with a visible label. Tab moves from the trigger into the actions in order, Escape closes the menu and returns focus to the trigger, and a press outside closes it. While closed the actions are inert, so they are out of the tab order and hidden from screen readers. With reduced motion the goo is skipped, the actions simply fade in and out, and the trigger icon swaps instead of turning.",
+    faq: [
+      {
+        question: "How do I make a gooey floating action button in React?",
+        answer:
+          "Install the block and render LiquidActionMenu with an items array of id, label, icon and onSelect. The menu closes after a pick unless closeOnSelect is false.",
+      },
+      {
+        question: "Can it open downward or line up on the left?",
+        answer:
+          "Yes. Set side to bottom to send the actions below the button, and align to start, center or end to line the pills up against it.",
+      },
+      {
+        question: "Can I control when it opens?",
+        answer:
+          "Yes. Pass open and onOpenChange to control it, or defaultOpen to start it open.",
+      },
+    ],
+  },
+
   "feedback-widget": {
     overview:
       "Feedback Widget is a floating feedback button for React that morphs open from the screen corner into a small popup, built with Framer Motion and Tailwind CSS. Users type a message and submit it, the button shows a sending state, a check draws on success and the popup closes on its own, while a failed send keeps the message and offers a retry. It sits in the bottom right or bottom left corner.",
