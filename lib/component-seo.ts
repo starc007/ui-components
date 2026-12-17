@@ -792,6 +792,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "React button that morphs into a menu and blooms open from its center with radially staggered items. Framer Motion, free source, install with shadcn.",
   },
+  "liquid-action-menu": {
+    title: "Gooey Floating Action Menu for React",
+    description:
+      "React floating action button whose actions bud off as liquid drops through an SVG goo filter and spread into pills. Framer Motion, install with shadcn.",
+  },
   "feedback-widget": {
     title: "Feedback Widget Component for React",
     description:

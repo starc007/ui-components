@@ -503,6 +503,9 @@ export const previews: Record<string, ComponentType> = {
   "blocks/bloom-menu": dynamic(() =>
     import("./blocks/bloom-menu.preview").then((m) => m.BloomMenuPreview),
   ),
+  "blocks/liquid-action-menu": dynamic(() =>
+    import("./blocks/liquid-action-menu.preview").then((m) => m.LiquidActionMenuPreview),
+  ),
   "blocks/expandable-action-bar": dynamic(() =>
     import("./blocks/expandable-action-bar.preview").then((m) => m.ExpandableActionBarPreview),
   ),
