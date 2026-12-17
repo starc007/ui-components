@@ -3737,7 +3737,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "liquid-action-menu": {
     overview:
-      "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop leaves the button through an SVG goo filter, stretches on the way out, spreads into a pill and then shows its icon and label; the farthest one leaves first. Closing pulls the drops back into the button. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",
+      "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop pinches off the button through an SVG goo filter, rises straight up, stretching as it speeds, bounces a little past its row, then spreads into a pill that wobbles like jelly as its icon and label come out of a light blur; pressing a pill squashes it the same way; the farthest one leaves first. Closing pulls the drops back into the button, nearest first, and an action you pick goes back last. Turning it around mid-flight carries on from where each drop is. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",
     useWhen: [
       "A notes, files or chat app needs a create button that opens a short list of new item types.",
       "A mobile layout wants a floating quick actions button in a screen corner.",
