@@ -24,8 +24,6 @@ export type MorphNavItem = {
   title: string;
   /** One short line under the title. */
   description?: string;
-  /** Shown in a neutral chip before the title. */
-  icon?: ReactNode;
   /** Short text at the row's end, such as a count. */
   meta?: string;
   /** What `meta` means, for screen readers. */
@@ -335,11 +333,11 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
 }
 
 /**
- * One menu link. With an icon and description it is a two-line row; the
- * current page gets a dot at the row's end.
+ * One menu link. With a description it is a two-line row; the current page
+ * gets a dot at the row's end.
  */
 function MenuRow({ item, onSelect }: { item: MorphNavItem; onSelect: () => void }) {
-  const { href, title, description, icon, meta, metaLabel, current } = item;
+  const { href, title, description, meta, metaLabel, current } = item;
   return (
     <Link
       href={href}
@@ -348,17 +346,9 @@ function MenuRow({ item, onSelect }: { item: MorphNavItem; onSelect: () => void 
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        description ? "px-2 py-2" : "px-3 py-1.5",
+        description ? "px-3 py-2" : "px-3 py-1.5",
       )}
     >
-      {icon ? (
-        <span
-          aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-muted-foreground [&_svg]:size-4"
-        >
-          {icon}
-        </span>
-      ) : null}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm text-foreground">{title}</span>
         {description ? (
