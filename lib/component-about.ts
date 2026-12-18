@@ -294,7 +294,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A responsive layout needs the same navigation as a sheet on phones.",
     ],
     accessibility:
-      "The trigger and close controls are real buttons, the mobile sheet keeps focus inside while it is open and returns it when closed, and Cmd or Ctrl plus B toggles the sidebar from the keyboard. With reduced motion enabled, the width and menu animations are removed.",
+      "The trigger and close controls are real buttons, the mobile sheet keeps focus inside while it is open and returns it when closed, and Cmd or Ctrl plus B toggles the sidebar from the keyboard. The same menu highlight marks pointer hover and keyboard focus. With reduced motion enabled, the width and menu animations are removed.",
     faq: [
       {
         question: "How do I make a collapsible sidebar in React?",
@@ -312,9 +312,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
           "The shortcut is Cmd or Ctrl plus B, defined as a constant at the top of the source file. Since you own the code, change it there.",
       },
       {
+        question: "How do I make the hover and focus highlight fit taller items?",
+        answer:
+          "For a menu without submenus, set hoverPillContainerClassName to inset-y-0 h-auto on AnimatedSidebarMenu to fill each row. In a nested menu this also covers any open submenu inside the row. Set hoverPillClassName to match the row's corners, such as rounded-2xl.",
+      },
+      {
         question: "How do I change a menu item's corners?",
         answer:
-          "Pass a radius utility such as rounded-2xl to AnimatedSidebarMenuButton's className. The selected highlight inherits the radius of the button or link.",
+          "Pass a radius utility such as rounded-2xl to AnimatedSidebarMenuButton's className. The selected highlight inherits the radius of the button or link. Set hoverPillClassName on the menu to match its hover and keyboard-focus highlight.",
       },
     ],
   },
