@@ -12,6 +12,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { ControlAttributes } from "@/lib/control-attributes";
 import { SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +128,7 @@ export function RadioGroup({
   );
 }
 
-export interface RadioGroupItemProps {
+export interface RadioGroupItemProps extends Omit<ControlAttributes, "aria-checked"> {
   /** The value the group takes when this item is picked. */
   value: string;
   /** Text shown beside the radio, used as its name. */
@@ -140,6 +141,12 @@ export interface RadioGroupItemProps {
   className?: string;
   /** Id for the radio button. Default: a generated id */
   id?: string;
+  /** Accessible name that overrides the built-in name. Include the visible label text. */
+  "aria-label"?: string;
+  /** Space-separated ids of elements that name the radio, taking precedence over aria-label. */
+  "aria-labelledby"?: string;
+  /** Space-separated ids of descriptions to announce along with the built-in description. */
+  "aria-describedby"?: string;
 }
 
 export function RadioGroupItem({
@@ -149,6 +156,10 @@ export function RadioGroupItem({
   disabled,
   className,
   id: idProp,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  ...attributes
 }: RadioGroupItemProps) {
   const {
     value: groupValue,
@@ -159,12 +170,15 @@ export function RadioGroupItem({
     unregister,
   } = useRadioGroup();
   const autoId = useId();
-  const id = idProp ?? autoId;
+  const id = idProp || autoId;
   const reduce = useReducedMotion();
   const selected = groupValue === value;
   const descriptionId = description ? `${id}-description` : undefined;
-  // The wrapping <label> would fold the description into the name, so name from the label text alone.
-  const labelId = description && label ? `${id}-label` : undefined;
+  // The wrapping label would fold the description into the name. With no label
+  // text, hide the description from naming and keep its aria-describedby link.
+  const labelId = description && label && !ariaLabel?.trim() ? `${id}-label` : undefined;
+  const describedBy =
+    [ariaDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined;
 
   useLayoutEffect(() => {
     register(value, Boolean(disabled));
@@ -211,12 +225,14 @@ export function RadioGroupItem({
       )}
     >
       <motion.button
+        {...attributes}
         id={id}
         type="button"
         role="radio"
         aria-checked={selected}
-        aria-labelledby={labelId}
-        aria-describedby={descriptionId}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy?.trim() || labelId}
+        aria-describedby={describedBy}
         disabled={disabled}
         tabIndex={reachable ? 0 : -1}
         onClick={() => !disabled && setValue(value)}
@@ -253,7 +269,7 @@ export function RadioGroupItem({
             </span>
           ) : null}
           {description ? (
-            <span id={descriptionId} className="text-xs text-muted-foreground">
+            <span id={descriptionId} aria-hidden={!label || undefined} className="text-xs text-muted-foreground">
               {description}
             </span>
           ) : null}
