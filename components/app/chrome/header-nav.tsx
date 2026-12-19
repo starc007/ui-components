@@ -1,19 +1,5 @@
 "use client";
 
-import {
-  Bot,
-  Dices,
-  GraduationCap,
-  Heart,
-  Layers,
-  LayoutGrid,
-  type LucideIcon,
-  Newspaper,
-  Palette,
-  ScrollText,
-  SlidersHorizontal,
-  Spline,
-} from "lucide-react";
 import { useTranslations } from "use-intl";
 import { MorphNav, type MorphNavItem } from "@/components/app/chrome/morph-nav";
 import { NATIVE_LATEST_LAUNCH } from "@/components/app/chrome/site-sidebar/nav-data";
@@ -23,21 +9,21 @@ import { categoryPath, isNativePath, NATIVE_PATH } from "@/lib/component-paths";
 import { registry } from "@/lib/registry";
 
 const SECTIONS = [
-  { slug: "motion", title: "components", icon: Layers },
-  { slug: "blocks", title: "blocks", icon: LayoutGrid },
-  { slug: "agents", title: "agents", icon: Bot },
-  { slug: "casino", title: "casino", icon: Dices },
-] as const satisfies readonly { slug: string; title: string; icon: LucideIcon }[];
+  { slug: "motion", title: "components" },
+  { slug: "blocks", title: "blocks" },
+  { slug: "agents", title: "agents" },
+  { slug: "casino", title: "casino" },
+] as const satisfies readonly { slug: string; title: string }[];
 
 const RESOURCES = [
-  { key: "playground", href: "/playground", icon: SlidersHorizontal },
-  { key: "themes", href: "/themes", icon: Palette },
-  { key: "motionGuides", href: "/docs/motion-patterns", icon: Spline },
-  { key: "howToGuides", href: "/guides", icon: GraduationCap },
-  { key: "changelog", href: "/changelog", icon: ScrollText },
-  { key: "blog", href: "/blog", icon: Newspaper },
-  { key: "sponsors", href: "/sponsors", icon: Heart },
-] as const satisfies readonly { key: string; href: string; icon: LucideIcon }[];
+  { key: "playground", href: "/playground" },
+  { key: "themes", href: "/themes" },
+  { key: "motionGuides", href: "/docs/motion-patterns" },
+  { key: "howToGuides", href: "/guides" },
+  { key: "changelog", href: "/changelog" },
+  { key: "blog", href: "/blog" },
+  { key: "sponsors", href: "/sponsors" },
+] as const satisfies readonly { key: string; href: string }[];
 
 
 /** Installable components in a category, variants included. */
@@ -60,24 +46,22 @@ function within(pathname: string, href: string) {
 export function HeaderNav({ pathname }: { pathname: string }) {
   const t = useTranslations("Chrome.header");
 
-  const sections: MorphNavItem[] = SECTIONS.map(({ slug, title, icon: Icon }) => {
+  const sections: MorphNavItem[] = SECTIONS.map(({ slug, title }) => {
     const href = categoryPath(slug);
     const count = categoryCount(slug);
     return {
       href,
       title: t(title),
       description: t(`menu.${title}`),
-      icon: <Icon />,
       meta: String(count),
       metaLabel: t("menuCount", { count }),
       current: within(pathname, href),
     };
   });
-  const resources: MorphNavItem[] = RESOURCES.map(({ key, href, icon: Icon }) => ({
+  const resources: MorphNavItem[] = RESOURCES.map(({ key, href }) => ({
     href,
     title: t(key),
     description: t(`menu.${key}`),
-    icon: <Icon />,
     current: within(pathname, href),
   }));
   const charts = categoryPath("charts");
