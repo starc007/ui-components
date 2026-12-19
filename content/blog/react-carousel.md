@@ -5,6 +5,8 @@ publishedAt: 2026-12-19
 tags: react, framermotion, animation, accessibility
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-carousel-with-framer-motion-with-code-1odl
+medium: https://saurra3h.medium.com/react-carousel-with-framer-motion-with-code-0cc8a88eebe8
 ---
 
 Most react carousel code breaks in the same places. The swipe feels sticky, a flick doesn't move a slide, and screen readers hear a pile of images with no order.
