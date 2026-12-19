@@ -522,11 +522,25 @@ export const AnimatedSidebarGroupContent = forwardRef<
   );
 });
 
+export interface AnimatedSidebarMenuProps
+  extends HTMLAttributes<HTMLUListElement> {
+  /** Classes merged onto the hover and keyboard-focus pill. Default: rounded-full bg-muted/70 */
+  hoverPillClassName?: string;
+  /** Classes for the pill's vertical position and height. Full height covers open submenus. Default: inset-y-auto top-0 h-9 */
+  hoverPillContainerClassName?: string;
+}
+
 export const AnimatedSidebarMenu = forwardRef<
   HTMLUListElement,
-  HTMLAttributes<HTMLUListElement>
+  AnimatedSidebarMenuProps
 >(function AnimatedSidebarMenu(
-  { children, className, ...props },
+  {
+    children,
+    className,
+    hoverPillClassName,
+    hoverPillContainerClassName,
+    ...props
+  },
   forwardedRef,
 ) {
   return (
@@ -535,8 +549,11 @@ export const AnimatedSidebarMenu = forwardRef<
       ref={forwardedRef as React.Ref<HTMLElement>}
       as="ul"
       inset={0}
-      pillClassName="rounded-full bg-muted/70"
-      pillContainerClassName="inset-y-auto top-0 h-9"
+      pillClassName={cn("rounded-full bg-muted/70", hoverPillClassName)}
+      pillContainerClassName={cn(
+        "inset-y-auto top-0 h-9",
+        hoverPillContainerClassName,
+      )}
       data-slot="sidebar-menu"
       className={cn("flex w-full min-w-0 list-none flex-col gap-0.5", className)}
     >

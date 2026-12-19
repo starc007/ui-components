@@ -116,7 +116,10 @@ export function AnimatedSidebarPreview() {
           <AnimatedSidebarContent className="px-2 pt-1">
             <AnimatedSidebarGroup className="pb-2">
               <AnimatedSidebarGroupContent>
-                <AnimatedSidebarMenu>
+                <AnimatedSidebarMenu
+                  hoverPillClassName="rounded-full"
+                  hoverPillContainerClassName="inset-y-0 h-auto"
+                >
                   <AnimatedSidebarMenuItem>
                     <AnimatedSidebarMenuButton
                       icon={<Search className="size-4" />}
