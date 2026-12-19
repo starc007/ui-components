@@ -145,7 +145,7 @@ const COMPONENT_DATES = {
   "motion/bounce-sidebar": { publishedAt: "2026-07-22", updatedAt: "2026-11-10" },
   "motion/animated-sidebar": {
     publishedAt: "2026-07-29",
-    updatedAt: "2026-12-18",
+    updatedAt: "2026-12-19",
   },
   "motion/file-tree": { publishedAt: "2026-08-27", updatedAt: "2026-11-10" },
   "motion/preview-rail": { publishedAt: "2026-07-11", updatedAt: "2026-11-30" },
@@ -189,7 +189,7 @@ const COMPONENT_DATES = {
   },
   "agents/chat-app": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-18",
+    updatedAt: "2026-12-19",
   },
   "agents/message-bubble": {
     publishedAt: "2026-08-02",
@@ -205,7 +205,7 @@ const COMPONENT_DATES = {
   },
   "agents/ai-sidebar": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-18",
+    updatedAt: "2026-12-19",
   },
   "agents/approval-card": {
     publishedAt: "2026-08-01",
