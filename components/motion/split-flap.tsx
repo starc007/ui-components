@@ -51,6 +51,26 @@ function toEasing(curve: readonly number[]) {
 
 const FALL_EASING = toEasing(EASE_IN);
 const LAND_EASING = toEasing(EASE_OUT);
+// The bottom half picks up the falling flap mid-swing, so it starts fast
+// and keeps accelerating until it hits the stop. Specific to this hinge.
+const SWING_EASING = "cubic-bezier(0.3, 0.3, 0.8, 0.6)";
+
+// Flaps before the last one turn at this share of `flipDuration`, like a
+// drum that is already spinning.
+const SPIN_PACE = 0.7;
+// The last flap's landing, bounce included, takes this many falls.
+const LAND_STRETCH = 1.9;
+// How far the last flap kicks back up off the stop, in degrees.
+const BOUNCE_DEG = 14;
+// Each flap's speed varies by up to this share either way, so a row never
+// turns in lockstep.
+const JITTER = 0.14;
+
+/** A steady pseudo-random factor around 1 for a tile and flap number. */
+function jitter(seed: number, step: number) {
+  const noise = Math.sin(seed * 12.9898 + step * 78.233) * 43758.5453;
+  return 1 + ((noise - Math.floor(noise)) * 2 - 1) * JITTER;
+}
 
 function layout(text: string, length: number, align: SplitFlapAlign) {
   const upper = text.toUpperCase().slice(0, length);
@@ -79,6 +99,8 @@ type TileOptions = {
 };
 
 type TileProps = TileOptions & {
+  /** The tile's position, so neighbours turn at slightly different speeds. */
+  seed: number;
   initial: string;
   target: string;
   className?: string;
@@ -135,6 +157,7 @@ function Half({
  * happens when the target character changes.
  */
 function Tile({
+  seed,
   initial,
   target,
   className,
@@ -154,6 +177,8 @@ function Tile({
   const landFlap = useRef<HTMLSpanElement>(null);
   const landText = useRef<HTMLSpanElement>(null);
   const landShade = useRef<HTMLSpanElement>(null);
+  const topShade = useRef<HTMLSpanElement>(null);
+  const bottomShade = useRef<HTMLSpanElement>(null);
 
   // What the tile shows right now, and whether a run is in progress. Kept
   // outside React so a new target mid-run just redirects the running loop.
@@ -181,6 +206,11 @@ function Tile({
     };
   });
 
+  // Ends a run in progress on unmount. A new target never cancels a run:
+  // the loop reads `goal` before every flap, so it just steers toward it.
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+
   useEffect(() => {
     goal.current = target;
     if (running.current) return;
@@ -190,7 +220,6 @@ function Tile({
     }
 
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const animations: Animation[] = [];
     running.current = true;
 
@@ -202,82 +231,119 @@ function Tile({
         if (flap) flap.style.visibility = visible ? "visible" : "hidden";
       }
     };
-    const play = (
-      element: HTMLElement | null,
-      keyframes: Keyframe[],
-      duration: number,
-      easing: string,
-    ) => {
-      if (!element || typeof element.animate !== "function") return Promise.resolve();
-      const animation = element.animate(keyframes, { duration, easing, fill: "forwards" });
-      animations.push(animation);
-      return animation.finished.then(
-        () => undefined,
-        () => undefined,
-      );
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    // Waits on a timer rather than `animation.finished`, which only settles
+    // when the browser paints: in a background tab the run would stall
+    // mid-flip, while a timer keeps the letters right and the board settles.
+    const sleep = (ms: number) =>
+      new Promise<void>((resolve) => {
+        const id = setTimeout(() => {
+          timers.delete(id);
+          resolve();
+        }, ms);
+        timers.add(id);
+      });
+    const play = (element: HTMLElement | null, keyframes: Keyframe[], duration: number) => {
+      if (element && typeof element.animate === "function") {
+        animations.push(element.animate(keyframes, { duration, fill: "forwards" }));
+      }
+      return sleep(duration);
+    };
+    const clear = () => {
+      for (const animation of animations.splice(0)) animation.cancel();
     };
 
-    const flipOnce = async (from: string, to: string) => {
+    /**
+     * One flap turning over. The top half falls toward the viewer, speeding
+     * up, and the bottom half keeps that speed through the hinge, so the turn
+     * reads as one motion. Its shadow falls across the old letter and lifts
+     * off the new one. The last flap of a run turns slower and bounces once
+     * off the stop; the ones before it are quicker, like a drum spinning up.
+     */
+    const flipOnce = async (from: string, to: string, last: boolean, step: number) => {
       const { flipDuration: seconds, reduceMotion: still } = options.current;
       if (still) {
         setText(staticTop, to);
         setText(staticBottom, to);
         return;
       }
-      const half = seconds * 1000;
+      const pace = seconds * 1000 * jitter(seed, step);
+      const fall = last ? pace : pace * SPIN_PACE;
+      const land = last ? pace * LAND_STRETCH : pace * SPIN_PACE;
       setText(staticTop, to);
       setText(staticBottom, from);
       setText(fallText, from);
       setText(landText, to);
       setFlaps(true);
       await Promise.all([
-        play(fallFlap.current, [{ transform: "rotateX(0deg)" }, { transform: "rotateX(-90deg)" }], half, FALL_EASING),
-        play(fallShade.current, [{ opacity: 0 }, { opacity: 0.35 }], half, FALL_EASING),
+        play(fallFlap.current, [
+          { transform: "rotateX(0deg)", easing: FALL_EASING },
+          { transform: "rotateX(-90deg)" },
+        ], fall),
+        play(fallShade.current, [{ opacity: 0, easing: FALL_EASING }, { opacity: 0.4 }], fall),
+        play(topShade.current, [{ opacity: 0.3, easing: FALL_EASING }, { opacity: 0 }], fall),
+        play(bottomShade.current, [{ opacity: 0, easing: FALL_EASING }, { opacity: 0.25 }], fall),
       ]);
       if (cancelled) return;
       await Promise.all([
-        play(landFlap.current, [{ transform: "rotateX(90deg)" }, { transform: "rotateX(0deg)" }], half, LAND_EASING),
-        play(landShade.current, [{ opacity: 0.35 }, { opacity: 0 }], half, LAND_EASING),
+        play(
+          landFlap.current,
+          last
+            ? [
+                { transform: "rotateX(90deg)", easing: SWING_EASING },
+                { transform: "rotateX(0deg)", offset: 0.55, easing: LAND_EASING },
+                { transform: `rotateX(${BOUNCE_DEG}deg)`, offset: 0.75, easing: FALL_EASING },
+                { transform: "rotateX(0deg)" },
+              ]
+            : [{ transform: "rotateX(90deg)", easing: SWING_EASING }, { transform: "rotateX(0deg)" }],
+          land,
+        ),
+        play(
+          landShade.current,
+          last
+            ? [{ opacity: 0.4, easing: SWING_EASING }, { opacity: 0, offset: 0.55 }, { opacity: 0.08, offset: 0.75 }, { opacity: 0 }]
+            : [{ opacity: 0.4, easing: SWING_EASING }, { opacity: 0 }],
+          land,
+        ),
       ]);
       if (cancelled) return;
       setText(staticBottom, to);
       setFlaps(false);
-      for (const animation of animations.splice(0)) animation.cancel();
+      clear();
     };
 
     const run = async () => {
       const wait = options.current.reduceMotion ? 0 : options.current.startDelay * 1000;
-      if (wait > 0) {
-        await new Promise<void>((resolve) => {
-          timer = setTimeout(resolve, wait);
-        });
-      }
+      if (wait > 0) await sleep(wait);
+      let step = 0;
       while (!cancelled && shown.current !== goal.current) {
         const { characters: drum, maxFlips: most } = options.current;
         const next = options.current.reduceMotion
           ? goal.current
           : nextCharacter(shown.current, goal.current, drum, Math.max(1, most));
-        await flipOnce(shown.current, next);
+        await flipOnce(shown.current, next, next === goal.current, step++);
         if (cancelled) return;
         shown.current = next;
         options.current.onFlip();
       }
       running.current = false;
-      if (!cancelled) options.current.onSettled();
+      stop.current = null;
+      options.current.onSettled();
     };
-    void run();
 
-    return () => {
+    stop.current = () => {
       cancelled = true;
       running.current = false;
-      clearTimeout(timer);
-      for (const animation of animations.splice(0)) animation.cancel();
+      for (const id of timers) clearTimeout(id);
+      timers.clear();
+      clear();
       setFlaps(false);
-      // Land on whatever face is half shown, so a restarted run begins clean.
+      // Land on the last whole letter, so a remount starts from a clean face.
       setText(staticTop, shown.current);
       setText(staticBottom, shown.current);
     };
-  }, [target]);
+    void run();
+  }, [target, seed]);
 
   return (
     <span
@@ -287,8 +353,8 @@ function Tile({
         className,
       )}
     >
-      <Half side="top" textRef={staticTop} initial={initial} />
-      <Half side="bottom" textRef={staticBottom} initial={initial} />
+      <Half side="top" shade textRef={staticTop} shadeRef={topShade} initial={initial} />
+      <Half side="bottom" shade textRef={staticBottom} shadeRef={bottomShade} initial={initial} />
       <Half
         side="top"
         flap
@@ -380,6 +446,7 @@ export function SplitFlap({
           <Tile
             // biome-ignore lint/suspicious/noArrayIndexKey: tiles are fixed slots
             key={index}
+            seed={index}
             initial={start[index] ?? " "}
             target={character}
             className={tileClassName}
