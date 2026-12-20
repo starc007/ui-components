@@ -166,6 +166,7 @@ const COMPONENT_DATES = {
   "motion/theme-toggle": { publishedAt: "2026-06-15", updatedAt: "2026-11-10" },
   "motion/wave-reveal": { publishedAt: "2026-11-25", updatedAt: "2026-12-14" },
   "motion/qr-code": { publishedAt: "2026-12-01", updatedAt: "2026-12-14" },
+  "motion/split-flap": { publishedAt: "2026-12-20", updatedAt: "2026-12-20" },
   "motion/bouncy-accordion": { publishedAt: "2026-06-16", updatedAt: "2026-12-01" },
   "motion/drawer": { publishedAt: "2026-06-22", updatedAt: "2026-11-30" },
   "motion/scroll-animation": { publishedAt: "2026-06-24", updatedAt: "2026-11-10" },
