@@ -12,6 +12,7 @@ import { loadBannerAssets, RESVG_OPTIONS, renderBlogBanners } from "../lib/blog-
 import { blogCoverPath, ogImagePath } from "../lib/og-paths";
 import { BLOG_FEED_PATH, BLOG_PATH, blogPostMarkdown, blogPostPath, blogPosts } from "../lib/blog";
 import { CHANGE_LABELS, CHANGELOG_PATH, changelogAnchor, changelogEntries, changelogItemLink } from "../lib/changelog";
+import { withAgentPitch } from "../lib/agent-pitch";
 import { buildComponentMarkdown, buildVariantMarkdown } from "../lib/component-markdown";
 import { variantCopy } from "../lib/variant-copy";
 import { allVariantPages, docsPathFor, variantPath } from "../lib/variant-pages";
@@ -67,10 +68,20 @@ const CORS = {
 const CACHE = { "cache-control": "public, max-age=300, s-maxage=3600" };
 const JSON_TYPE = { "content-type": "application/json" };
 
+/**
+ * Agent-facing text files: every page's Markdown twin and the llms files.
+ * Not /.well-known: the skill's SKILL.md is installed as is and published
+ * with its digest.
+ */
+const isAgentText = (file: string) =>
+  !file.startsWith("/.well-known/") &&
+  (file.endsWith(".md") || /^\/llms(-full)?\.txt$/.test(file) || file.startsWith("/llms/"));
+
 async function write(file: string, body: string | Uint8Array) {
   const target = path.join(OUT, file);
   await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, body);
+  // Once per file, at the end: llms-full.txt gets it once, not per page.
+  await writeFile(target, typeof body === "string" && isAgentText(file) ? withAgentPitch(body) : body);
 }
 
 const json = (data: unknown) => JSON.stringify(data);
