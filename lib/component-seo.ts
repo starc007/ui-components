@@ -275,6 +275,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free React QR code with rounded dots that builds itself on canvas: pieces swarm, ripple, scan or smoke into place. Reduced motion, shadcn install.",
   },
+  "split-flap": {
+    title: "Split-Flap Display for React (Flip Board)",
+    description:
+      "Free React split-flap display: tiles flip through the alphabet in 3D like a departure board, staggered, with optional sound. Reduced motion, shadcn install.",
+  },
   "bouncy-accordion": {
     title: "Animated Accordion Component for React",
     description:

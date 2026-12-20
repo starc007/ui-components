@@ -11,7 +11,7 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "title": "beUI v2",
     "items": [
       {
@@ -36,7 +36,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck and a Liquid Action Menu, plus slash commands in Prompt Input.",
+        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck, a Liquid Action Menu and a Split-Flap board, plus slash commands in Prompt Input.",
         "component": "voice-note"
       },
       {

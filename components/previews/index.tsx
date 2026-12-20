@@ -844,6 +844,9 @@ export const previews: Record<string, ComponentType> = {
   "motion/wave-reveal": dynamic(() =>
     import("./motion/wave-reveal.preview").then((m) => m.WaveRevealPreview),
   ),
+  "motion/split-flap": dynamic(() =>
+    import("./motion/split-flap.preview").then((m) => m.SplitFlapPreview),
+  ),
   "motion/qr-code": dynamic(() =>
     import("./motion/qr-code.preview").then((m) => m.QrCodePreview),
   ),

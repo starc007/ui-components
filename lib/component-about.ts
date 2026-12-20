@@ -1671,6 +1671,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
+  "split-flap": {
+    overview:
+      "Split-Flap is a React split-flap display, the flip board from old train stations and airports. Give it text and each tile turns its flaps forward through the alphabet until it lands on the new letter: the top half falls with a darkening shade and the bottom half slaps down to meet it. Tiles start one after another from left to right, so a change runs across the board like a wave, and delay cascades several rows. Set length and align to keep a fixed number of tiles, and maxFlips to cap how many flaps a tile turns. Flips run on the Web Animations API, so a busy board never re-renders React per flap.",
+    useWhen: [
+      "A hero headline, launch countdown or status line should change with weight and a little nostalgia.",
+      "A departures list, live scores or price board needs rows that visibly update in place.",
+      "A short word or code should land with more ceremony than a fade or a rolling number.",
+    ],
+    accessibility:
+      "Assistive technology reads the real text once from a visually hidden copy; the tiles are hidden from it, so it never hears the letters in between. Nothing takes focus. With reduced motion the tiles switch straight to the new letter with no flipping or stagger.",
+    faq: [
+      {
+        question: "Which characters can it show?",
+        answer:
+          "Letters are shown in upper case. The default drum holds a blank, A to Z, 0 to 9 and common punctuation; pass characters to change the order or add more. A character that is not on the drum is shown in one flip.",
+      },
+      {
+        question: "How do I make it faster or slower?",
+        answer:
+          "flipDuration sets seconds per flap, stagger the gap between tiles and maxFlips the most flaps a tile turns per change. Size it with font size, and style tiles with tileClassName.",
+      },
+      {
+        question: "Can it make sound?",
+        answer:
+          "Set sound to play a soft click as flaps land. Clicks are spaced out so a whole row reads as a rattle, and SoundProvider sets the volume or mutes it.",
+      },
+    ],
+  },
   "theme-toggle": {
     overview:
       "Theme Toggle is a React dark mode toggle button that repaints the whole page through the View Transition API. The rectangle, circle and circle-blur variants reveal the new theme with a clip-path that grows from a chosen corner, edge or center, and the blinds variant opens the new theme across the screen in slats like a shutter. The sun and moon icon swaps with a blur, and a useThemeToggle hook lets you trigger the same transition from your own control.",

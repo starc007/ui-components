@@ -998,6 +998,16 @@ export const registry: CategoryEntry[] = [
         keywords: ["animated qr code react", "qr code component react", "qr code animation", "react qr code generator", "rounded qr code"],
       },
       {
+        slug: "split-flap",
+        name: "Split-Flap",
+        description:
+          "A split-flap display like an old departure board. Each tile turns its flaps forward through the alphabet in 3D until it reaches the next letter, one tile after another, with an optional click as flaps land.",
+        file: "components/motion/split-flap.tsx",
+        badge: "new",
+        launchedAt: "2026-12-20",
+        keywords: ["split flap display react", "flip board animation", "departure board", "solari board", "flip text animation"],
+      },
+      {
         slug: "bouncy-accordion",
         name: "Bouncy Accordion",
         description: "Single-open accordion with weighted spring layout, icon rows and reduced-motion-safe content reveals.",
