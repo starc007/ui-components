@@ -11,13 +11,27 @@ const data: DotHistogramPoint[] = Array.from({ length: 60 }, (_, i) => ({
   date: Date.UTC(2020 + (i % 3), 0, 1 + i),
 }));
 
-test("dot histogram exposes a data table, two range inputs and a timeline button", async () => {
-  const { container, getByRole, getAllByRole } = render(
+test("dot histogram exposes a data table, a threshold input and a timeline button", async () => {
+  const { container, getByRole, getAllByRole, rerender } = render(
     <DotHistogram data={data} label="Daily moves" unit="days" bins={12} domain={[-6, 6]} />,
   );
   expect(getByRole("table", { name: "Daily moves data" })).toBeTruthy();
-  expect(getAllByRole("slider")).toHaveLength(2);
+  expect(getAllByRole("slider")).toHaveLength(1);
+  expect(getByRole("slider", { name: "Daily moves: threshold" })).toBeTruthy();
   expect(getByRole("button", { name: "Show by year" }).hasAttribute("disabled")).toBe(true);
+  expect((await axe(container)).violations).toEqual([]);
+  rerender(
+    <DotHistogram
+      data={data}
+      label="Daily moves"
+      unit="days"
+      bins={12}
+      domain={[-6, 6]}
+      brush="range"
+    />,
+  );
+  expect(getByRole("slider", { name: "Daily moves: range start" })).toBeTruthy();
+  expect(getByRole("slider", { name: "Daily moves: range end" })).toBeTruthy();
   expect((await axe(container)).violations).toEqual([]);
 });
 
@@ -25,7 +39,7 @@ test("keyboard range selection enables the timeline and announces the result", a
   const { container, getByRole } = render(
     <DotHistogram data={data} label="Daily moves" unit="days" bins={12} domain={[-6, 6]} />,
   );
-  const end = getByRole("slider", { name: "Daily moves: range end" });
+  const end = getByRole("slider", { name: "Daily moves: threshold" });
   await act(async () => fireEvent.change(end, { target: { value: "2" } }));
   expect(end.getAttribute("aria-valuetext")).toBe("-3");
   const button = getByRole("button", { name: "Show by year" });

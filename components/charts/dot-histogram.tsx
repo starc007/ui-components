@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/motion/button/base";
-import { EASE_OUT } from "@/lib/ease";
+import { EASE_IN_OUT, EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { TOUCH_GESTURE_CONTENT_CLASS } from "@/lib/touch";
@@ -35,7 +35,8 @@ export const dotHistogramMessages = {
   label: "Dot histogram",
   unit: "points",
   empty: "No data",
-  hint: "Drag across the dots to pick a range",
+  hint: "Drag across the pile to take everything this low or lower",
+  hintRange: "Drag across the dots to pick a range",
   answer: "About {perYear} a year, {count} {unit} in all",
   answerRare: "About once every {years} years, {count} {unit} in all",
   showTimeline: "Show by year",
@@ -46,6 +47,7 @@ export const dotHistogramMessages = {
   between: "{low} to {high}",
   everything: "Every value",
   rangeChip: "{range} · {count} {unit}",
+  countShare: "{count} {unit} · {share}",
   count: "Count",
   often: "How often",
   oftenValue: "1 in {n}",
@@ -56,6 +58,7 @@ export const dotHistogramMessages = {
   spanValue: "{from} to {to}",
   rangeStart: "{label}: range start",
   rangeEnd: "{label}: range end",
+  threshold: "{label}: threshold",
   caption: "{label} data",
   rangeHeader: "Range",
   countHeader: "Count",
@@ -75,7 +78,9 @@ export interface DotHistogramProps extends Omit<ComponentProps<"section">, "titl
   bins?: number;
   /** Fixed value range as [min, max]. Defaults to the 0.5th to 99.5th percentile, rounded out; outliers join the edge columns. */
   domain?: readonly [number, number];
-  /** Color of selected dots. Default: "#0285f7" */
+  /** "below" selects from the lowest value up to the pointer; "range" selects between where a drag starts and ends. Default: "below" */
+  brush?: "below" | "range";
+  /** Color of selected dots. Default: "#ef4444" */
   color?: string;
   /** Formats values on the axis, in range labels and in the average. Defaults to up to 2 decimals. */
   formatValue?: (value: number) => string;
@@ -91,10 +96,18 @@ export interface DotHistogramProps extends Omit<ComponentProps<"section">, "titl
 
 const defaultFormat = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const ease = cubicBezier(...EASE_OUT);
-/** Share of the flight spent staggering dots from left to right before the last one leaves. */
-const STAGGER = 0.4;
-const RELEASE_SECONDS = 0.9;
-const PUT_BACK_SECONDS = 0.65;
+const easeInOut = cubicBezier(...EASE_IN_OUT);
+/** Share of the flight spent releasing dots oldest first, so the stream pours across the years. */
+const STAGGER = 0.55;
+const RELEASE_SECONDS = 1.8;
+const PUT_BACK_SECONDS = 1.2;
+/** Dots rain into the pile the first time it scrolls into view. */
+const ENTER_SECONDS = 1.4;
+/** Stable per-dot noise in [0, 1), so the stream and the rain look the same every time. */
+const noise = (n: number) => {
+  const s = Math.sin(n * 12.9898) * 43758.5453;
+  return s - Math.floor(s);
+};
 const PAD = 6;
 const NICE_YEAR_STEPS = [1, 2, 5, 10, 20, 50, 100];
 
@@ -108,7 +121,8 @@ export function DotHistogram({
   unit: unitProp,
   bins = 48,
   domain,
-  color = "#0285f7",
+  brush = "below",
+  color = "#ef4444",
   formatValue = defaultFormat,
   autoRelease = true,
   onSelectionChange,
@@ -156,6 +170,7 @@ export function DotHistogram({
 
   const selection = useMemo(() => {
     const mask = new Uint8Array(model.points.length);
+    const rank = new Float32Array(model.points.length);
     let count = 0;
     let sum = 0;
     const perYear = new Map<number, number>();
@@ -169,7 +184,14 @@ export function DotHistogram({
     });
     let peak: { year: number; count: number } | null = null;
     for (const [year, n] of perYear) if (!peak || n > peak.count) peak = { year, count: n };
-    return { mask, count, sum, peak };
+    // Points are sorted by date, so this ranks the selection oldest first.
+    let seen = 0;
+    for (let i = 0; i < mask.length; i += 1)
+      if (mask[i]) {
+        rank[i] = count > 1 ? seen / (count - 1) : 0;
+        seen += 1;
+      }
+    return { mask, rank, count, sum, peak };
   }, [model, range]);
 
   const column = width / binCount;
@@ -206,8 +228,28 @@ export function DotHistogram({
     onSelectionChange({ low: model.bins[next[0]].low, high: model.bins[next[1] - 1].high, count });
   };
 
-  // Drawing. The flight progress lives outside React so a frame never re-renders.
+  // A flight always starts from where every dot is drawn right now, so pressing the
+  // pile mid-flight or releasing mid-return turns the stream around without a jump.
+  const flight = useRef<{
+    start: DotLayout;
+    dest: DotLayout;
+    stream: Uint8Array;
+    rank: Float32Array;
+    reverse: boolean;
+  } | null>(null);
+  const drawn = useRef<DotLayout | null>(null);
   const progress = useRef(0);
+  const latest = useRef({ from, to, selection });
+  useLayoutEffect(() => {
+    latest.current = { from, to, selection };
+    // A resize while the timeline is open moves the resting dots with it.
+    const air = flight.current;
+    if (air && progress.current >= 1)
+      air.dest = air.reverse ? (from ?? air.dest) : released && to ? to : air.dest;
+  });
+
+  // Drawing. Flight and entrance progress live outside React so a frame never re-renders.
+  const entrance = useRef(0);
   const draw = useRef(() => {});
   useLayoutEffect(() => {
     draw.current = () => {
@@ -224,22 +266,73 @@ export function DotHistogram({
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, width, height);
       const style = getComputedStyle(canvas);
-      const p = to ? progress.current : 0;
-      // Four fills, each one path: plain, dimmed, hovered and selected dots.
-      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      const air = flight.current;
+      const p = progress.current;
+      const moving = air !== null && p < 1;
+      // At rest, dots sit where the last flight left them: the timeline, or the pile.
+      const resting = air && !moving ? air.dest : from;
+      const n = model.points.length;
+      if (drawn.current?.x.length !== n)
+        drawn.current = { x: new Float32Array(n), y: new Float32Array(n), r: new Float32Array(n) };
+      const out = drawn.current;
+      const enter = entrance.current;
+      // Five fills, each one path: plain, dimmed, hovered, and two tones of selected dots.
+      const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D(), new Path2D()];
       const hasRange = range !== null;
       model.points.forEach((point, i) => {
-        const selected = selection.mask[i] === 1;
-        const group = selected ? 3 : hasRange ? 1 : hover === point.bin ? 2 : 0;
-        let x = from.x[i];
-        let y = from.y[i];
-        let r = from.r[i];
-        if (to && p > 0) {
-          const delay = selected ? STAGGER * (from.x[i] / width) : 0;
-          const local = ease(Math.min(1, Math.max(0, (p - delay) / (1 - STAGGER))));
-          x += (to.x[i] - x) * local;
-          y += (to.y[i] - y) * local;
-          r += (to.r[i] - r) * local;
+        const flying = moving && air.stream[i] === 1;
+        const selected = flying || selection.mask[i] === 1;
+        const group = selected
+          ? noise(i + 0.5) < 0.35
+            ? 4
+            : 3
+          : hasRange
+            ? 1
+            : hover === point.bin
+              ? 2
+              : 0;
+        let x = resting.x[i];
+        let y = resting.y[i];
+        let r = resting.r[i];
+        if (moving) {
+          x = air.start.x[i];
+          y = air.start.y[i];
+          r = air.start.r[i];
+          const tx = air.dest.x[i];
+          const ty = air.dest.y[i];
+          const tr = air.dest.r[i];
+          if (flying) {
+            // Each dot rides a cubic curve that lifts out of the pile and sets down
+            // on its year, with a sideways sway that is widest mid-air. Oldest
+            // dots leave first; on the way back the newest do.
+            const order = air.reverse ? 1 - air.rank[i] : air.rank[i];
+            const local = Math.min(1, Math.max(0, (p - order * STAGGER) / (1 - STAGGER)));
+            const u = easeInOut(local);
+            const v = 1 - u;
+            const lift = height * (0.2 + noise(i + 3) * 0.2);
+            const sway = Math.sin(Math.PI * u) * (noise(i + 9) - 0.5) * 32;
+            x = v * v * v * x + 3 * v * v * u * x + 3 * v * u * u * tx + u * u * u * tx + sway;
+            y =
+              v * v * v * y +
+              3 * v * v * u * (y - lift) +
+              3 * v * u * u * (ty - lift * 0.5) +
+              u * u * u * ty +
+              sway * 0.5;
+            r += (tr - r) * u;
+          } else {
+            const u = ease(Math.min(1, p / 0.5));
+            x += (tx - x) * u;
+            y += (ty - y) * u;
+            r += (tr - r) * u;
+          }
+        }
+        out.x[i] = x;
+        out.y[i] = y;
+        out.r[i] = r;
+        if (enter < 1) {
+          const local = Math.min(1, Math.max(0, (enter - noise(i + 11) * 0.6) / 0.4));
+          if (local <= 0) return;
+          y -= (1 - ease(local)) * height * (0.3 + noise(i + 5) * 0.5);
         }
         const path = paths[group];
         if (r < 1.25) path.rect(x - r, y - r, r * 2, r * 2);
@@ -250,18 +343,25 @@ export function DotHistogram({
       });
       const fills: [string, number][] = [
         [style.color, 0.5],
-        [style.color, 0.2],
+        [style.color, 0.18],
         [style.color, 0.9],
         [color, 1],
+        [color, 0.55],
       ];
       paths.forEach((path, i) => {
         context.globalAlpha = fills[i][1];
         context.fillStyle = fills[i][0];
         context.fill(path);
       });
-      // Year axis under the timeline fades in once most dots have landed.
-      if (to && p > 0) {
-        const alpha = ease(Math.min(1, Math.max(0, (p - 0.45) / 0.55)));
+      // Year axis under the timeline fades in as the stream arrives, and out on the way back.
+      const alpha = moving
+        ? air.reverse
+          ? 1 - ease(Math.min(1, p / 0.5))
+          : ease(Math.min(1, Math.max(0, (p - 0.15) / 0.35)))
+        : released
+          ? 1
+          : 0;
+      if (alpha > 0) {
         const years = model.years.to - model.years.from + 1;
         const yearWidth = width / years;
         const stride = labelStride(years, width, 44);
@@ -296,14 +396,70 @@ export function DotHistogram({
     return () => observer.disconnect();
   }, []);
 
+  const hasPoints = model.points.length > 0;
   useEffect(() => {
-    const target = released ? 1 : 0;
-    if (reduce || progress.current === target) {
-      progress.current = target;
+    const node = plotRef.current;
+    if (!hasPoints || !node || entrance.current >= 1) return;
+    if (reduce || typeof IntersectionObserver === "undefined") {
+      entrance.current = 1;
       draw.current();
       return;
     }
-    const controls = animate(progress.current, target, {
+    let controls: ReturnType<typeof animate> | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        controls = animate(0, 1, {
+          duration: ENTER_SECONDS,
+          ease: "linear",
+          onUpdate: (value) => {
+            entrance.current = value;
+            draw.current();
+          },
+        });
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      if (controls) {
+        controls.stop();
+        entrance.current = 1;
+      }
+    };
+  }, [reduce, hasPoints]);
+
+  const hasFlown = useRef(false);
+  useEffect(() => {
+    const { from: home, to: away, selection: picked } = latest.current;
+    if (!home || (!released && !hasFlown.current)) return;
+    const dest = released ? away : home;
+    if (!dest) return;
+    hasFlown.current = true;
+    const previous = flight.current;
+    const now = drawn.current;
+    const copy = (layout: DotLayout) => ({
+      x: layout.x.slice(),
+      y: layout.y.slice(),
+      r: layout.r.slice(),
+    });
+    flight.current = {
+      start: now && now.x.length === dest.x.length ? copy(now) : copy(home),
+      dest,
+      // Out: the new selection streams. Back: whatever is in the timeline streams home.
+      stream: released ? picked.mask : (previous?.stream ?? picked.mask),
+      rank: released ? picked.rank : (previous?.rank ?? picked.rank),
+      reverse: !released,
+    };
+    if (reduce) {
+      progress.current = 1;
+      draw.current();
+      return;
+    }
+    progress.current = 0;
+    const controls = animate(0, 1, {
       duration: released ? RELEASE_SECONDS : PUT_BACK_SECONDS,
       ease: "linear",
       onUpdate: (value) => {
@@ -314,8 +470,10 @@ export function DotHistogram({
     return () => controls.stop();
   }, [released, reduce]);
 
-  // Brush.
-  const anchor = useRef<{ bin: number; previous: BinRange | null } | null>(null);
+  // Brush. Pressing the pile while the timeline is open puts the dots back and starts over.
+  const anchor = useRef<{ bin: number; previous: BinRange | null; wasReleased: boolean } | null>(
+    null,
+  );
   const binAt = (clientX: number) => {
     const bounds = plotRef.current?.getBoundingClientRect();
     if (!bounds?.width) return 0;
@@ -324,30 +482,32 @@ export function DotHistogram({
       Math.max(0, Math.floor(((clientX - bounds.left) / bounds.width) * binCount)),
     );
   };
+  const brushTo = (bin: number, start: number): BinRange =>
+    brush === "below" ? [0, bin + 1] : [Math.min(start, bin), Math.max(start, bin) + 1];
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (released || event.button !== 0) return;
+    if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const bin = binAt(event.clientX);
-    anchor.current = { bin, previous: range };
+    anchor.current = { bin, previous: range, wasReleased: released };
+    if (released) setReleased(false);
     setDragging(true);
     setHover(null);
-    commitRange([bin, bin + 1]);
+    commitRange(brushTo(bin, bin));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (anchor.current) {
-      const bin = binAt(event.clientX);
-      const start = anchor.current.bin;
-      commitRange([Math.min(start, bin), Math.max(start, bin) + 1]);
-    } else if (canHover && event.pointerType !== "touch" && !released) {
+    if (anchor.current) commitRange(brushTo(binAt(event.clientX), anchor.current.bin));
+    else if (canHover && event.pointerType !== "touch" && !released)
       setHover(binAt(event.clientX));
-    }
   };
   const endDrag = (cancelled: boolean) => {
-    if (!anchor.current) return;
-    if (cancelled) commitRange(anchor.current.previous);
+    const drag = anchor.current;
+    if (!drag) return;
     anchor.current = null;
     setDragging(false);
-    if (!cancelled && autoRelease) setReleased(true);
+    if (cancelled) {
+      commitRange(drag.previous);
+      if (drag.wasReleased) setReleased(true);
+    } else if (autoRelease) setReleased(true);
   };
 
   const describeRange = (lo: number, hi: number) => {
@@ -403,7 +563,7 @@ export function DotHistogram({
         <div className="min-w-0 space-y-1">
           {title ? <p className="text-sm font-medium">{title}</p> : null}
           <p aria-live="polite" className="text-xs text-muted-foreground">
-            {released && range ? answer : t("hint")}
+            {released && range ? answer : brush === "below" ? t("hint") : t("hintRange")}
           </p>
         </div>
         <Button
@@ -433,7 +593,7 @@ export function DotHistogram({
             className={cn(
               "absolute inset-0 touch-pan-y",
               TOUCH_GESTURE_CONTENT_CLASS,
-              released ? "cursor-default" : "cursor-crosshair",
+              "cursor-crosshair",
               dragging && "select-none",
             )}
             onPointerDown={onPointerDown}
@@ -479,9 +639,9 @@ export function DotHistogram({
               <motion.span
                 key="hover"
                 aria-hidden="true"
-                className="pointer-events-none absolute whitespace-nowrap rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px] tabular-nums text-foreground"
+                className="pointer-events-none absolute flex flex-col gap-0.5 whitespace-nowrap rounded-lg border border-border bg-background px-2 py-1 font-mono text-[11px] leading-tight tabular-nums"
                 style={{
-                  top: Math.max(0, hoverTop - 26),
+                  top: Math.max(0, hoverTop - 44),
                   ...(hoverBin.index * column > width / 2
                     ? { right: width - (hoverBin.index + 1) * column }
                     : { left: hoverBin.index * column }),
@@ -491,17 +651,20 @@ export function DotHistogram({
                 exit={{ opacity: 0 }}
                 transition={chipFade}
               >
-                {t("rangeChip", {
-                  range: t("between", {
-                    low: formatValue(hoverBin.low),
-                    high: formatValue(hoverBin.high),
-                  }),
-                  count: hoverBin.count,
-                  unit,
-                })}
+                <span className="text-muted-foreground">
+                  {describeRange(hoverBin.index, hoverBin.index + 1)}
+                </span>
+                <span className="text-foreground">
+                  {t("countShare", {
+                    count: hoverBin.count,
+                    unit,
+                    share: `${((hoverBin.count / model.points.length) * 100).toFixed(1)}%`,
+                  })}
+                </span>
               </motion.span>
             ) : null}
           </AnimatePresence>
+          {brush === "range" ? (
           <input
             type="range"
             className="sr-only"
@@ -520,6 +683,7 @@ export function DotHistogram({
               if (event.key === "Escape") commitRange(null);
             }}
           />
+          ) : null}
           <input
             type="range"
             className="sr-only"
@@ -528,11 +692,11 @@ export function DotHistogram({
             step={1}
             value={endIndex}
             disabled={released}
-            aria-label={t("rangeEnd", { label })}
+            aria-label={brush === "range" ? t("rangeEnd", { label }) : t("threshold", { label })}
             aria-valuetext={formatValue(model.bins[endIndex].high)}
             onChange={(event) => {
               const hi = Number(event.target.value);
-              commitRange([Math.min(startIndex, hi), hi + 1]);
+              commitRange(brush === "range" ? [Math.min(startIndex, hi), hi + 1] : [0, hi + 1]);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape") commitRange(null);

@@ -2112,14 +2112,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "dot-histogram": {
     overview:
-      "Dot Histogram is an animated React distribution chart that draws every event as one dot, piled into value columns on a canvas, so thousands of points stay fast. Drag across the pile to select a range: the dots inside light up and the stats below show the count, how often it happens, the average and the busiest year. When the drag ends, the selected dots peel off from left to right and fly into a timeline stacked by year, and Put back returns them.",
+      "Dot Histogram is an animated React distribution chart that draws every event as one dot, piled into value columns on a canvas, so thousands of points stay fast. The dots rain into place when the chart scrolls into view. Drag across the pile to take everything that low or lower, or pick any range with brush set to range: the selected dots turn red and the stats below show the count, how often it happens, the average and the busiest year. When the drag ends, the selection pours into a timeline by year, oldest first, each dot on its own curved path, and Put back or a new drag turns the stream around from wherever the dots are.",
     useWhen: [
       "A finance app shows how often daily moves past a threshold happen and in which years they clustered.",
       "A product dashboard lets people pick a slice of response times or order sizes and see when those events happened.",
       "A data story explains a distribution by letting readers pull a tail out of the pile.",
     ],
     accessibility:
-      "Two native range inputs set the start and end of the selection, so Arrow keys, Home and End pick a range, screen readers hear each edge value, and Escape clears it. The Show by year and Put back button opens and closes the timeline, its result is read out through a polite live region, and a visually hidden table lists every column with its count. Touch drags select horizontally while vertical swipes still scroll the page. With reduced motion enabled, dots jump to the timeline without the flight.",
+      "A native range input sets the threshold (two set the start and end when brush is range), so Arrow keys, Home and End pick the selection, screen readers hear each edge value, and Escape clears it. The Show by year and Put back button opens and closes the timeline, its result is read out through a polite live region, and a visually hidden table lists every column with its count. Touch drags select horizontally while vertical swipes still scroll the page. With reduced motion enabled, the rain and the flight are skipped and dots move straight to their places.",
     faq: [
       {
         question: "How do I make a dot histogram in React?",

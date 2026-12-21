@@ -3,8 +3,8 @@
 import { DotHistogram, type DotHistogramPoint } from "@/components/charts/dot-histogram";
 
 /** One point per day: the day's move in percent and its date.
- * Drag across the pile to select a range; on release the selected days
- * fly into a timeline by year, and "Put back" returns them. */
+ * Drag across the pile to take every day that bad or worse; on release they
+ * pour into a timeline by year, and "Put back" returns them. */
 export function DotHistogramExample({ days }: { days: readonly DotHistogramPoint[] }) {
   return (
     <DotHistogram
