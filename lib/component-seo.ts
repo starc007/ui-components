@@ -362,6 +362,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "React donut chart with rounded segments, a linked center readout, legend with share bars, keyboard focus and optional selection. Free source, shadcn install.",
   },
+  "dot-histogram": {
+    title: "React Dot Histogram with Drag to Filter",
+    description:
+      "Animated React dot histogram: drag across the pile to select a range and the dots fly into a timeline by year. Keyboard support, free shadcn install.",
+  },
   "volume-profile": {
     title: "React Volume Profile Chart (Volume by Price)",
     description:

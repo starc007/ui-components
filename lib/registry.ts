@@ -1296,6 +1296,17 @@ export const registry: CategoryEntry[] = [
       "Animated React charts for activity, returns, price targets, and order books, built with Motion and Tailwind CSS as customizable copy-paste source.",
     components: [
       {
+        slug: "dot-histogram",
+        name: "Dot Histogram",
+        description:
+          "Every event as one dot, piled by value. Drag across the pile to select a range, then watch the selected dots fly into a timeline by year.",
+        file: "components/charts/dot-histogram.tsx",
+        usageFile: "components/previews/charts/dot-histogram.usage.tsx",
+        badge: "new",
+        launchedAt: "2026-12-21",
+        keywords: ["dot histogram", "dot plot react", "drag to filter chart", "brush selection chart", "distribution chart"],
+      },
+      {
         slug: "line-chart",
         name: "Line Chart",
         description: "Line and area charts that morph with your data, with a snapping crosshair and value tooltips.",
