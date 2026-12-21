@@ -19,6 +19,14 @@ export const SPRING_PRESS = {
   mass: 0.6,
 } as const;
 
+/** Playful pops - badges, checkmarks and counts that land with a small overshoot. */
+export const SPRING_BOUNCE = {
+  type: "spring",
+  stiffness: 480,
+  damping: 24,
+  mass: 0.7,
+} as const;
+
 /** Content swaps - label/icon slots trading places inside a control. */
 export const SPRING_SWAP = {
   type: "spring",
