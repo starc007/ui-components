@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, PresenceContext, useReducedMotion } from "motion/react";
 import { useEffect, useId, useState } from "react";
 import { EASE_IN_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
@@ -85,36 +85,40 @@ export function Loader({
         className,
       )}
     >
-      {variant === "spinner" && <Spinner size={size} speed={speed} reduce={reduce} />}
-      {variant === "dots" && <Dots size={size} speed={speed} reduce={reduce} />}
-      {variant === "bars" && <Bars size={size} speed={speed} reduce={reduce} />}
-      {variant === "dot-matrix" && (
-        <DotMatrix size={size} speed={speed} reduce={reduce} />
-      )}
-      {variant === "dither" && <Dither size={size} speed={speed} reduce={reduce} />}
-      {ASCII_SETS[variant] && (
-        <Ascii frames={ASCII_SETS[variant]} size={size} speed={speed} reduce={reduce} />
-      )}
-      {variant === "morph" && (
-        <Morph size={size} speed={speed} reduce={reduce} label={label} />
-      )}
-      {variant === "comet" && <Comet size={size} speed={speed} reduce={reduce} />}
-      {variant === "scramble" && (
-        <Scramble
-          size={size}
-          speed={speed}
-          reduce={reduce}
-          target={t("scramble")}
-        />
-      )}
-      {variant === "metaballs" && (
-        <Metaballs size={size} speed={speed} reduce={reduce} label={label} />
-      )}
-      {variant === "newton" && <Newton size={size} speed={speed} reduce={reduce} />}
-      {variant === "helix" && <Helix size={size} speed={speed} reduce={reduce} />}
-      {variant === "percent" && (
-        <Percent size={size} speed={speed} reduce={reduce} />
-      )}
+      {/* Each loop is a mount animation. Clear the presence context so an
+          ancestor AnimatePresence with initial={false} cannot freeze it. */}
+      <PresenceContext.Provider value={null}>
+        {variant === "spinner" && <Spinner size={size} speed={speed} reduce={reduce} />}
+        {variant === "dots" && <Dots size={size} speed={speed} reduce={reduce} />}
+        {variant === "bars" && <Bars size={size} speed={speed} reduce={reduce} />}
+        {variant === "dot-matrix" && (
+          <DotMatrix size={size} speed={speed} reduce={reduce} />
+        )}
+        {variant === "dither" && <Dither size={size} speed={speed} reduce={reduce} />}
+        {ASCII_SETS[variant] && (
+          <Ascii frames={ASCII_SETS[variant]} size={size} speed={speed} reduce={reduce} />
+        )}
+        {variant === "morph" && (
+          <Morph size={size} speed={speed} reduce={reduce} label={label} />
+        )}
+        {variant === "comet" && <Comet size={size} speed={speed} reduce={reduce} />}
+        {variant === "scramble" && (
+          <Scramble
+            size={size}
+            speed={speed}
+            reduce={reduce}
+            target={t("scramble")}
+          />
+        )}
+        {variant === "metaballs" && (
+          <Metaballs size={size} speed={speed} reduce={reduce} label={label} />
+        )}
+        {variant === "newton" && <Newton size={size} speed={speed} reduce={reduce} />}
+        {variant === "helix" && <Helix size={size} speed={speed} reduce={reduce} />}
+        {variant === "percent" && (
+          <Percent size={size} speed={speed} reduce={reduce} />
+        )}
+      </PresenceContext.Provider>
       <span className="sr-only">{label}</span>
     </span>
   );
