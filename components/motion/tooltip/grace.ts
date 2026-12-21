@@ -82,8 +82,12 @@ let listening = false;
 export function watchModality() {
   if (listening || typeof window === "undefined") return;
   listening = true;
-  window.addEventListener("keydown", () => (modality = "keyboard"), true);
-  window.addEventListener("pointerdown", () => (modality = "pointer"), true);
+  window.addEventListener("keydown", () => {
+    modality = "keyboard";
+  }, true);
+  window.addEventListener("pointerdown", () => {
+    modality = "pointer";
+  }, true);
 }
 
 export function focusFromKeyboard() {
