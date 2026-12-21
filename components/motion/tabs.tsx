@@ -538,14 +538,21 @@ export function TabsTrigger({
   children,
   className,
   indicatorClassName,
+  labelClassName,
   onClick,
   ...props
 }: {
   value: string;
   /** An icon before the label, such as a Lucide icon element. */
   icon?: ReactNode;
+  /** Classes merged onto the selection pill or underline. */
   indicatorClassName?: string;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value">) {
+  /**
+   * Classes for the selected label. Pair it with `indicatorClassName`, e.g.
+   * `text-foreground` on a `bg-background` pill.
+   */
+  labelClassName?: string;
+} &Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value">) {
   const {
     value: current,
     setValue,
@@ -600,7 +607,7 @@ export function TabsTrigger({
           "relative isolate px-3 pb-2.5 pt-1 -mb-px text-sm font-medium transition-colors min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0",
           // Drawn inside the tab, so the scrolling tab list cannot clip it.
           "rounded-lg outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-muted-foreground",
-          active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+          active ? cn("text-foreground", labelClassName) : "text-muted-foreground hover:text-foreground",
           className,
         )}
       >
@@ -674,7 +681,10 @@ export function TabsTrigger({
           data-tabs-label=""
           aria-hidden="true"
           inert
-          className="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-primary-foreground [gap:inherit] [padding:inherit]"
+          className={cn(
+            "pointer-events-none absolute inset-0 inline-flex items-center justify-center text-primary-foreground [gap:inherit] [padding:inherit]",
+            labelClassName,
+          )}
           style={{ clipPath: initialClip }}
         >
           {content}
