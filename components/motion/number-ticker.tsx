@@ -22,6 +22,11 @@ export interface NumberTickerProps {
   stagger?: number;
   /** Render only after the element enters the viewport. */
   startOnView?: boolean;
+  /**
+   * Play the roll on first mount. Set false to show the first value as is and
+   * roll only on later changes, such as a slider-driven price. Default: true
+   */
+  animateOnMount?: boolean;
   /** Static text before the number, such as "$". */
   prefix?: string;
   /** Static text after the number, such as "%". */
@@ -51,6 +56,7 @@ export function NumberTicker({
   duration = 0.9,
   stagger = 0.04,
   startOnView = true,
+  animateOnMount = true,
   prefix,
   suffix,
   blur = false,
@@ -61,7 +67,7 @@ export function NumberTicker({
 }: NumberTickerProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(containerRef, { once: true, amount: 0.6 });
-  const [armed, setArmed] = useState(!startOnView);
+  const [armed, setArmed] = useState(!startOnView || !animateOnMount);
   const { locale: contextLocale } = useLocale();
 
   useEffect(() => {
@@ -95,7 +101,7 @@ export function NumberTicker({
   // Stagger is an entrance flourish. Once the reveal has played, value
   // changes roll every digit immediately - a per-digit delay on live updates
   // reads as lag.
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(!animateOnMount);
   useEffect(() => {
     if (!armed || entered) return;
     const total = (duration + glyphs.length * stagger) * 1000;
@@ -130,6 +136,7 @@ export function NumberTicker({
               delay={entered ? 0 : i * stagger}
               duration={duration}
               blur={blur}
+              animateOnMount={animateOnMount}
               className={digitClassName}
             />
           );
@@ -145,18 +152,30 @@ function Digit({
   delay,
   duration,
   blur,
+  animateOnMount,
   className,
 }: {
   digit: number;
   delay: number;
   duration: number;
   blur: boolean;
+  animateOnMount: boolean;
   className?: string;
 }) {
   const reduce = useReducedMotion();
   const columnRef = useRef<HTMLSpanElement>(null);
+  // Skip the blur on the first paint when mounting without the roll.
+  const settled = useRef(animateOnMount);
+  const previousDigit = useRef(digit);
 
   useEffect(() => {
+    const digitChanged = previousDigit.current !== digit;
+    previousDigit.current = digit;
+    if (!settled.current) {
+      settled.current = true;
+      return;
+    }
+    if (!digitChanged) return;
     if (reduce || !blur || !columnRef.current || !Number.isFinite(digit)) {
       return;
     }
@@ -196,7 +215,7 @@ function Digit({
       <span className="invisible">{digit}</span>
       <motion.span
         ref={columnRef}
-        initial={{ y: 0 }}
+        initial={{ y: animateOnMount ? 0 : `-${digit * DIGIT_HEIGHT_EM}em` }}
         animate={{ y: `-${digit * DIGIT_HEIGHT_EM}em` }}
         transition={
           reduce

@@ -9,7 +9,7 @@ type SplitMode = "word" | "char";
 
 export interface TextRevealProps {
   /** Text to reveal. Pass an array to put each string on its own line. */
-  text: string | string[];
+  text: string | readonly string[];
   /** Element to render as the root. Default: "span" */
   as?: ElementType;
   /** Classes merged onto the root element. */
