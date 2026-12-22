@@ -80,7 +80,7 @@ export interface DotHistogramProps extends Omit<ComponentProps<"section">, "titl
   bins?: number;
   /** Fixed value range as [min, max]. Defaults to the 0.5th to 99.5th percentile, rounded out; outliers join the edge columns. */
   domain?: readonly [number, number];
-  /** What a new drag selects: "below" takes the lowest value up to the pointer, "range" takes from where the drag starts to where it ends. Either edge can be moved afterwards. Default: "below" */
+  /** What a new drag selects: "range" takes from where the drag starts to where it ends, "below" always takes the lowest value up to the pointer. Either edge can be moved afterwards. Default: "range" */
   brush?: "below" | "range";
   /** Color of selected dots. Default: "#ef4444" */
   color?: string;
@@ -135,7 +135,7 @@ export function DotHistogram({
   unit: unitProp,
   bins = 48,
   domain,
-  brush = "below",
+  brush = "range",
   color = "#ef4444",
   formatValue = defaultFormat,
   autoRelease = true,
