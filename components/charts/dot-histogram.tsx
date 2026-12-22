@@ -320,8 +320,10 @@ export function DotHistogram({
   const gripAt = (event: PointerEvent<HTMLDivElement>): Grip => {
     const bounds = plotRef.current?.getBoundingClientRect();
     if (!box || !bounds) return "new";
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
+    // The box is in layout pixels; a scaled parent makes screen pixels differ.
+    const zoom = bounds.width / width || 1;
+    const x = (event.clientX - bounds.left) / zoom;
+    const y = (event.clientY - bounds.top) / zoom;
     const reach = event.pointerType === "touch" ? EDGE_REACH.touch : EDGE_REACH.mouse;
     if (y < Math.min(box.top - reach, base - MIN_GRAB_HEIGHT)) return "new";
     if (x < box.left - reach || x > box.right + reach) return "new";

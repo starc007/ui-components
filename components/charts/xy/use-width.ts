@@ -12,7 +12,7 @@ import {
 export type ElementSize = { width: number; height: number };
 
 /**
- * Keeps `setSize` at `ref`'s rendered size. Zero sizes (a hidden plot) are
+ * Keeps `setSize` at `ref`'s layout size, which a scaled parent does not change. Zero sizes (a hidden plot) are
  * skipped, and an unchanged size keeps the previous object, so nothing
  * re-renders for a resize that changed nothing.
  */
@@ -24,7 +24,8 @@ export function useElementSize(
     const node = ref.current;
     if (!node) return;
     const measure = () => {
-      const { width, height } = node.getBoundingClientRect();
+      const width = node.clientWidth;
+      const height = node.clientHeight;
       if (width > 0 && height > 0)
         setSize((size) =>
           size.width === width && size.height === height ? size : { width, height },

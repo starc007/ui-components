@@ -148,6 +148,17 @@ export function useDots(options: DotsOptions) {
     return () => observer.disconnect();
   }, [plotRef, hasPoints, reduce, start, wake]);
 
+  // A parent that finishes scaling changes how many pixels the canvas needs.
+  useEffect(() => {
+    const onEnd = (event: TransitionEvent) => {
+      const canvas = latest.current.canvasRef.current;
+      if (event.propertyName !== "transform" && event.propertyName !== "scale") return;
+      if (canvas && event.target instanceof Node && event.target.contains(canvas)) render();
+    };
+    document.addEventListener("transitionend", onEnd);
+    return () => document.removeEventListener("transitionend", onEnd);
+  }, [render]);
+
   // Theme switches change the ink without a render.
   useEffect(() => {
     const observer = new MutationObserver(render);

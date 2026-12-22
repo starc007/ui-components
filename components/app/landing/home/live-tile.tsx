@@ -7,6 +7,7 @@ import { NewBadge } from "@/components/app/docs/new-badge";
 import { PreviewFit } from "@/components/app/landing/preview-fit";
 import { previews } from "@/components/previews";
 import { Link } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 import type { WallTile } from "./wall-picks";
 
 /**
@@ -23,7 +24,11 @@ export function LiveTile({ tile }: { tile: WallTile }) {
   return (
     <article
       ref={ref}
-      className="group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-card"
+      className={cn(
+        "group/tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-card",
+        // A new tile keeps strips free for its badge and, on touch, its name.
+        tile.isNew && "pt-8 [@media(hover:none)]:pb-8",
+      )}
     >
       {inView && Preview ? (
         <PreviewFit
