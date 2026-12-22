@@ -11,27 +11,14 @@ const data: DotHistogramPoint[] = Array.from({ length: 60 }, (_, i) => ({
   date: Date.UTC(2020 + (i % 3), 0, 1 + i),
 }));
 
-test("dot histogram exposes a data table, a threshold input and a timeline button", async () => {
-  const { container, getByRole, getAllByRole, rerender } = render(
+test("dot histogram exposes a data table, range inputs and a timeline button", async () => {
+  const { container, getByRole } = render(
     <DotHistogram data={data} label="Daily moves" unit="days" bins={12} domain={[-6, 6]} />,
   );
   expect(getByRole("table", { name: "Daily moves data" })).toBeTruthy();
-  expect(getAllByRole("slider")).toHaveLength(1);
-  expect(getByRole("slider", { name: "Daily moves: threshold" })).toBeTruthy();
-  expect(getByRole("button", { name: "Show by year" }).hasAttribute("disabled")).toBe(true);
-  expect((await axe(container)).violations).toEqual([]);
-  rerender(
-    <DotHistogram
-      data={data}
-      label="Daily moves"
-      unit="days"
-      bins={12}
-      domain={[-6, 6]}
-      brush="range"
-    />,
-  );
   expect(getByRole("slider", { name: "Daily moves: range start" })).toBeTruthy();
   expect(getByRole("slider", { name: "Daily moves: range end" })).toBeTruthy();
+  expect(getByRole("button", { name: "Show by year" }).hasAttribute("disabled")).toBe(true);
   expect((await axe(container)).violations).toEqual([]);
 });
 
@@ -39,7 +26,7 @@ test("keyboard range selection enables the timeline and announces the result", a
   const { container, getByRole } = render(
     <DotHistogram data={data} label="Daily moves" unit="days" bins={12} domain={[-6, 6]} />,
   );
-  const end = getByRole("slider", { name: "Daily moves: threshold" });
+  const end = getByRole("slider", { name: "Daily moves: range end" });
   await act(async () => fireEvent.change(end, { target: { value: "2" } }));
   expect(end.getAttribute("aria-valuetext")).toBe("-3");
   const button = getByRole("button", { name: "Show by year" });
@@ -48,6 +35,18 @@ test("keyboard range selection enables the timeline and announces the result", a
   expect(getByRole("button", { name: "Put back" })).toBeTruthy();
   expect(container.querySelector("[aria-live]")?.textContent).toContain("15 days in all");
   expect((await axe(container)).violations).toEqual([]);
+});
+
+test("a selection can be cleared from the keyboard, and focus stays in the chart", async () => {
+  const { container, getByRole } = render(
+    <DotHistogram data={data} label="Daily moves" unit="days" bins={12} domain={[-6, 6]} />,
+  );
+  const start = getByRole("slider", { name: "Daily moves: range start" });
+  await act(async () => fireEvent.change(start, { target: { value: "4" } }));
+  expect((await axe(container)).violations).toEqual([]);
+  await act(async () => fireEvent.click(getByRole("button", { name: "Clear selection" })));
+  expect(getByRole("button", { name: "Show by year" }).hasAttribute("disabled")).toBe(true);
+  expect(document.activeElement).toBe(getByRole("slider", { name: "Daily moves: range end" }));
 });
 
 test("empty dot histogram shows a readable state", async () => {

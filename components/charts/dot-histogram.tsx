@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
 import {
   type ComponentProps,
@@ -11,6 +12,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/motion/button/base";
+import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_OUT, SPRING_GLIDE } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
@@ -36,6 +38,8 @@ export const dotHistogramMessages = {
   empty: "No data",
   hint: "Drag across the pile to take everything this low or lower",
   hintRange: "Drag across the dots to pick a range",
+  hintAdjust: "Drag an edge or the whole box to change it",
+  clear: "Clear selection",
   answer: "About {perYear} a year, {count} {unit} in all",
   answerRare: "About once every {years} years, {count} {unit} in all",
   showTimeline: "Show by year",
@@ -57,7 +61,6 @@ export const dotHistogramMessages = {
   spanValue: "{from} to {to}",
   rangeStart: "{label}: range start",
   rangeEnd: "{label}: range end",
-  threshold: "{label}: threshold",
   caption: "{label} data",
   rangeHeader: "Range",
   countHeader: "Count",
@@ -77,13 +80,13 @@ export interface DotHistogramProps extends Omit<ComponentProps<"section">, "titl
   bins?: number;
   /** Fixed value range as [min, max]. Defaults to the 0.5th to 99.5th percentile, rounded out; outliers join the edge columns. */
   domain?: readonly [number, number];
-  /** "below" selects from the lowest value up to the pointer; "range" selects between where a drag starts and ends. Default: "below" */
+  /** What a new drag selects: "below" takes the lowest value up to the pointer, "range" takes from where the drag starts to where it ends. Either edge can be moved afterwards. Default: "below" */
   brush?: "below" | "range";
   /** Color of selected dots. Default: "#ef4444" */
   color?: string;
   /** Formats values on the axis, in range labels and in the average. Defaults to up to 2 decimals. */
   formatValue?: (value: number) => string;
-  /** Lay the selection out by year as soon as a drag ends. Default: true */
+  /** Lay a new selection out by year as soon as its drag ends. Adjusting an existing one waits for the button. Default: true */
   autoRelease?: boolean;
   /** Called with the selected range while it changes, or null when it clears. */
   onSelectionChange?: (range: DotHistogramRange | null) => void;
@@ -101,6 +104,28 @@ const clampLabel = (center: number, size: number, width: number) =>
   Math.max(0, Math.min(width - size, center - size / 2));
 
 type BinRange = readonly [number, number];
+
+/** What a press on the plot would do: start a selection, move one of its edges, or move all of it. */
+type Grip = "new" | "start" | "end" | "move";
+interface Drag {
+  grip: Grip;
+  /** Pointer position at the press, in columns. */
+  from: number;
+  previous: BinRange | null;
+  wasReleased: boolean;
+  /** False until the pointer changes something. */
+  moved: boolean;
+}
+const GRIP_CURSOR: Record<Grip, string> = {
+  new: "cursor-crosshair",
+  start: "cursor-ew-resize",
+  end: "cursor-ew-resize",
+  move: "cursor-grab active:cursor-grabbing",
+};
+/** How far outside an edge still grabs it, in px. */
+const EDGE_REACH = { mouse: 8, touch: 18 };
+/** Selections in the thin tails are only a few dots tall, so the box can be grabbed up to this height. */
+const MIN_GRAB_HEIGHT = 44;
 
 /** Dot histogram you drag across to select a range; the selection then flies into a timeline by year. */
 export function DotHistogram({
@@ -142,6 +167,7 @@ export function DotHistogram({
   const [released, setReleased] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [grip, setGrip] = useState<Grip>("new");
   // New data means new columns: drop a selection made against the old ones.
   const [rangeModel, setRangeModel] = useState(model);
   if (rangeModel !== model) {
@@ -254,7 +280,7 @@ export function DotHistogram({
       const chip = chipRef.current;
       if (!chip) return;
       const x = clampLabel((sim.box.left + sim.box.right) / 2, chip.offsetWidth, width);
-      chip.style.transform = `translate3d(${x}px, ${Math.max(0, sim.box.top - 30)}px, 0)`;
+      chip.style.transform = `translate3d(${x}px, ${Math.max(-10, sim.box.top - 32)}px, 0)`;
     },
   });
 
@@ -282,44 +308,96 @@ export function DotHistogram({
     cardShown.current = true;
   }, [cardCenter, cardTop, width, reduce, cardX, cardY]);
 
-  // Brush. Pressing the pile while the timeline is open puts the dots back and starts over.
-  const anchor = useRef<{ bin: number; previous: BinRange | null; wasReleased: boolean } | null>(
-    null,
-  );
-  const binAt = (clientX: number) => {
+  // Brush. A press grabs the selection it lands on, or starts a new one anywhere else.
+  // Pressing while the timeline is open puts the dots back and starts over.
+  const drag = useRef<Drag | null>(null);
+  const endInput = useRef<HTMLInputElement>(null);
+  const columnAt = (clientX: number) => {
     const bounds = plotRef.current?.getBoundingClientRect();
-    if (!bounds?.width) return 0;
-    return Math.min(
-      binCount - 1,
-      Math.max(0, Math.floor(((clientX - bounds.left) / bounds.width) * binCount)),
-    );
+    return bounds?.width ? ((clientX - bounds.left) / bounds.width) * binCount : 0;
   };
-  const brushTo = (bin: number, start: number): BinRange =>
-    brush === "below" ? [0, bin + 1] : [Math.min(start, bin), Math.max(start, bin) + 1];
+  const binAt = (position: number) => Math.min(binCount - 1, Math.max(0, Math.floor(position)));
+  const gripAt = (event: PointerEvent<HTMLDivElement>): Grip => {
+    const bounds = plotRef.current?.getBoundingClientRect();
+    if (!box || !bounds) return "new";
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const reach = event.pointerType === "touch" ? EDGE_REACH.touch : EDGE_REACH.mouse;
+    if (y < Math.min(box.top - reach, base - MIN_GRAB_HEIGHT)) return "new";
+    if (x < box.left - reach || x > box.right + reach) return "new";
+    // A narrow box keeps its middle third for moving.
+    const inside = Math.min(reach, (box.right - box.left) / 3);
+    if (x > box.right - inside) return "end";
+    if (x < box.left + inside) return "start";
+    return "move";
+  };
+  const dragTo = ({ grip: held, from: start, previous }: Drag, position: number): BinRange => {
+    if (held === "new" || !previous) {
+      const bin = binAt(position);
+      const first = binAt(start);
+      return brush === "below" ? [0, bin + 1] : [Math.min(first, bin), Math.max(first, bin) + 1];
+    }
+    const [low, high] = previous;
+    const shift = Math.round(position - start);
+    if (held === "move") {
+      const by = Math.max(-low, Math.min(binCount - high, shift));
+      return [low + by, high + by];
+    }
+    // An edge dragged past the other one swaps with it, and the box never gets thinner than a column.
+    const fixed = held === "start" ? high : low;
+    const edge = Math.max(0, Math.min(binCount, (held === "start" ? low : high) + shift));
+    if (edge === fixed) return held === "start" ? [fixed - 1, fixed] : [fixed, fixed + 1];
+    return [Math.min(edge, fixed), Math.max(edge, fixed)];
+  };
+  const clear = () => {
+    setReleased(false);
+    commitRange(null);
+  };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || drag.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const bin = binAt(event.clientX);
-    anchor.current = { bin, previous: range, wasReleased: released };
-    if (released) setReleased(false);
+    const held = gripAt(event);
+    const next: Drag = {
+      grip: held,
+      from: columnAt(event.clientX),
+      previous: range,
+      wasReleased: released,
+      moved: false,
+    };
+    drag.current = next;
+    setGrip(held);
     setDragging(true);
     setHover(null);
-    commitRange(brushTo(bin, bin));
+    // With a selection on screen, wait: a press that never moves clears it instead.
+    if (held !== "new" || box) return;
+    next.moved = true;
+    if (released) setReleased(false);
+    commitRange(dragTo(next, next.from));
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (anchor.current) commitRange(brushTo(binAt(event.clientX), anchor.current.bin));
-    else if (canHover && event.pointerType !== "touch" && !released)
-      setHover(binAt(event.clientX));
+    const held = drag.current;
+    if (held) {
+      const position = columnAt(event.clientX);
+      if (!held.moved && Math.abs(position - held.from) * column < 4) return;
+      held.moved = true;
+      commitRange(dragTo(held, position));
+    } else if (canHover && event.pointerType !== "touch") {
+      setGrip(gripAt(event));
+      if (!released) setHover(binAt(columnAt(event.clientX)));
+    }
   };
   const endDrag = (cancelled: boolean) => {
-    const drag = anchor.current;
-    if (!drag) return;
-    anchor.current = null;
+    const held = drag.current;
+    if (!held) return;
+    drag.current = null;
     setDragging(false);
     if (cancelled) {
-      commitRange(drag.previous);
-      if (drag.wasReleased) setReleased(true);
-    } else if (autoRelease) setReleased(true);
+      commitRange(held.previous);
+      if (held.wasReleased) setReleased(true);
+    } else if (held.grip === "new") {
+      if (!held.moved) clear();
+      else if (autoRelease) setReleased(true);
+    }
   };
 
   const describeRange = (lo: number, hi: number) => {
@@ -351,7 +429,15 @@ export function DotHistogram({
 
   const startIndex = range ? range[0] : 0;
   const endIndex = range ? range[1] - 1 : binCount - 1;
-  const line = released && range ? answer : brush === "below" ? t("hint") : t("hintRange");
+  const status = released && range ? "answer" : range && !dragging ? "adjust" : "hint";
+  const line =
+    status === "answer"
+      ? answer
+      : status === "adjust"
+        ? t("hintAdjust")
+        : brush === "below"
+          ? t("hint")
+          : t("hintRange");
 
   return (
     <section
@@ -365,7 +451,7 @@ export function DotHistogram({
           {title ? <p className="text-sm font-medium">{title}</p> : null}
           <p aria-live="polite" className="min-h-8 text-xs text-muted-foreground sm:min-h-4">
             <motion.span
-              key={released ? "answer" : "hint"}
+              key={status}
               className="block"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -402,7 +488,7 @@ export function DotHistogram({
             className={cn(
               "absolute inset-0 touch-pan-y",
               TOUCH_GESTURE_CONTENT_CLASS,
-              "cursor-crosshair",
+              GRIP_CURSOR[released ? "new" : grip],
               dragging && "select-none",
             )}
             onPointerDown={onPointerDown}
@@ -415,7 +501,6 @@ export function DotHistogram({
             {range && !released ? (
               <motion.div
                 key="selection"
-                aria-hidden="true"
                 className="pointer-events-none absolute top-0 left-0"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -424,13 +509,32 @@ export function DotHistogram({
               >
                 <div
                   ref={chipRef}
-                  className="w-max whitespace-nowrap rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px] tabular-nums text-foreground"
+                  className="flex w-max items-center gap-1 whitespace-nowrap rounded-full border border-border bg-background py-0.5 pr-0.5 pl-2 font-mono text-[11px] tabular-nums text-foreground"
                 >
-                  {t("rangeChip", {
-                    range: describeRange(range[0], range[1]),
-                    count: selection.count,
-                    unit,
-                  })}
+                  <span aria-hidden="true">
+                    {t("rangeChip", {
+                      range: describeRange(range[0], range[1]),
+                      count: selection.count,
+                      unit,
+                    })}
+                  </span>
+                  <Tooltip content={t("clear")}>
+                    <button
+                      type="button"
+                      aria-label={t("clear")}
+                      className={cn(
+                        "relative grid size-5 place-items-center rounded-full text-muted-foreground outline-none transition-colors before:absolute before:-inset-2 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                        !dragging && "pointer-events-auto",
+                      )}
+                      onClick={(event) => {
+                        clear();
+                        // Opened by keyboard: keep focus in the chart once this button is gone.
+                        if (event.detail === 0) endInput.current?.focus();
+                      }}
+                    >
+                      <X aria-hidden="true" className="size-3" />
+                    </button>
+                  </Tooltip>
                 </div>
               </motion.div>
             ) : null}
@@ -461,7 +565,6 @@ export function DotHistogram({
               </motion.div>
             ) : null}
           </AnimatePresence>
-          {brush === "range" ? (
           <input
             type="range"
             className="sr-only"
@@ -480,8 +583,8 @@ export function DotHistogram({
               if (event.key === "Escape") commitRange(null);
             }}
           />
-          ) : null}
           <input
+            ref={endInput}
             type="range"
             className="sr-only"
             min={0}
@@ -489,11 +592,11 @@ export function DotHistogram({
             step={1}
             value={endIndex}
             disabled={released}
-            aria-label={brush === "range" ? t("rangeEnd", { label }) : t("threshold", { label })}
+            aria-label={t("rangeEnd", { label })}
             aria-valuetext={formatValue(model.bins[endIndex].high)}
             onChange={(event) => {
               const hi = Number(event.target.value);
-              commitRange(brush === "range" ? [Math.min(startIndex, hi), hi + 1] : [0, hi + 1]);
+              commitRange([Math.min(startIndex, hi), hi + 1]);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape") commitRange(null);

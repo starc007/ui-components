@@ -143,6 +143,20 @@ export function paint(
         context.lineTo(x, y + arm * sy);
       }
     context.stroke();
+    // A grip on each side shows that the edges move.
+    const grip = Math.min(18, bottom - top - arm * 2 - 6);
+    if (grip >= 6 && right - left > 10) {
+      const middle = (top + bottom) / 2;
+      context.lineWidth = 3;
+      context.lineCap = "round";
+      context.beginPath();
+      for (const x of [Math.max(1.5, left), Math.min(width - 1.5, right)]) {
+        context.moveTo(x, middle - grip / 2);
+        context.lineTo(x, middle + grip / 2);
+      }
+      context.stroke();
+      context.lineCap = "butt";
+    }
   }
   context.globalAlpha = 1;
 }
