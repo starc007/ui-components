@@ -82,6 +82,7 @@ const COMPONENT_DATES = {
   "sounds/trash-sound": { publishedAt: "2026-11-26", updatedAt: "2026-11-26" },
   "sounds/unlock-sound": { publishedAt: "2026-11-26", updatedAt: "2026-11-26" },
   "sounds/whisper-sound": { publishedAt: "2026-11-26", updatedAt: "2026-11-26" },
+  "charts/dot-histogram": { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
   "charts/line-chart": { publishedAt: "2026-10-27", updatedAt: "2026-12-14" },
   "charts/bar-chart": { publishedAt: "2026-10-27", updatedAt: "2026-12-14" },
   "charts/sparkline": { publishedAt: "2026-10-27", updatedAt: "2026-12-08" },

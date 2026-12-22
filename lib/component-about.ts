@@ -2110,6 +2110,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "dot-histogram": {
+    overview:
+      "Dot Histogram is an animated React distribution chart that draws every event as one dot, piled into value columns on a canvas, so thousands of points stay fast. The dots rain into place when the chart scrolls into view. Drag across the pile to take everything that low or lower, or pick any range with brush set to range. Put the dots back and the box stays, so either edge or the whole box can be dragged somewhere else, or cleared. The selected dots turn red and the stats below show the count, how often it happens, the average and the busiest year. When the drag ends, the selection pours into a timeline by year, oldest first, carried by a shared current that fades as each dot lands. Dots keep their speed, so Put back or a new drag bends the stream around mid-air without a jump.",
+    useWhen: [
+      "A finance app shows how often daily moves past a threshold happen and in which years they clustered.",
+      "A product dashboard lets people pick a slice of response times or order sizes and see when those events happened.",
+      "A data story explains a distribution by letting readers pull a tail out of the pile.",
+    ],
+    accessibility:
+      "Two native range inputs set the start and end of the selection, so Arrow keys, Home and End pick the selection, screen readers hear each edge value, and Escape or the Clear selection button removes it. The Show by year and Put back button opens and closes the timeline, its result is read out through a polite live region, and a visually hidden table lists every column with its count. Touch drags select horizontally while vertical swipes still scroll the page. With reduced motion enabled, the rain and the flight are skipped and dots move straight to their places.",
+    faq: [
+      {
+        question: "How do I make a dot histogram in React?",
+        answer:
+          "Install the chart with the shadcn CLI and pass data to DotHistogram, with each point's id, value and date. bins sets the number of columns and domain fixes the value range.",
+      },
+      {
+        question: "Can I keep the selection without the timeline?",
+        answer:
+          "Yes. Set autoRelease to false and the selection stays in the pile until someone presses Show by year. onSelectionChange reports the range and its count as it changes.",
+      },
+      {
+        question: "How many points can it draw?",
+        answer:
+          "Dots are drawn on a canvas in a few batched paths, so tens of thousands of points stay smooth. Dot size adapts to the plot so the tallest column always fits.",
+      },
+    ],
+  },
   "volume-profile": {
     overview:
       "Volume Profile is an animated React volume-by-price chart for trading interfaces. It draws a horizontal bar for each price bin you supply, highlights the point of control, and shades a value area made of whole bins around it, 70 percent by default. Bars spring to new lengths with Framer Motion when data updates, unequal bins and price gaps keep accurate geometry, and a cursor-following tooltip shows exact price, volume and share readouts.",

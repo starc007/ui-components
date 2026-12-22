@@ -107,6 +107,7 @@ export const componentSummaries: Record<string, string> = {
     "Live OHLC candles with volume and a crosshair price readout.",
   "donut-chart":
     "Rounded share segments linked to a center readout and legend.",
+  "dot-histogram": "A pile of dots you drag across to filter, then see by year.",
   "volume-profile":
     "Volume by price with point of control and value area highlights.",
   "status-bar": "Uptime-style history in rounded bars with period tooltips.",

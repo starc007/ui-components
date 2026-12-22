@@ -602,6 +602,9 @@ export const previews: Record<string, ComponentType> = {
   "motion/number-ticker": dynamic(() =>
     import("./motion/number-ticker.preview").then((m) => m.NumberTickerPreview),
   ),
+  "charts/dot-histogram": dynamic(() =>
+    import("./charts/dot-histogram.preview").then((m) => m.DotHistogramPreview),
+  ),
   "charts/treemap": dynamic(() =>
     import("./charts/treemap.preview").then((m) => m.TreemapPreview),
   ),
