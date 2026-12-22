@@ -166,7 +166,7 @@ Then describe what you saw, not what you felt. "The label is cut off for the fir
 
 Buttons are half of the look. The other half is the picture in the feature card, and agents struggle there too: a stock blob on one page, an icon grid on the next.
 
-[Illos](https://illos.dev), made by my friend Naved Alam, is built for this. It has 243 animated illustrations in 5 styles, and 87 of them are free with no account. Pick one style and stay in it.
+[Illos](https://illos.dev), made by my friend [Naved Alam](https://x.com/Navedux), is built for this. It has 243 animated illustrations in 5 styles, and 87 of them are free with no account. Pick one style and stay in it.
 
 They install the same way, as source:
 
