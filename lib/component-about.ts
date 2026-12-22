@@ -2112,7 +2112,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "dot-histogram": {
     overview:
-      "Dot Histogram is an animated React distribution chart that draws every event as one dot, piled into value columns on a canvas, so thousands of points stay fast. The dots rain into place when the chart scrolls into view. Drag across the pile to take everything that low or lower, or pick any range with brush set to range: the selected dots turn red and the stats below show the count, how often it happens, the average and the busiest year. When the drag ends, the selection pours into a timeline by year, oldest first, each dot on its own curved path, and Put back or a new drag turns the stream around from wherever the dots are.",
+      "Dot Histogram is an animated React distribution chart that draws every event as one dot, piled into value columns on a canvas, so thousands of points stay fast. The dots rain into place when the chart scrolls into view. Drag across the pile to take everything that low or lower, or pick any range with brush set to range: the selected dots turn red and the stats below show the count, how often it happens, the average and the busiest year. When the drag ends, the selection pours into a timeline by year, oldest first, carried by a shared current that fades as each dot lands. Dots keep their speed, so Put back or a new drag bends the stream around mid-air without a jump.",
     useWhen: [
       "A finance app shows how often daily moves past a threshold happen and in which years they clustered.",
       "A product dashboard lets people pick a slice of response times or order sizes and see when those events happened.",

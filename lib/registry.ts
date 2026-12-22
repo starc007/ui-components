@@ -1303,7 +1303,7 @@ export const registry: CategoryEntry[] = [
         file: "components/charts/dot-histogram.tsx",
         usageFile: "components/previews/charts/dot-histogram.usage.tsx",
         badge: "new",
-        launchedAt: "2026-12-21",
+        launchedAt: "2026-12-22",
         keywords: ["dot histogram", "dot plot react", "drag to filter chart", "brush selection chart", "distribution chart"],
       },
       {
