@@ -80,7 +80,7 @@ export interface DotHistogramProps extends Omit<ComponentProps<"section">, "titl
   bins?: number;
   /** Fixed value range as [min, max]. Defaults to the 0.5th to 99.5th percentile, rounded out; outliers join the edge columns. */
   domain?: readonly [number, number];
-  /** What a new drag selects: "below" takes the lowest value up to the pointer, "range" takes from where the drag starts to where it ends. Either edge can be moved afterwards. Default: "below" */
+  /** What a new drag selects: "range" takes from where the drag starts to where it ends, "below" always takes the lowest value up to the pointer. Either edge can be moved afterwards. Default: "range" */
   brush?: "below" | "range";
   /** Color of selected dots. Default: "#ef4444" */
   color?: string;
@@ -135,7 +135,7 @@ export function DotHistogram({
   unit: unitProp,
   bins = 48,
   domain,
-  brush = "below",
+  brush = "range",
   color = "#ef4444",
   formatValue = defaultFormat,
   autoRelease = true,
@@ -320,8 +320,10 @@ export function DotHistogram({
   const gripAt = (event: PointerEvent<HTMLDivElement>): Grip => {
     const bounds = plotRef.current?.getBoundingClientRect();
     if (!box || !bounds) return "new";
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
+    // The box is in layout pixels; a scaled parent makes screen pixels differ.
+    const zoom = bounds.width / width || 1;
+    const x = (event.clientX - bounds.left) / zoom;
+    const y = (event.clientY - bounds.top) / zoom;
     const reach = event.pointerType === "touch" ? EDGE_REACH.touch : EDGE_REACH.mouse;
     if (y < Math.min(box.top - reach, base - MIN_GRAB_HEIGHT)) return "new";
     if (x < box.left - reach || x > box.right + reach) return "new";

@@ -31,7 +31,9 @@ export function paint(
 ) {
   const context = canvas.getContext("2d");
   if (!context || !width) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Match the pixels the canvas covers on screen, so dots stay crisp and even in a scaled parent.
+  const zoom = canvas.getBoundingClientRect().width / width || 1;
+  const dpr = Math.min((window.devicePixelRatio || 1) * zoom, 2);
   const pixelWidth = Math.round(width * dpr);
   const pixelHeight = Math.round(height * dpr);
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
