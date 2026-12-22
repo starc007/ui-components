@@ -1,5 +1,5 @@
 ---
-title: "How to Get Good React Animations From Claude Code and Cursor"
+title: "Get Good React Animations From Claude Code, Codex and Cursor"
 description: "Coding agents write stiff React animations by default. Fix it with real component source over MCP, motion rules in AGENTS.md and a short review checklist."
 publishedAt: 2026-12-22
 tags: react, framermotion, ai, shadcn
@@ -11,7 +11,7 @@ You ask your agent for a save button with a loading state. It works. It also fee
 
 The label snaps. The width jumps. The hover scales up for no reason.
 
-React animations from Claude Code, Cursor or Codex usually fail the same way: the code is valid and the timing is a guess. A better prompt helps a little. Giving the agent real source to work from, and rules to follow, helps a lot more.
+React animations from Claude Code, Codex or Cursor usually fail the same way: the code is valid and the timing is a guess. A better prompt helps a little. Giving the agent real source to work from, and rules to follow, helps a lot more.
 
 ## Why do coding agents write stiff React animations?
 
@@ -210,7 +210,7 @@ So you know who is talking: I build beUI, beUI Pro and dotsafe. Naved builds Ill
 
 ## FAQ
 
-### How do I stop Claude Code or Cursor from generating stiff animations?
+### How do I stop Claude Code, Codex or Cursor from generating stiff animations?
 
 Give it tuned component source to install and a short list of motion rules in `AGENTS.md` or `CLAUDE.md`. Include exact numbers, such as press feedback in 100 to 160ms, and a shared file of springs to import from.
 
