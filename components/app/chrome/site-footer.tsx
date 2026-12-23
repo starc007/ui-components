@@ -23,7 +23,7 @@ const PRODUCTS = [
     href: "https://pulsemac.app/?utm_source=beui&utm_medium=referral&utm_campaign=pulse_launch&utm_content=footer",
     label: "Pulse",
   },
-  { href: "https://usemarkd.app", label: "Markd" },
+  { href: "https://useairtime.app", label: "Airtime" },
   { href: "https://dotsafe.dev", label: "Dotsafe" },
 ];
 
