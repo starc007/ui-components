@@ -71,6 +71,10 @@ export function RangeSlider({ showTicks = true, className, ...options }: RangeSl
       {...trackProps}
       className={cn(
         "relative flex h-10 w-full touch-none items-center overflow-hidden rounded-lg bg-muted",
+        // Keyboard focus outlines the whole track, drawn inside its edge, as
+        // the other sliders ring their whole surface. An inset ring on the
+        // 4px handle had no room to show.
+        "has-focus-visible:outline-solid has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-muted-foreground",
         TOUCH_GESTURE_CLASS,
         options.disabled
           ? "pointer-events-none opacity-50"
@@ -101,7 +105,7 @@ export function RangeSlider({ showTicks = true, className, ...options }: RangeSl
         {...sliderProps}
         animate={reduce ? undefined : { scaleY: dragging ? 1.35 : 1 }}
         transition={SPRING_BOUNCY}
-        className="absolute left-0 top-1/2 h-6 w-1 rounded-full bg-primary outline-none ring-inset ring-primary/30 focus-visible:ring-4"
+        className="absolute left-0 top-1/2 h-6 w-1 rounded-full bg-primary outline-none"
         style={{ x: thumbX, y: "-50%" }}
       />
     </div>

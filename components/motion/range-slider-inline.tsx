@@ -341,7 +341,10 @@ export function InlineSlider({
             commit(next);
           }
         }}
-        className="absolute inset-0 cursor-inherit touch-none rounded-lg border-0 outline-none"
+        // Keyboard focus outlines the track, drawn inside its edge so the
+        // track's overflow clip cannot cut it off. The inherited radius keeps
+        // the outline on the track's corners when a caller changes them.
+        className="absolute inset-0 cursor-inherit touch-none rounded-[inherit] border-0 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-muted-foreground"
       />
     </div>
   );

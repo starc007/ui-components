@@ -120,7 +120,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A mobile or kiosk interface wants a ruler or bubble style picker for weights, heights or amounts.",
     ],
     accessibility:
-      "Each slider exposes the slider role with its minimum, maximum and current value, and accepts an aria-label and a formatted value text for screen readers. Arrow keys move one step, Page Up and Page Down move ten, and Home and End jump to the bounds. With reduced motion enabled, the bounce, wave and momentum effects are removed while the value still updates.",
+      "Each slider exposes the slider role with its minimum, maximum and current value, and accepts an aria-label and a formatted value text for screen readers. Arrow keys move one step, Page Up and Page Down move ten, and Home and End jump to the bounds. Keyboard focus shows an outline or ring on every slider in both themes; the stepped and inline sliders draw it inside the track. With reduced motion enabled, the bounce, wave and momentum effects are removed while the value still updates.",
     faq: [
       {
         question: "How do I build a custom range slider in React?",
