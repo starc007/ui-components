@@ -722,6 +722,9 @@ export const previews: Record<string, ComponentType> = {
   "motion/radio-description": dynamic(() =>
     import("./motion/radio-description.preview").then((m) => m.RadioDescriptionPreview),
   ),
+  "motion/radio-required": dynamic(() =>
+    import("./motion/radio-required.preview").then((m) => m.RadioRequiredPreview),
+  ),
   "blocks/otp-input": dynamic(() =>
     import("./blocks/otp-input.preview").then((m) => m.OTPInputPreview),
   ),

@@ -139,7 +139,7 @@ const COMPONENT_DATES = {
   "motion/combobox": { publishedAt: "2026-08-11", updatedAt: "2026-11-30" },
   "motion/multi-select": { publishedAt: "2026-08-29", updatedAt: "2026-11-30" },
   "motion/checkbox": { publishedAt: "2026-06-23", updatedAt: "2026-11-10" },
-  "motion/radio": { publishedAt: "2026-06-23", updatedAt: "2026-10-18" },
+  "motion/radio": { publishedAt: "2026-06-23", updatedAt: "2026-12-23" },
   "motion/bottom-sheet": { publishedAt: "2026-05-17", updatedAt: "2026-11-30" },
   "motion/pull-to-refresh": { publishedAt: "2026-07-17", updatedAt: "2026-11-10" },
   "motion/shared-layout-bg": { publishedAt: "2026-05-17", updatedAt: "2026-11-10" },
@@ -191,7 +191,7 @@ const COMPONENT_DATES = {
   },
   "agents/chat-app": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-19",
+    updatedAt: "2026-12-23",
   },
   "agents/message-bubble": {
     publishedAt: "2026-08-02",
@@ -211,7 +211,7 @@ const COMPONENT_DATES = {
   },
   "agents/approval-card": {
     publishedAt: "2026-08-01",
-    updatedAt: "2026-12-14",
+    updatedAt: "2026-12-23",
   },
   "agents/code-block": {
     publishedAt: "2026-08-02",
