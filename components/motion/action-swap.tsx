@@ -2,7 +2,7 @@
 
 import { AnimatePresence, type HTMLMotionProps, motion, useReducedMotion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PRESS, SPRING_SWAP } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 
@@ -195,6 +195,12 @@ export function ActionSwapText({
   const cascade = animation === "cascade" && label !== null && !reduce;
   const coreAnimation: CoreAnimation =
     animation === "cascade" ? "roll" : animation;
+  // Letters skip their entrance only in the first render. initial={false} on
+  // AnimatePresence would also block it when the first label comes back after
+  // some letters finished their exit, and motion before 13.4.4 then leaves
+  // those letters blank.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   return (
     <span
@@ -227,7 +233,7 @@ export function ActionSwapText({
         <>
           {/* Letters are decorative fragments; readers get the whole label. */}
           <span className="sr-only">{label}</span>
-          <AnimatePresence initial={false}>
+          <AnimatePresence>
             <motion.span
               key={`cascade-${value}`}
               aria-hidden
@@ -244,7 +250,7 @@ export function ActionSwapText({
                   variants={CASCADE_LETTER_VARIANTS}
                   // Own states: a label that swaps away and straight back
                   // re-enters mid-exit, and only owned targets are restored.
-                  initial="initial"
+                  initial={mounted ? "initial" : false}
                   animate="animate"
                   exit="exit"
                   className="inline-block whitespace-pre will-change-[opacity,filter,transform]"
