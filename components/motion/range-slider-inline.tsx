@@ -76,7 +76,7 @@ export function InlineSlider({
   const reduce = useReducedMotion();
   const step = options.step && options.step > 0 ? options.step : 1;
   const precision = step.toFixed(6).replace(/0+$/, "").split(".")[1]?.length ?? 0;
-  const { current, min, max, commit, trackProps, sliderProps } = useSlider({
+  const { current, min, max, commit, focusRing, focusFromPointer, trackProps, sliderProps } = useSlider({
     ...options,
     step: 10 ** -precision,
     "aria-label": options["aria-label"] ?? label,
@@ -253,7 +253,7 @@ export function InlineSlider({
         handleX.stop();
         cancelDragCommit();
         capturePointer(event.currentTarget, event.pointerId);
-        event.currentTarget.querySelector<HTMLButtonElement>("[role=slider]")?.focus({ preventScroll: true });
+        focusFromPointer();
       }}
       onPointerMove={(event) => {
         const active = gesture.current;
@@ -344,7 +344,10 @@ export function InlineSlider({
         // Keyboard focus outlines the track, drawn inside its edge so the
         // track's overflow clip cannot cut it off. The inherited radius keeps
         // the outline on the track's corners when a caller changes them.
-        className="absolute inset-0 cursor-inherit touch-none rounded-[inherit] border-0 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-muted-foreground"
+        className={cn(
+          "absolute inset-0 cursor-inherit touch-none rounded-[inherit] border-0 outline-none",
+          focusRing && "outline-solid outline-2 -outline-offset-2 outline-muted-foreground",
+        )}
       />
     </div>
   );

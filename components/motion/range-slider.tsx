@@ -26,7 +26,7 @@ export interface RangeSliderProps extends SliderOptions {
 
 export function RangeSlider({ showTicks = true, className, ...options }: RangeSliderProps) {
   const reduce = useReducedMotion();
-  const { percent, dragging, min, max, step, trackProps, sliderProps } = useSlider(options);
+  const { percent, dragging, min, max, step, focusRing, trackProps, sliderProps } = useSlider(options);
   const [trackWidth, setTrackWidth] = useState(292);
   useLayoutEffect(() => {
     const track = trackProps.ref.current;
@@ -67,14 +67,20 @@ export function RangeSlider({ showTicks = true, className, ...options }: RangeSl
       : [];
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: a pointer surface for the slider handle inside, which owns focus, keys and the accessible value.
     <div
       {...trackProps}
+      // The hook focuses the handle on pointerdown. Keep the mouse event that
+      // follows a press or tap on the bare track from moving focus off it.
+      onMouseDown={(event) => {
+        if (event.button === 0) event.preventDefault();
+      }}
       className={cn(
         "relative flex h-10 w-full touch-none items-center overflow-hidden rounded-lg bg-muted",
         // Keyboard focus outlines the whole track, drawn inside its edge, as
         // the other sliders ring their whole surface. An inset ring on the
         // 4px handle had no room to show.
-        "has-focus-visible:outline-solid has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-muted-foreground",
+        focusRing && "outline-solid outline-2 -outline-offset-2 outline-muted-foreground",
         TOUCH_GESTURE_CLASS,
         options.disabled
           ? "pointer-events-none opacity-50"

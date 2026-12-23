@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -13,6 +14,19 @@ import { tickSound } from "@/lib/sounds/tick";
 import { capturePointer, releasePointer } from "@/lib/touch";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+// Keys a slider acts on. They show the focus ring even with a modifier held,
+// since the value still moves; other keys show it only without one.
+const SLIDER_KEYS = new Set([
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowLeft",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+]);
 
 /** Nearest legal value on [min, max] for the given step. max counts as a
  * candidate when the step does not divide the range, so a pointer near the end
@@ -83,6 +97,11 @@ export function useSlider({
   const draggingRef = useRef(false);
   const [internal, setInternal] = useState(defaultValue);
   const [dragging, setDragging] = useState(false);
+  // Whether the handle should draw a focus ring: after keyboard focus, or
+  // once a key is pressed on it. :focus-visible cannot tell: it also matches
+  // the script focus that follows a pointer press.
+  const [focusRing, setFocusRing] = useState(false);
+  const pointerFocusRef = useRef(false);
   const controlled = value !== undefined;
   // Collapse inverted or empty ranges and non-positive steps here, so that
   // percent, ticks and the keyboard maths never divide by zero or walk a
@@ -127,6 +146,36 @@ export function useSlider({
     [commit, lo, hi],
   );
 
+  // A press on the track should land keyboard focus on the handle, so arrow
+  // keys work after a tap, without a ring until a key is pressed.
+  const focusFromPointer = useCallback(() => {
+    setFocusRing(false);
+    pointerFocusRef.current = true;
+    sliderEl.current?.focus({ preventScroll: true });
+    pointerFocusRef.current = false;
+  }, []);
+
+  const onFocus = useCallback((event: FocusEvent<HTMLElement>) => {
+    setFocusRing(!pointerFocusRef.current && event.currentTarget.matches(":focus-visible"));
+  }, []);
+
+  const onBlur = useCallback(() => setFocusRing(false), []);
+
+  // Capture phase, so a component that replaces onKeyDown keeps the ring.
+  // An earlier listener may have moved focus away during this key press, so
+  // check the handle still has it.
+  const onKeyDownCapture = useCallback((event: KeyboardEvent<HTMLElement>) => {
+    if (!event.currentTarget.matches(":focus")) return;
+    const shortcut = event.altKey || event.ctrlKey || event.metaKey;
+    if (!shortcut || SLIDER_KEYS.has(event.key)) setFocusRing(true);
+  }, []);
+
+  // A keyboard user can Tab to the server-rendered handle before hydration,
+  // when no focus handler is attached yet.
+  useLayoutEffect(() => {
+    if (sliderEl.current?.matches(":focus-visible")) setFocusRing(true);
+  }, []);
+
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
       if (disabled) return;
@@ -136,11 +185,10 @@ export function useSlider({
       draggingRef.current = true;
       setDragging(true);
       capturePointer(event.currentTarget, event.pointerId);
-      // A click on the track should land keyboard focus on the handle.
-      sliderEl.current?.focus({ preventScroll: true });
+      focusFromPointer();
       commitFromX(event.clientX);
     },
-    [disabled, commitFromX],
+    [disabled, commitFromX, focusFromPointer],
   );
 
   const onPointerMove = useCallback(
@@ -186,6 +234,11 @@ export function useSlider({
     max: hi,
     step: stride,
     commit,
+    /** True while the handle has focus from the keyboard, or a key was pressed
+     * on it since a pointer press; draw the focus ring from this. */
+    focusRing,
+    /** Focuses the handle for a pointer press without showing the ring. */
+    focusFromPointer,
     /** Pointer handlers for the track element - drag anywhere on it. */
     trackProps: {
       ref: trackRef,
@@ -209,6 +262,9 @@ export function useSlider({
       "aria-valuenow": current,
       "aria-valuetext": formatValueText?.(current),
       "aria-disabled": disabled || undefined,
+      onFocus,
+      onBlur,
+      onKeyDownCapture,
       onKeyDown,
     },
   };
