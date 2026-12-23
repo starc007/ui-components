@@ -46,7 +46,7 @@ const tabStops = (root: ParentNode, selector: string) =>
 
 describe("select keyboard", () => {
   test("open listbox has one tab stop and focus follows the arrow keys", async () => {
-    const { container, getByRole } = render(
+    const { getByRole } = render(
       <Select defaultValue="next">
         <SelectTrigger>
           <SelectValue />
@@ -58,6 +58,14 @@ describe("select keyboard", () => {
             Unavailable
           </SelectItem>
           <SelectItem value="vue">Vue</SelectItem>
+          {Array.from({ length: 10 }, (_, index) => {
+            const value = `option-${index + 5}`;
+            return (
+              <SelectItem key={value} value={value}>
+                {`Option ${index + 5}`}
+              </SelectItem>
+            );
+          })}
         </SelectContent>
       </Select>,
     );
@@ -76,7 +84,14 @@ describe("select keyboard", () => {
     await waitFor(() =>
       expect(document.activeElement?.textContent).toBe("React"),
     );
-    expect((await audit(container)).violations).toEqual([]);
+    // A long list scrolls inside its panel; End still reaches the last option.
+    fireEvent.keyDown(document.activeElement as Element, { key: "End" });
+    await waitFor(() =>
+      expect(document.activeElement?.textContent).toBe("Option 14"),
+    );
+    expect(tabStops(listbox, '[role="option"]')).toHaveLength(1);
+    // The panel portals to the body, so audit there to include it.
+    expect((await audit(document.body)).violations).toEqual([]);
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(document.activeElement).toBe(trigger));

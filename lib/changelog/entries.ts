@@ -7,6 +7,17 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
  * internal work.
  */
 export const changelogEntries: ChangelogEntry[] = [
+  {
+    "date": "2026-12-23",
+    "title": "Select",
+    "items": [
+      {
+        "type": "fixed",
+        "text": "Select panel stays in the viewport: it portals out of scroll containers, opens on the side with room, caps its height so long lists scroll inside it, and shifts sideways instead of running off the edge.",
+        "component": "select"
+      }
+    ]
+  },
   // Everything from 2026-11-24 until the v2 launch lives in this one entry.
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.

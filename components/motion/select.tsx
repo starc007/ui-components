@@ -4,6 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import {
   AnimatePresence,
   animate,
+  type MotionStyle,
   type MotionValue,
   motion,
   useMotionValue,
@@ -15,6 +16,7 @@ import {
 import {
   createContext,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -24,7 +26,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { MENU_ITEM_CLASS, MenuItemHighlight } from "@/components/motion/menu/menu-item-highlight";
+import { usePopoverPortalPosition } from "@/components/motion/popover-position";
 import { EASE_OUT } from "@/lib/ease";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";
 import { type ListboxRow, useListbox } from "@/lib/hooks/use-listbox";
@@ -57,6 +61,9 @@ const TRIGGER_RADIUS = 20;
 const PANEL_RADIUS = 16;
 // How far the open panel sits from the trigger once it has pulled away.
 const GAP = 8;
+// The panel never comes closer than this to a viewport edge, matching the
+// combobox and dropdown menu panels.
+const VIEWPORT_PADDING = 8;
 // The surface starts as a thin lip flush against the trigger's edge.
 const LIP = 8;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -101,6 +108,7 @@ interface SelectContextValue {
   disabled: boolean;
   placement: Placement;
   setPlacement: (p: Placement) => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null);
@@ -133,17 +141,12 @@ export interface SelectProps {
   onValueChange?: (value: string) => void;
   /**
    * Controlled open state of the panel. A layout that stacks selects can hold
-   * this to keep exactly one panel open - the panel is absolutely positioned
-   * inside its field, so two open at once paint over each other's options.
+   * this to keep exactly one panel open.
    */
   open?: boolean;
   /** Uncontrolled initial open state. Default false. */
   defaultOpen?: boolean;
-  /**
-   * Fires whenever the panel opens or closes. The panel is absolutely
-   * positioned inside the field, so a layout that stacks selects has to know
-   * which one is open to paint it above its neighbours.
-   */
+  /** Fires whenever the panel opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** Disables the trigger so the panel cannot open. Default: false */
   disabled?: boolean;
@@ -169,6 +172,7 @@ export function Select({
   const reduce = useReducedMotion() ?? false;
   const baseId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [internal, setInternal] = useState(defaultValue);
   const [labels, setLabels] = useState<
@@ -209,23 +213,28 @@ export function Select({
   useLayoutEffect(() => {
     if (!pointerFocusTarget) return;
     const active = document.activeElement;
+    const panel = document.getElementById(`${baseId}-list`);
     if (
       rootRef.current?.contains(pointerFocusTarget) &&
-      (active === document.body || rootRef.current.contains(active))
+      (active === document.body ||
+        rootRef.current.contains(active) ||
+        panel?.contains(active))
     )
       pointerFocusTarget.focus({ preventScroll: true });
     setPointerFocusTarget(null);
-  }, [pointerFocusTarget]);
+  }, [baseId, pointerFocusTarget]);
 
   // The panel turns inert as it closes, which can drop focus on the page body.
   // Keyboard closes restore focus synchronously so Tab can continue from it.
   const close = useCallback(
     (quiet = false, now = false, pointerPick = false) => {
       const trigger = document.getElementById(`${baseId}-trigger`);
+      const panel = document.getElementById(`${baseId}-list`);
+      const active = document.activeElement;
       if (
         trigger &&
-        rootRef.current?.contains(document.activeElement) &&
-        document.activeElement !== trigger
+        (rootRef.current?.contains(active) || panel?.contains(active)) &&
+        active !== trigger
       ) {
         if (pointerPick) setPointerFocusTarget(trigger);
         else trigger.focus();
@@ -277,7 +286,11 @@ export function Select({
     (reason: DismissReason) => (reason === "escape" ? close(false, true) : setOpen(false)),
     [close, setOpen],
   );
-  useDismiss(open, dismiss, rootRef);
+  // The panel portals to the body, so a press inside it is not outside.
+  useDismiss(open, dismiss, rootRef, {
+    ignore: (target) =>
+      Boolean(document.getElementById(`${baseId}-list`)?.contains(target)),
+  });
 
   const rows = useMemo(
     () =>
@@ -308,6 +321,7 @@ export function Select({
       disabled,
       placement,
       setPlacement,
+      triggerRef,
     }),
     [
       current,
@@ -359,6 +373,7 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
   );
   return (
     <motion.button
+      ref={ctx.triggerRef}
       type="button"
       id={ctx.triggerId}
       disabled={ctx.disabled}
@@ -452,7 +467,16 @@ export interface SelectContentProps {
 export function SelectContent({ className, children }: SelectContentProps) {
   const ctx = useSelectContext("SelectContent");
   const panelRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
+  const [naturalHeight, setNaturalHeight] = useState(0);
+  const [portalReady, setPortalReady] = useState(false);
+  const [heldPlaced, setHeldPlaced] = useState<{
+    side: Placement;
+    left: number;
+    top: number;
+    maxHeight: number;
+  } | null>(null);
   const { open, progress, reduce, setPlacement } = ctx;
   const { activeId, onKeyDown, moveTo } = useListbox({
     open,
@@ -481,6 +505,35 @@ export function SelectContent({ className, children }: SelectContentProps) {
     if (progress.get() === 0) setExiting(false);
   });
 
+  // Match the server and first client render, then attach the portal after
+  // hydration, the way the combobox panel does. Portalling keeps a scroll
+  // container or an overflow-hidden ancestor from clipping the panel.
+  useEffect(() => setPortalReady(true), []);
+
+  // Measure once on mount so the trigger width is known before the first
+  // open, then only track the trigger while the panel is present. Scrolling
+  // or resizing with the panel open keeps it anchored to the trigger.
+  const [measured, setMeasured] = useState(false);
+  const layout = usePopoverPortalPosition(
+    ctx.triggerRef,
+    panelRef,
+    portalReady && (present || !measured),
+  );
+  if (layout && !measured) setMeasured(true);
+
+  // The visible height drives the reveal clip. The natural height, read from
+  // the scrolling list, decides the side even after the panel is capped.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const list = listRef.current;
+    if (!panel || !list) return;
+    const visible = panel.offsetHeight;
+    setHeight((current) => (current === visible ? current : visible));
+    const natural = list.scrollHeight + panel.offsetHeight - list.clientHeight;
+    if (natural > 0)
+      setNaturalHeight((current) => (current === natural ? current : natural));
+  });
+
   useLayoutEffect(() => {
     const node = panelRef.current;
     if (!node || !present) return;
@@ -491,20 +544,50 @@ export function SelectContent({ className, children }: SelectContentProps) {
     return () => observer.disconnect();
   }, [present]);
 
-  // On open, flip upward when there isn't room below and there's more above.
+  // Open on the side with room for the whole list, or the roomier side when
+  // neither fits. Cap the panel to that room so the list scrolls inside it
+  // instead of running off the viewport, and clamp it sideways so a panel
+  // wider than its trigger shifts back into view. Derived during render, so
+  // the first open commit is already placed and visible for the listbox to
+  // focus its active option. The last placement is held while exiting, so a
+  // closing panel folds back the way it came.
+  const computed =
+    portalReady && open && layout
+      ? (() => {
+          const { trigger, content } = layout;
+          const roomBelow =
+            window.innerHeight - VIEWPORT_PADDING - (trigger.top + trigger.height + GAP);
+          const roomAbove = trigger.top - GAP - VIEWPORT_PADDING;
+          const side: Placement =
+            naturalHeight <= roomBelow || roomBelow >= roomAbove ? "bottom" : "top";
+          const maxHeight = Math.max(0, side === "bottom" ? roomBelow : roomAbove);
+          const viewWidth = document.documentElement.clientWidth;
+          const left = Math.min(
+            Math.max(trigger.left, VIEWPORT_PADDING),
+            Math.max(VIEWPORT_PADDING, viewWidth - content.width - VIEWPORT_PADDING),
+          );
+          const top =
+            side === "bottom"
+              ? trigger.top + trigger.height + GAP
+              : trigger.top - GAP - Math.min(naturalHeight, maxHeight);
+          return { side, left, top, maxHeight };
+        })()
+      : null;
+  const placed = computed ?? heldPlaced;
   useLayoutEffect(() => {
-    if (!open) return;
-    const trigger = document.getElementById(ctx.triggerId);
-    const node = panelRef.current;
-    if (!trigger || !node) return;
-    const rect = trigger.getBoundingClientRect();
-    const h = node.offsetHeight;
-    const below = window.innerHeight - rect.bottom;
-    const above = rect.top;
-    setPlacement(below < h + 16 && above > below ? "top" : "bottom");
-  }, [open, ctx.triggerId, setPlacement]);
+    if (!computed) return;
+    setPlacement(computed.side);
+    setHeldPlaced((current) =>
+      current?.side === computed.side &&
+      current.left === computed.left &&
+      current.top === computed.top &&
+      current.maxHeight === computed.maxHeight
+        ? current
+        : computed,
+    );
+  });
 
-  const isTop = ctx.placement === "top";
+  const isTop = (placed?.side ?? ctx.placement) === "top";
 
   // Reveal a full-size panel from its near edge. No ancestor scales the list,
   // so rows, borders and shadow keep their natural thickness. The clip and
@@ -537,7 +620,9 @@ export function SelectContent({ className, children }: SelectContentProps) {
   // a lip; with reduced motion the fade is the whole entrance.
   const opacity = useTransform(progress, reduce ? [0, 1] : [0, 0.12], [0, 1]);
 
-  return (
+  if (!portalReady) return null;
+
+  return createPortal(
     <motion.div
       ref={panelRef}
       id={ctx.listId}
@@ -545,6 +630,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
       aria-labelledby={ctx.triggerId}
       aria-hidden={!open}
       inert={!open}
+      data-side={placed?.side ?? ctx.placement}
       onKeyDown={(event) => {
         // Set before the key moves the active option, so its highlight jumps.
         setGlide(false);
@@ -556,37 +642,44 @@ export function SelectContent({ className, children }: SelectContentProps) {
       onPointerMove={(event) => {
         if (event.pointerType !== "touch") setGlide(true);
       }}
-      style={{
-        visibility: present ? undefined : "hidden",
-        maxHeight: present ? undefined : 0,
-        borderWidth: present ? undefined : 0,
-        y,
-        clipPath,
-        borderRadius,
-        opacity,
-        pointerEvents: open ? "auto" : "none",
-        marginTop: isTop ? 0 : GAP,
-        marginBottom: isTop ? GAP : 0,
-      }}
-      // flush against the trigger, then separates into its own rounded pill;
-      // sits above or below depending on available space
+      style={
+        {
+          visibility: present && placed ? undefined : "hidden",
+          left: placed?.left ?? 0,
+          top: placed?.top ?? 0,
+          maxHeight: present ? undefined : 0,
+          borderWidth: present ? undefined : 0,
+          y,
+          clipPath,
+          borderRadius,
+          opacity,
+          pointerEvents: open ? "auto" : "none",
+          "--select-trigger-width": layout ? `${layout.trigger.width}px` : undefined,
+          "--select-available-height": placed ? `${placed.maxHeight}px` : undefined,
+        } as MotionStyle
+      }
+      // Flush against the trigger, then separates into its own rounded pill.
+      // Fixed in a portal, capped to the room on its side, and clamped to the
+      // viewport, so no option is left off screen or clipped by an ancestor.
+      // Width and max height stay overridable through className.
       className={cn(
         // The same soft shadow as the menus, so floating lists read as one family.
-        "absolute left-0 right-0 z-20 overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
-        isTop ? "bottom-full" : "top-full",
+        "fixed z-[100] flex w-(--select-trigger-width) max-h-(--select-available-height) max-w-[calc(100vw-16px)] flex-col overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
         className,
       )}
     >
       <ActiveOptionContext.Provider value={active}>
         <motion.div
+          ref={listRef}
           initial={false}
           animate={open ? "show" : "hidden"}
-          className="p-2"
+          className="min-h-0 overflow-y-auto overscroll-contain p-2"
         >
           {children}
         </motion.div>
       </ActiveOptionContext.Provider>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 

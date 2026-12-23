@@ -1039,7 +1039,11 @@ describe("accessibility", () => {
       render(<main>{renderCase()}</main>);
       let results: Awaited<ReturnType<typeof axe>> | undefined;
       await act(async () => {
-        results = await axe(document.body);
+        // Portalled overlays, like the select panel, attach to the body
+        // outside the main landmark, as they do on a real page.
+        results = await axe(document.body, {
+          rules: { region: { enabled: false } },
+        });
       });
       if (!results) throw new Error("Accessibility audit did not complete");
       expect(results.violations).toEqual([]);
