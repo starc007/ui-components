@@ -108,6 +108,7 @@ interface SelectContextValue {
   disabled: boolean;
   placement: Placement;
   setPlacement: (p: Placement) => void;
+  rootRef: RefObject<HTMLDivElement | null>;
   triggerRef: RefObject<HTMLButtonElement | null>;
 }
 
@@ -280,18 +281,6 @@ export function Select({
     return () => animation.stop();
   }, [open, progress, reduce, instant]);
 
-  // Escape hands focus back to the trigger and closes at once; an outside
-  // press leaves focus where the press put it and folds the panel away.
-  const dismiss = useCallback(
-    (reason: DismissReason) => (reason === "escape" ? close(false, true) : setOpen(false)),
-    [close, setOpen],
-  );
-  // The panel portals to the body, so a press inside it is not outside.
-  useDismiss(open, dismiss, rootRef, {
-    ignore: (target) =>
-      Boolean(document.getElementById(`${baseId}-list`)?.contains(target)),
-  });
-
   const rows = useMemo(
     () =>
       Array.from(labels, ([id, entry]) => ({
@@ -321,6 +310,7 @@ export function Select({
       disabled,
       placement,
       setPlacement,
+      rootRef,
       triggerRef,
     }),
     [
@@ -474,10 +464,25 @@ export function SelectContent({ className, children }: SelectContentProps) {
   const [heldPlaced, setHeldPlaced] = useState<{
     side: Placement;
     left: number;
-    top: number;
+    top: number | undefined;
+    bottom: number | undefined;
     maxHeight: number;
   } | null>(null);
-  const { open, progress, reduce, setPlacement } = ctx;
+  const { open, setOpen, close, progress, reduce, setPlacement } = ctx;
+
+  // Escape hands focus back to the trigger and closes at once; an outside
+  // press leaves focus where the press put it and folds the panel away.
+  const dismiss = useCallback(
+    (reason: DismissReason) => (reason === "escape" ? close(false, true) : setOpen(false)),
+    [close, setOpen],
+  );
+  // The panel portals to the body, so a press inside it is not outside. This
+  // must run before `useListbox`: its effect registers the open layer, and a
+  // dialog's focus trap pulls focus back from a panel it doesn't know yet.
+  useDismiss(open, dismiss, ctx.rootRef, {
+    ignore: (target) => Boolean(panelRef.current?.contains(target)),
+  });
+
   const { activeId, onKeyDown, moveTo } = useListbox({
     open,
     rows: ctx.rows,
@@ -522,16 +527,18 @@ export function SelectContent({ className, children }: SelectContentProps) {
   if (layout && !measured) setMeasured(true);
 
   // The visible height drives the reveal clip. The natural height, read from
-  // the scrolling list, decides the side even after the panel is capped.
+  // the scrolling list, decides the side even after the list is capped. A max
+  // height from `className` counts, so a short panel doesn't flip for nothing.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const list = listRef.current;
-    if (!panel || !list) return;
+    if (!panel || !list || !present) return;
     const visible = panel.offsetHeight;
     setHeight((current) => (current === visible ? current : visible));
-    const natural = list.scrollHeight + panel.offsetHeight - list.clientHeight;
-    if (natural > 0)
-      setNaturalHeight((current) => (current === natural ? current : natural));
+    const cap = Number.parseFloat(getComputedStyle(panel).maxHeight);
+    const full = list.scrollHeight + panel.offsetHeight - panel.clientHeight;
+    const natural = Number.isNaN(cap) ? full : Math.min(full, cap);
+    setNaturalHeight((current) => (current === natural ? current : natural));
   });
 
   useLayoutEffect(() => {
@@ -566,11 +573,11 @@ export function SelectContent({ className, children }: SelectContentProps) {
             Math.max(trigger.left, VIEWPORT_PADDING),
             Math.max(VIEWPORT_PADDING, viewWidth - content.width - VIEWPORT_PADDING),
           );
-          const top =
-            side === "bottom"
-              ? trigger.top + trigger.height + GAP
-              : trigger.top - GAP - Math.min(naturalHeight, maxHeight);
-          return { side, left, top, maxHeight };
+          // Anchored by the edge next to the trigger, so the gap holds
+          // whatever height the panel ends up with.
+          const top = side === "bottom" ? trigger.top + trigger.height + GAP : undefined;
+          const bottom = side === "top" ? window.innerHeight - trigger.top + GAP : undefined;
+          return { side, left, top, bottom, maxHeight };
         })()
       : null;
   const placed = computed ?? heldPlaced;
@@ -581,6 +588,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
       current?.side === computed.side &&
       current.left === computed.left &&
       current.top === computed.top &&
+      current.bottom === computed.bottom &&
       current.maxHeight === computed.maxHeight
         ? current
         : computed,
@@ -646,7 +654,8 @@ export function SelectContent({ className, children }: SelectContentProps) {
         {
           visibility: present && placed ? undefined : "hidden",
           left: placed?.left ?? 0,
-          top: placed?.top ?? 0,
+          top: placed ? placed.top : 0,
+          bottom: placed?.bottom,
           maxHeight: present ? undefined : 0,
           borderWidth: present ? undefined : 0,
           y,
@@ -661,10 +670,11 @@ export function SelectContent({ className, children }: SelectContentProps) {
       // Flush against the trigger, then separates into its own rounded pill.
       // Fixed in a portal, capped to the room on its side, and clamped to the
       // viewport, so no option is left off screen or clipped by an ancestor.
-      // Width and max height stay overridable through className.
+      // Width and max height stay overridable through className; the viewport
+      // cap sits on the list, so a custom max height can't undo it.
       className={cn(
         // The same soft shadow as the menus, so floating lists read as one family.
-        "fixed z-[100] flex w-(--select-trigger-width) max-h-(--select-available-height) max-w-[calc(100vw-16px)] flex-col overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
+        "fixed z-[100] flex w-(--select-trigger-width) max-w-[calc(100vw-16px)] flex-col overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
         className,
       )}
     >
@@ -673,7 +683,8 @@ export function SelectContent({ className, children }: SelectContentProps) {
           ref={listRef}
           initial={false}
           animate={open ? "show" : "hidden"}
-          className="min-h-0 overflow-y-auto overscroll-contain p-2"
+          // 2px for the panel's own border.
+          className="max-h-[calc(var(--select-available-height)-2px)] min-h-0 overflow-y-auto overscroll-contain p-2"
         >
           {children}
         </motion.div>

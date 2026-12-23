@@ -7,17 +7,6 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
  * internal work.
  */
 export const changelogEntries: ChangelogEntry[] = [
-  {
-    "date": "2026-12-23",
-    "title": "Select",
-    "items": [
-      {
-        "type": "fixed",
-        "text": "Select panel stays in the viewport: it portals out of scroll containers, opens on the side with room, caps its height so long lists scroll inside it, and shifts sideways instead of running off the edge.",
-        "component": "select"
-      }
-    ]
-  },
   // Everything from 2026-11-24 until the v2 launch lives in this one entry.
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
@@ -66,7 +55,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "fixed",
-        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens. Chart tooltips and message markers that wrap to several lines get rounded corners instead of pill ends, and a Number Ticker suffix such as \" people\" keeps its space. Tooltip, Mines, Plinko and Sankey Chart no longer throw in Vite apps, Marquee stops scrolling under reduced motion and lets you scroll it yourself, Tabs installs without lucide-react, Prediction Market Card sends \"no\" from its No buttons, and the token picker in Swap lists trending tokens first. In Animated Sidebar, the selected highlight follows custom item corners, including radii set with rounded-2xl. In the default Select, returning focus to the trigger after a pointer pick preserves the scroll position set by your app. Usage code for Button, Prompt Input, File Diff, Tool Result and 11 other components now imports only files you can install. When an example uses other beUI components, the page and its Markdown list them with one command that adds everything."
+        "text": "Focus, overlay stacking, scroll lock and screen reader fixes across menus, dialogs, pickers and agent components, tapping a tooltip inside a popover no longer closes it, long toast titles now wrap to two lines instead of being cut off, and keyboard focus is now clearly visible in Tabs, Bouncy Accordion and Date Range Picker in both themes, and content that appears or grows inside Animated Collapsible no longer looks squashed while it opens. Chart tooltips and message markers that wrap to several lines get rounded corners instead of pill ends, and a Number Ticker suffix such as \" people\" keeps its space. Tooltip, Mines, Plinko and Sankey Chart no longer throw in Vite apps, Marquee stops scrolling under reduced motion and lets you scroll it yourself, Tabs installs without lucide-react, Prediction Market Card sends \"no\" from its No buttons, and the token picker in Swap lists trending tokens first. In Animated Sidebar, the selected highlight follows custom item corners, including radii set with rounded-2xl. In the default Select, returning focus to the trigger after a pointer pick preserves the scroll position set by your app, and the panel stays inside the viewport: long lists scroll, and wide panels shift sideways instead of being cut off. Usage code for Button, Prompt Input, File Diff, Tool Result and 11 other components now imports only files you can install. When an example uses other beUI components, the page and its Markdown list them with one command that adds everything."
       }
     ]
   },
