@@ -218,10 +218,10 @@ function SponsorTier({
 
 // Updated by hand from the Tracwell dashboard. Values are rounded down and
 // shown as "at least", so the page never overstates traffic.
-const TRAFFIC_UPDATED_AT = new Date("2026-11-08T00:00:00Z");
+const TRAFFIC_UPDATED_AT = new Date("2026-12-23T00:00:00Z");
 const TRAFFIC_STATS = [
-  { days: 30, visitors: 59_500, pageViews: 800_000 },
-  { days: 90, visitors: 178_000, pageViews: 2_450_000 },
+  { days: 30, visitors: 53_000, pageViews: 590_000 },
+  { days: 90, visitors: 130_000, pageViews: 1_880_000 },
 ];
 
 function TrafficStat({
@@ -235,7 +235,7 @@ function TrafficStat({
 }) {
   const compactNumber = new Intl.NumberFormat(LOCALE, {
     notation: "compact",
-    // Two fraction digits so 2.45M doesn't round up to 2.5M.
+    // Two fraction digits so 1.88M doesn't round up to 1.9M.
     maximumFractionDigits: 2,
   });
   return (
