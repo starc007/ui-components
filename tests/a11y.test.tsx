@@ -1019,6 +1019,8 @@ describe("accessibility", () => {
   });
 
   test("RadioGroup carries its required and invalid state and links its error", async () => {
+    // A form that clears its error passes an empty id list.
+    const clearedError = "";
     const { container } = render(
       <>
         <span id="plan-label">Plan</span>
@@ -1027,7 +1029,7 @@ describe("accessibility", () => {
           <RadioGroupItem value="pro" label="Pro" />
         </RadioGroup>
         <p id="plan-error">Choose a plan.</p>
-        <RadioGroup aria-label="Valid" aria-required={false} aria-invalid={false} aria-describedby="">
+        <RadioGroup aria-label="Valid" aria-required={false} aria-invalid={false} aria-describedby={clearedError}>
           <RadioGroupItem value="a" label="A" />
         </RadioGroup>
       </>,
