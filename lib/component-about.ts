@@ -1008,14 +1008,14 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   select: {
     overview:
-      "Select is a composable animated select menu for React built with Framer Motion and Tailwind CSS. The panel unfolds out of a lip flush with the trigger on a single spring, then pulls away into its own rounded surface, and it opens upward when there is not enough room below. A second variant, MorphSelect, grows the trigger itself into the options panel through shared layout and shrinks it back on close.",
+      "Select is a composable animated select menu for React built with Framer Motion and Tailwind CSS. The panel unfolds out of a lip flush with the trigger on a single spring, then pulls away into its own rounded surface. It portals to the body, opens on the side with room, caps its height to that room so a long list scrolls inside it, and shifts sideways to stay in the viewport. A second variant, MorphSelect, grows the trigger itself into the options panel through shared layout and shrinks it back on close.",
     useWhen: [
       "A form or settings page needs a dropdown for a short list of options such as a country, plan or sort order.",
       "A toolbar or filter bar needs a compact picker whose open and close motion feels connected to the trigger.",
       "A product page or card wants a select that grows into its menu instead of opening a separate floating panel.",
     ],
     accessibility:
-      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
+      "The trigger advertises a listbox popup with aria-haspopup, aria-expanded and aria-controls, and the panel has the listbox role labelled by the trigger. Each option has the option role and an aria-selected state. Arrow Up and Arrow Down move between enabled options, Home and End jump to the ends, and typing a letter jumps to a matching option. Escape closes the list and returns focus to the trigger. A press outside closes the list. When the list is taller than the room beside the trigger, the panel caps its height and the options scroll inside it, and keyboard focus follows the active option through that scroll. In the default variant, a pointer pick restores focus held in the list to the trigger without scrolling. The closed panel is inert and hidden from assistive technology. With reduced motion enabled, the panel fades in without unfolding and its corners stay fixed.",
     faq: [
       {
         question: "How do I make a custom animated select in React?",
