@@ -10,6 +10,7 @@ import { readOptionalSourceFile } from "@/lib/source-files";
 import { native } from "@/lib/native";
 import { buildNativeEntry } from "@/lib/native-registry";
 import { SITE_URL } from "@/lib/site";
+import { resolveUsageInstall } from "@/lib/usage-install";
 import { variantCopy } from "@/lib/variant-copy";
 import { findVariant, isSplitPage, variantPath } from "@/lib/variant-pages";
 
@@ -111,11 +112,27 @@ function compositionSection(guide: AgentGuide | undefined) {
   ];
 }
 
+/** The other beUI items the usage code needs, above the code. */
+async function usageInstallLines(installSlug: string, usageFile: string) {
+  const { install } = await resolveUsageInstall(installSlug, usageFile);
+  if (!install) return [];
+  return [
+    `This example also uses ${install.items
+      .map((item) => `[${item.name}](${SITE_URL}${item.href}.md)`)
+      .join(", ")}. To add everything it needs:`,
+    "",
+    "```bash",
+    install.command,
+    "```",
+    "",
+  ];
+}
+
 /**
  * An example's usage code: its public composition (`usageFile`) when it has
  * one, the same file the docs page's Usage tab shows, else its preview.
  */
-async function usageSection(example: ComponentExample) {
+async function usageSection(example: ComponentExample, pageSlug: string) {
   const file = example.usageFile ?? example.previewFile;
   const usage = await readOptionalSourceFile(file);
   if (!usage) return [];
@@ -123,6 +140,7 @@ async function usageSection(example: ComponentExample) {
     `### ${example.name} usage`,
     "",
     ...(example.description ? [example.description, ""] : []),
+    ...(await usageInstallLines(example.installSlug ?? pageSlug, file)),
     `\`\`\`${codeLanguage(file)}`,
     usage.trim(),
     "```",
@@ -198,12 +216,13 @@ export async function buildComponentMarkdown(
   lines.push("", "## Usage", "");
 
   if (examples.length) {
-    for (const example of examples) lines.push(...(await usageSection(example)));
+    for (const example of examples) lines.push(...(await usageSection(example, component.slug)));
   } else {
     const usageFile =
       component.usageFile ?? `components/previews/${categorySlug}/${component.slug}.preview.tsx`;
     const usage = await readOptionalSourceFile(usageFile);
     if (usage) {
+      lines.push(...(await usageInstallLines(component.slug, usageFile)));
       lines.push(`\`\`\`${codeLanguage(usageFile)}`, usage.trim(), "```", "");
     } else {
       lines.push(`See the live example at ${pageUrl}.`, "");
@@ -319,7 +338,7 @@ export async function buildVariantMarkdown(
     "",
     "## Usage",
     "",
-    ...(await usageSection(example)),
+    ...(await usageSection(example, comp.slug)),
   ];
 
   const apiLines = apiReference(example.file);

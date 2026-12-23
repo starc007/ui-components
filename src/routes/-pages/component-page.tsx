@@ -33,6 +33,7 @@ import {
 } from "@/lib/seo";
 import { pageUrlFor } from "@/lib/signature";
 import { soundApiDocs } from "@/lib/sound-api-docs";
+import { resolveUsageInstall } from "@/lib/usage-install";
 import { variantCopy } from "@/lib/variant-copy";
 import { isSplitPage, variantPath } from "@/lib/variant-pages";
 import { CreditLink } from "./component-page/credit-link";
@@ -94,8 +95,9 @@ export const getComponentPage = createServerFn({ method: "GET" })
     for (const [index, example] of (split ? [] : (comp.examples ?? [])).entries()) {
       const usageFile = example.usageFile ?? example.previewFile;
       const showApi = !examplesShareSource || index === (comp.examples?.length ?? 0) - 1;
-      const [usage, bundle] = await Promise.all([
+      const [usage, { install: usageInstall }, bundle] = await Promise.all([
         sourceRef(usageFile),
+        resolveUsageInstall(example.installSlug ?? comp.slug, usageFile),
         sourceBundle({
           category: cat.slug,
           installSlug: example.installSlug ?? comp.slug,
@@ -106,6 +108,7 @@ export const getComponentPage = createServerFn({ method: "GET" })
       examples.push({
         example,
         usage,
+        usageInstall,
         bundle,
         propsDocs: showApi ? getComponentProps(example.file) : [],
       });
@@ -114,11 +117,12 @@ export const getComponentPage = createServerFn({ method: "GET" })
     let main: SourceView | null = null;
     if (!comp.examples?.length) {
       const usageFile = comp.usageFile ?? `components/previews/${category}/${slug}.preview.tsx`;
-      const [usage, bundle] = await Promise.all([
+      const [usage, { install: usageInstall }, bundle] = await Promise.all([
         sourceRef(usageFile),
+        resolveUsageInstall(comp.slug, usageFile),
         sourceBundle({ category: cat.slug, installSlug: comp.slug, mainFile: comp.file, pageUrl }),
       ]);
-      main = { usage, bundle };
+      main = { usage, usageInstall, bundle };
     }
     const hasVariantInstallCommands = split || examples.some(({ example }) => example.installSlug);
     // The page-level install: the main component, or the one component its

@@ -91,6 +91,8 @@
     "code": "Code",
     "viewCode": "View code",
     "hideCode": "Hide code",
+    "alsoUses": "Also uses",
+    "copyInstall": "Copy install",
     "files": "Files",
     "copyAll": "Copy all",
     "loadError": "Couldn't load this file. Reload the page to try again.",
