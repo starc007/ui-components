@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { agentPicker, pickerSlugs } from "../lib/agent-picker";
-import { allComponents, INSTALL_SLUGS } from "../lib/registry";
+import { allComponents, INSTALL_SLUGS, isInstallable } from "../lib/registry";
 import { SKILL_PATH, syncedSkill } from "./sync-skill";
 import { componentAbout } from "../lib/component-about";
 import { componentDates } from "../lib/component-dates";
@@ -11,7 +11,7 @@ import { variantCopy, VARIANT_SUMMARY_MAX } from "../lib/variant-copy";
 import { allVariantPages } from "../lib/variant-pages";
 import { changelogEntries } from "../lib/changelog";
 import { allShadcnTargets, buildEntry, buildShadcnItem } from "../lib/registry-server";
-import { readSourceFile } from "../lib/source-files";
+import { readSourceFile, resolveSourceImport } from "../lib/source-files";
 import { getComponentProps, getReferencedTypes } from "../lib/props-extractor";
 import { redirectMatches, redirectSources } from "../lib/redirects";
 import { sitemap } from "../lib/sitemap";
@@ -19,6 +19,8 @@ import { sitemap } from "../lib/sitemap";
 const errors: string[] = [];
 const slugLabels = new Map<string, string[]>();
 const installSlugLabels = new Map<string, string[]>();
+/** The files each install slug adds to a project. */
+const shippedFiles = new Map<string, Set<string>>();
 
 for (const component of allComponents()) {
   const label = `${component.category.slug}/${component.slug}`;
@@ -62,6 +64,8 @@ for (const target of allShadcnTargets()) {
       errors.push(`${label}: shadcn item was not created`);
     } else if (item.files.length === 0) {
       errors.push(`${label}: shadcn item has no files`);
+    } else {
+      shippedFiles.set(target.slug, new Set(item.files.map((file) => file.path)));
     }
   } catch (error) {
     errors.push(`${label}: ${(error as Error).message}`);
@@ -223,24 +227,39 @@ for (const { url } of sitemap()) {
 // chrome or the demo helpers. A preview that needs those sets `usageFile` to a
 // separate, plain composition instead.
 const SITE_ONLY_IMPORT = /from\s+["']@\/components\/(?:app|previews)\//;
+const INTERNAL_IMPORT = /from\s+["']((?:@\/|\.)[^"']+)["']/g;
+// Every internal import must also exist after an install: a file the item
+// itself adds, or the main file of another item the reader can add by slug.
+const installableFiles = new Set(allShadcnTargets().map((target) => target.file));
 for (const component of allComponents()) {
   const categorySlug = component.category.slug;
   const targets = component.examples?.length
     ? component.examples.map((example) => ({
         label: `${categorySlug}/${component.slug}/${example.slug}`,
         file: example.usageFile ?? example.previewFile,
+        installSlug: isInstallable(example) ? example.installSlug : component.slug,
       }))
     : [
         {
           label: `${categorySlug}/${component.slug}`,
           file: component.usageFile ?? `components/previews/${categorySlug}/${component.slug}.preview.tsx`,
+          installSlug: component.slug,
         },
       ];
-  for (const { label, file } of targets) {
+  for (const { label, file, installSlug } of targets) {
     if (!existsSync(file)) continue;
-    if (SITE_ONLY_IMPORT.test(readFileSync(file, "utf8"))) {
+    const source = readFileSync(file, "utf8");
+    if (SITE_ONLY_IMPORT.test(source)) {
       errors.push(
         `${label}: usage code ${file} imports from the site or demo helpers; give it a plain usageFile`,
+      );
+      continue;
+    }
+    for (const [, spec] of source.matchAll(INTERNAL_IMPORT)) {
+      const resolved = (await resolveSourceImport(spec, file))?.path;
+      if (resolved && (shippedFiles.get(installSlug)?.has(resolved) || installableFiles.has(resolved))) continue;
+      errors.push(
+        `${label}: usage code ${file} imports "${spec}", which @beui/${installSlug} does not install; import a file it ships`,
       );
     }
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Download, Trash2 } from "lucide-react";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 
 export function ButtonBasePreview() {
   return (

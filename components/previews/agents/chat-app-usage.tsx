@@ -34,7 +34,7 @@ import { ChatApp } from "@/components/agents/chat-app";
 import { CodeBlock } from "@/components/agents/code-block";
 import { FileDiff } from "@/components/agents/file-diff";
 import { ImageGeneration } from "@/components/agents/image-generation";
-import { ThinkingShimmer } from "@/components/agents/loading-states";
+import { ThinkingShimmer } from "@/components/agents/loading-states/thinking-shimmer";
 import {
   Message,
   MessageAvatar,

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { MagneticButton } from "@/components/motion/button";
+import { MagneticButton } from "@/components/motion/button/magnetic";
 
 export function ButtonMagneticPreview() {
   return (

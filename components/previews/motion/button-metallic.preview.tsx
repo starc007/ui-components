@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Sparkles } from "lucide-react";
-import { MetallicButton } from "@/components/motion/button";
+import { MetallicButton } from "@/components/motion/button/metallic";
 
 export function ButtonMetallicPreview() {
   return (

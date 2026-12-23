@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 import { confetti } from "@/components/motion/confetti";
 
 export function ConfettiUsage() {

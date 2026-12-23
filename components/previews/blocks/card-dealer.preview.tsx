@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 import { CardDealer, type CardDealerCard } from "@/components/motion/card-dealer";
 
 const SUITS = [

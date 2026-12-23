@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { type ContextSegment, ContextMeter } from "@/components/agents/context-meter";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 
 const LIMIT = 200_000;
 const FIXED = { system: 6_200, tools: 14_800, files: 38_500 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 import {
   CARD_TARGET_CLASS,
   Card,

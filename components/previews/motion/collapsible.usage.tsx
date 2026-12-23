@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 import {
   Collapsible,
   CollapsibleContent,
