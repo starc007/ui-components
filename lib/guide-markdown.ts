@@ -235,7 +235,7 @@ Use \`defineComponent\` to map an OpenUI Lang node to a beUI component. The Zod 
 \`\`\`tsx
 import { defineComponent, useTriggerAction } from "@openuidev/react-lang";
 import { z } from "zod/v4";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 
 const BeButton = defineComponent({
   name: "Button",

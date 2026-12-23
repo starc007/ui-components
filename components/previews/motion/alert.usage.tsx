@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Alert, AlertClose, AlertContent, AlertDescription, AlertIcon, AlertTitle } from "@/components/motion/alert";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 
 export function AlertUsage() {
   const [open, setOpen] = useState(true);

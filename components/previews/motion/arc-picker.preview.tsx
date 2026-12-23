@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArcPicker, type ArcPickerSide } from "@/components/motion/arc-picker";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 
 const SIDES = ["top", "bottom", "left", "right"] as const;
 

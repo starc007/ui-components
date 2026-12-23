@@ -2595,6 +2595,7 @@ export const registry: CategoryEntry[] = [
         description:
           "An auto-growing agent composer with prompt actions, model selection, keyboard submission, and animated send and stop states.",
         file: "components/agents/prompt-input.tsx",
+        usageFile: "components/previews/agents/prompt-input.usage.tsx",
         badge: "new",
         launchedAt: "2026-08-03",
         keywords: [
@@ -2690,6 +2691,7 @@ export const registry: CategoryEntry[] = [
         description:
           "A syntax-highlighted file change disclosure with progressive rows, line numbers, live change counts, smooth following, and completion collapse.",
         file: "components/agents/file-diff.tsx",
+        usageFile: "components/previews/agents/file-diff.usage.tsx",
         badge: "new",
         launchedAt: "2026-08-03",
         keywords: [
@@ -2726,6 +2728,7 @@ export const registry: CategoryEntry[] = [
             previewKey: "agents/tool-result-terminal",
             previewFile:
               "components/previews/agents/tool-result-terminal.preview.tsx",
+            usageFile: "components/previews/agents/tool-result-terminal.usage.tsx",
           },
           {
             slug: "request-result",
@@ -2736,6 +2739,7 @@ export const registry: CategoryEntry[] = [
             previewKey: "agents/tool-result-request",
             previewFile:
               "components/previews/agents/tool-result-request.preview.tsx",
+            usageFile: "components/previews/agents/tool-result-request.usage.tsx",
           },
         ],
       },

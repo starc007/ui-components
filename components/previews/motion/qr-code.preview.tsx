@@ -2,7 +2,7 @@
 
 import { QrCode } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/motion/button";
+import { Button } from "@/components/motion/button/base";
 import { AnimatedQrCode, type QrCodeVariant } from "@/components/motion/qr-code";
 import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
 
