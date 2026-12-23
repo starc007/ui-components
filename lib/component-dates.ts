@@ -176,7 +176,7 @@ const COMPONENT_DATES = {
   "motion/table": { publishedAt: "2026-07-01", updatedAt: "2026-11-30" },
   "motion/shader-background": { publishedAt: "2026-07-02", updatedAt: "2026-12-14" },
   "motion/cylinder-carousel": { publishedAt: "2026-07-04", updatedAt: "2026-12-14" },
-  "motion/loader": { publishedAt: "2026-07-04", updatedAt: "2026-12-23" },
+  "motion/loader": { publishedAt: "2026-07-04", updatedAt: "2026-12-24" },
   "charts/composition-chart": { publishedAt: "2026-09-25", updatedAt: "2026-12-14" },
   "charts/funnel-chart": { publishedAt: "2026-09-20", updatedAt: "2026-12-23" },
   "charts/liquidity-heatmap": { publishedAt: "2026-09-20", updatedAt: "2026-12-23" },
@@ -187,7 +187,7 @@ const COMPONENT_DATES = {
   "charts/price-target-fan": { publishedAt: "2026-09-11", updatedAt: "2026-12-14" },
   "agents/loading-states": {
     publishedAt: "2026-07-30",
-    updatedAt: "2026-12-23",
+    updatedAt: "2026-12-24",
   },
   "agents/chat-app": {
     publishedAt: "2026-08-02",
