@@ -171,7 +171,7 @@ const COMPONENT_DATES = {
   "motion/bouncy-accordion": { publishedAt: "2026-06-16", updatedAt: "2026-12-01" },
   "motion/drawer": { publishedAt: "2026-06-22", updatedAt: "2026-11-30" },
   "motion/scroll-animation": { publishedAt: "2026-06-24", updatedAt: "2026-11-10" },
-  "motion/range-slider": { publishedAt: "2026-06-24", updatedAt: "2026-11-25" },
+  "motion/range-slider": { publishedAt: "2026-06-24", updatedAt: "2026-12-24" },
   "motion/wheel-picker": { publishedAt: "2026-07-09", updatedAt: "2026-11-25" },
   "motion/table": { publishedAt: "2026-07-01", updatedAt: "2026-11-30" },
   "motion/shader-background": { publishedAt: "2026-07-02", updatedAt: "2026-12-14" },

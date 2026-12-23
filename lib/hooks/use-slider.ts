@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -62,7 +63,8 @@ const TICK_GAP_MS = 35;
 /**
  * Shared value + input plumbing for slider designs: controlled/uncontrolled
  * value, step snapping, pointer-capture drag along a track and arrow-key
- * control. Visuals and motion live in the component; this only owns the number.
+ * control, plus whether the handle should show a focus ring. Visuals and
+ * motion live in the component.
  */
 export function useSlider({
   value,
@@ -83,6 +85,10 @@ export function useSlider({
   const draggingRef = useRef(false);
   const [internal, setInternal] = useState(defaultValue);
   const [dragging, setDragging] = useState(false);
+  // Whether the handle should draw a focus ring: after keyboard focus, or
+  // once a key is pressed on it. :focus-visible cannot tell: it also matches
+  // the script focus that follows a pointer press.
+  const [focusRing, setFocusRing] = useState(false);
   const controlled = value !== undefined;
   // Collapse inverted or empty ranges and non-positive steps here, so that
   // percent, ticks and the keyboard maths never divide by zero or walk a
@@ -127,6 +133,29 @@ export function useSlider({
     [commit, lo, hi],
   );
 
+  // A press on the track should land keyboard focus on the handle, so arrow
+  // keys work after a tap, without a ring until a key is pressed.
+  const focusFromPointer = useCallback(() => {
+    sliderEl.current?.focus({ preventScroll: true });
+    // focus() runs onFocus synchronously; clearing after it wins the batch,
+    // also when the handle already had focus.
+    setFocusRing(false);
+  }, []);
+
+  const onFocus = useCallback((event: FocusEvent<HTMLElement>) => {
+    setFocusRing(event.currentTarget.matches(":focus-visible"));
+  }, []);
+
+  const onBlur = useCallback(() => setFocusRing(false), []);
+
+  // Capture phase, so a component that replaces onKeyDown keeps the ring.
+  // Shortcuts held with a modifier don't count. An earlier listener may have
+  // moved focus away during this key press, so check the handle still has it.
+  const onKeyDownCapture = useCallback((event: KeyboardEvent<HTMLElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.currentTarget.matches(":focus")) setFocusRing(true);
+  }, []);
+
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
       if (disabled) return;
@@ -136,11 +165,10 @@ export function useSlider({
       draggingRef.current = true;
       setDragging(true);
       capturePointer(event.currentTarget, event.pointerId);
-      // A click on the track should land keyboard focus on the handle.
-      sliderEl.current?.focus({ preventScroll: true });
+      focusFromPointer();
       commitFromX(event.clientX);
     },
-    [disabled, commitFromX],
+    [disabled, commitFromX, focusFromPointer],
   );
 
   const onPointerMove = useCallback(
@@ -186,6 +214,11 @@ export function useSlider({
     max: hi,
     step: stride,
     commit,
+    /** True while the handle has focus from the keyboard, or a key was pressed
+     * on it since a pointer press; draw the focus ring from this. */
+    focusRing,
+    /** Focuses the handle for a pointer press without showing the ring. */
+    focusFromPointer,
     /** Pointer handlers for the track element - drag anywhere on it. */
     trackProps: {
       ref: trackRef,
@@ -209,6 +242,9 @@ export function useSlider({
       "aria-valuenow": current,
       "aria-valuetext": formatValueText?.(current),
       "aria-disabled": disabled || undefined,
+      onFocus,
+      onBlur,
+      onKeyDownCapture,
       onKeyDown,
     },
   };
