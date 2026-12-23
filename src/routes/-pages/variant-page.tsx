@@ -25,6 +25,7 @@ import { getComponentProps } from "@/lib/props-extractor";
 import { BLOCK_CATEGORIES, findCategory, isInstallable } from "@/lib/registry";
 import { breadcrumbJsonLd, componentJsonLd, componentKeywords, relatedComponents } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { resolveUsageInstall } from "@/lib/usage-install";
 import { variantCopy } from "@/lib/variant-copy";
 import { findVariant, variantPath } from "@/lib/variant-pages";
 import { CreditLink } from "./component-page/credit-link";
@@ -55,8 +56,9 @@ export const getVariantPage = createServerFn({ method: "GET" })
     const pageUrl = `${SITE_URL}${path}`;
 
     const usageFile = example.usageFile ?? example.previewFile;
-    const [usage, bundle] = await Promise.all([
+    const [usage, { install: usageInstall }, bundle] = await Promise.all([
       sourceRef(usageFile),
+      resolveUsageInstall(installSlug, usageFile),
       sourceBundle({ category: cat.slug, installSlug, mainFile: example.file, pageUrl }),
     ]);
     await prepareSources([usage, ...bundle.files]);
@@ -114,6 +116,7 @@ export const getVariantPage = createServerFn({ method: "GET" })
       path,
       pageUrl,
       usage,
+      usageInstall,
       bundle,
       propsDocs: getComponentProps(example.file),
       siblings,
@@ -180,6 +183,7 @@ export function VariantPage({ data }: { data: VariantPageData }) {
           minHeight="min-h-[360px]"
           preview={Preview ? <Preview /> : null}
           usage={data.usage}
+          usageInstall={data.usageInstall}
           bundle={data.bundle}
         />
       </section>

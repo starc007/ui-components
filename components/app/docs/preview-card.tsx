@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/motion/tabs";
 import type { SourceBundle, SourceRef } from "@/lib/source-cache";
+import type { UsageInstall } from "@/lib/usage-install";
 import { cn } from "@/lib/utils";
 import { CODE_BODY_CLASS } from "./code-block";
 import { CopyButton } from "./copy-button";
@@ -16,6 +17,7 @@ import {
   PreviewExpandToggle,
   PreviewReplayToggle,
 } from "./preview-fullscreen";
+import { UsageInstallNote } from "./usage-install-note";
 
 // Folded code shows about five lines: 5 × 23px (13px at leading-relaxed) plus
 // the body's 16px top and bottom padding.
@@ -34,12 +36,14 @@ export function PreviewCard({
   minHeight,
   preview,
   usage,
+  usageInstall,
   bundle,
 }: {
   stageId: string;
   minHeight: string;
   preview: ReactNode;
   usage: SourceRef;
+  usageInstall: UsageInstall | null;
   bundle: SourceBundle;
 }) {
   const t = useTranslations("Docs.component");
@@ -84,6 +88,7 @@ export function PreviewCard({
               </TabsList>
             </div>
             <TabsContent value="usage" className="mt-0 rounded-2xl">
+              {usageInstall ? <UsageInstallNote install={usageInstall} /> : null}
               <CodeBody id={`${bodyId}-usage`} file={usage} open={open} onToggle={() => setOpen((o) => !o)} />
             </TabsContent>
             <TabsContent value="source" className="mt-0 rounded-2xl">

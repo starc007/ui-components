@@ -7,6 +7,7 @@ export function DefaultTabs({
   category,
   slug,
   usage,
+  usageInstall,
   bundle,
 }: SourceView & {
   category: string;
@@ -22,6 +23,7 @@ export function DefaultTabs({
         minHeight="min-h-[360px]"
         preview={Preview ? <Preview /> : null}
         usage={usage}
+        usageInstall={usageInstall}
         bundle={bundle}
       />
     </section>

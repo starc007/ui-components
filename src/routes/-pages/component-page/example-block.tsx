@@ -10,7 +10,7 @@ import type { ExampleData } from "./types";
 
 export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCredit: boolean }) {
   const t = useTranslations("Docs.component");
-  const { example, usage, bundle, propsDocs } = data;
+  const { example, usage, usageInstall, bundle, propsDocs } = data;
   const Preview = previews[example.previewKey];
 
   return (
@@ -40,6 +40,7 @@ export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCred
           minHeight="min-h-[320px]"
           preview={Preview ? <Preview /> : null}
           usage={usage}
+          usageInstall={usageInstall}
           bundle={bundle}
         />
       </div>
