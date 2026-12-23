@@ -1131,7 +1131,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A preferences panel picks a single mode, such as light, dark or system theme.",
     ],
     accessibility:
-      "The group has the radiogroup role and each option is a button with the radio role and aria-checked, so screen readers announce which option is selected. The group is a single Tab stop: arrow keys move between options and select them, and Space or Enter selects the focused one. Pass aria-label or aria-labelledby to name the group. Descriptions are announced as descriptions rather than as part of the option name. With reduced motion enabled, the dot moves to the new option without gliding and the press effect is removed.",
+      "The group has the radiogroup role and each option is a button with the radio role and aria-checked, so screen readers announce which option is selected. The group is a single Tab stop: arrow keys move between options and select them, and Space or Enter selects the focused one. Pass aria-label or aria-labelledby to name the group. Pass aria-required, aria-invalid and aria-describedby to mark a required group, flag a missing choice and link its error message; the group carries them, not the options. Descriptions are announced as descriptions rather than as part of the option name. With reduced motion enabled, the dot moves to the new option without gliding and the press effect is removed.",
     faq: [
       {
         question: "How do I make an animated radio group in React?",

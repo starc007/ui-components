@@ -1018,6 +1018,33 @@ describe("accessibility", () => {
     expect((await axe(document.body)).violations).toEqual([]);
   });
 
+  test("RadioGroup carries its required and invalid state and links its error", async () => {
+    // A form that clears its error passes an empty id list.
+    const clearedError = "";
+    const { container } = render(
+      <>
+        <span id="plan-label">Plan</span>
+        <RadioGroup aria-labelledby="plan-label" aria-required aria-invalid aria-describedby="plan-error">
+          <RadioGroupItem value="starter" label="Starter" />
+          <RadioGroupItem value="pro" label="Pro" />
+        </RadioGroup>
+        <p id="plan-error">Choose a plan.</p>
+        <RadioGroup aria-label="Valid" aria-required={false} aria-invalid={false} aria-describedby={clearedError}>
+          <RadioGroupItem value="a" label="A" />
+        </RadioGroup>
+      </>,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Plan" });
+    expect(group.getAttribute("aria-required")).toBe("true");
+    expect(group.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(group.getAttribute("aria-describedby") ?? "")?.textContent).toBe("Choose a plan.");
+    const valid = screen.getByRole("radiogroup", { name: "Valid" });
+    expect(valid.getAttribute("aria-required")).toBe("false");
+    expect(valid.getAttribute("aria-invalid")).toBe("false");
+    expect(valid.hasAttribute("aria-describedby")).toBe(false);
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
   for (const [question, role] of [
     [DESCRIBED_SINGLE, "radio"],
     [DESCRIBED_MULTIPLE, "checkbox"],

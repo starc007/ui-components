@@ -2,6 +2,7 @@
 
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import {
+  type AriaAttributes,
   createContext,
   type KeyboardEvent,
   useCallback,
@@ -55,6 +56,12 @@ export interface RadioGroupProps {
   "aria-label"?: string;
   /** Id of a visible element that names the group. */
   "aria-labelledby"?: string;
+  /** Marks the group as needing a choice before the form can continue. */
+  "aria-required"?: AriaAttributes["aria-required"];
+  /** Marks the group's current choice, or missing choice, as invalid. */
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+  /** Space-separated ids of elements that describe the group, such as an error message. */
+  "aria-describedby"?: string;
 }
 
 export function RadioGroup({
@@ -66,6 +73,9 @@ export function RadioGroup({
   orientation = "vertical",
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  "aria-required": ariaRequired,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: RadioGroupProps) {
   const [internal, setInternal] = useState(defaultValue);
   const layoutId = useId();
@@ -114,6 +124,10 @@ export function RadioGroup({
           role="radiogroup"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
+          aria-required={ariaRequired}
+          aria-invalid={ariaInvalid}
+          // A cleared error passes "" or false; leave the attribute out.
+          aria-describedby={ariaDescribedBy || undefined}
           className={cn(
             "flex gap-3",
             orientation === "vertical" ? "flex-col" : "flex-row flex-wrap",

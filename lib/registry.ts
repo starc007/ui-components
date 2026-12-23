@@ -575,6 +575,14 @@ export const registry: CategoryEntry[] = [
             previewFile: "components/previews/motion/radio.preview.tsx",
           },
           {
+            slug: "required",
+            name: "Required",
+            description: "Submitting without a choice marks the group invalid and links its error message.",
+            file: "components/motion/radio.tsx",
+            previewKey: "motion/radio-required",
+            previewFile: "components/previews/motion/radio-required.preview.tsx",
+          },
+          {
             slug: "description",
             name: "With Description",
             description: "Optional supporting text under each option label, exposed to assistive technology as the description.",
