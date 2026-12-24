@@ -1,11 +1,10 @@
 "use client";
 
-import { BorderBeam } from "border-beam";
 import { ArrowRight } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { useId } from "react";
 import { useTranslations } from "use-intl";
 import { sale, saleProUrl, useSaleLive } from "@/components/app/sale";
+import { SiteBeam } from "@/components/app/site-beam";
 import { ButtonLink } from "@/components/motion/button";
 import { SaleCountdown } from "./sale-countdown";
 import styles from "./sale-strip.module.css";
@@ -19,7 +18,6 @@ import { Snowfall } from "./snowfall";
 export function SaleStrip() {
   const t = useTranslations("Chrome.saleStrip");
   const waveGradientId = useId();
-  const reduceMotion = useReducedMotion();
   const onSale = useSaleLive();
   if (!onSale) return null;
 
@@ -70,15 +68,13 @@ export function SaleStrip() {
           ),
         })}
       </p>
-      <BorderBeam
-        active={!reduceMotion}
+      <SiteBeam
         className="inline-flex shrink-0 rounded-full"
         colorVariant="ocean"
         duration={4}
         size="sm"
         staticColors
         strength={0.65}
-        theme="auto"
       >
         <ButtonLink
           href={saleProUrl("strip")}
@@ -90,7 +86,7 @@ export function SaleStrip() {
           <span className="sr-only"> {label}</span>
           <ArrowRight aria-hidden className="size-3 shrink-0" />
         </ButtonLink>
-      </BorderBeam>
+      </SiteBeam>
     </aside>
   );
 }
