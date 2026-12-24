@@ -156,7 +156,7 @@ export function FooterWordmark() {
 
   return (
     <div ref={zone} aria-hidden="true" className="mx-auto w-full max-w-6xl px-4 pb-10">
-      <p className="mb-3 text-xs text-muted-foreground/70">
+      <p className="mb-3 text-xs text-muted-foreground">
         {canHover ? t("keysHint") : t("keysHintTouch")}
       </p>
       <div className="grid select-none grid-cols-4 gap-[clamp(0.375rem,1.2vw,0.875rem)]">

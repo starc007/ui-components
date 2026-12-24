@@ -159,6 +159,7 @@ function PhoneClip({ phone, paused }: { phone: NativePhone; paused: boolean }) {
               key={name}
               src={phone.clips[name].poster}
               alt=""
+              loading="lazy"
               className={cn(
                 "absolute inset-0 h-full w-full object-cover",
                 name === "light" ? "dark:hidden" : "hidden dark:block",

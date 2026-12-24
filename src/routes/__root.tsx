@@ -15,7 +15,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: globalsCss },
-      { rel: "icon", type: "image/png", href: "/beui-mark.png" },
+      { rel: "icon", type: "image/png", href: "/beui-mark-96.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "alternate", type: "text/plain", title: "llms.txt", href: "/llms.txt" },
       { rel: "alternate", type: "application/json", title: "Component registry", href: "/r" },
