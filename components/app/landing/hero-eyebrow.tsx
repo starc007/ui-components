@@ -1,9 +1,8 @@
 "use client";
 
-import { BorderBeam } from "border-beam";
-import { useReducedMotion } from "motion/react";
 import { useTranslations } from "use-intl";
 import { GithubIcon } from "@/components/app/icons";
+import { SiteBeam } from "@/components/app/site-beam";
 import { Link } from "@/lib/navigation";
 
 const LIBRARIES = [
@@ -38,12 +37,10 @@ export function HeroEyebrow({
   nativeCount: number;
 }) {
   const t = useTranslations("Landing.hero");
-  const reduceMotion = useReducedMotion();
   const counts = { web: count, native: nativeCount };
 
   return (
-    <BorderBeam
-      active={!reduceMotion}
+    <SiteBeam
       className="inline-block max-w-full rounded-full"
       colorVariant="colorful"
       duration={3}
@@ -51,7 +48,6 @@ export function HeroEyebrow({
       staticColors
       strength={1}
       saturation={1.5}
-      theme="auto"
     >
       <div className="inline-flex items-center rounded-full border border-border bg-background p-0.5 text-xs">
         {LIBRARIES.map((library, index) => (
@@ -90,6 +86,6 @@ export function HeroEyebrow({
           </div>
         ))}
       </div>
-    </BorderBeam>
+    </SiteBeam>
   );
 }
