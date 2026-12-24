@@ -116,7 +116,7 @@ export function MobileNav() {
                   className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-foreground"
                 >
                   <img
-                    src="/beui-mark.png"
+                    src="/beui-mark-96.png"
                     alt=""
                     width={24}
                     height={24}

@@ -35,6 +35,7 @@ export function SponsorRow({
             <img
               src={`/sponsors/${sponsor.icon}-light.svg`}
               alt=""
+              loading="lazy"
               width={32}
               height={32}
               className="size-7 sm:size-8 dark:hidden"
@@ -42,6 +43,7 @@ export function SponsorRow({
             <img
               src={`/sponsors/${sponsor.icon}-dark.svg`}
               alt=""
+              loading="lazy"
               width={32}
               height={32}
               className="hidden size-7 sm:size-8 dark:block"

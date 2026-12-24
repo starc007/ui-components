@@ -141,7 +141,7 @@ export function SiteFooter() {
         {/* Brand: its own row until the columns fit beside it. */}
         <div className="col-span-2 max-w-xs md:col-span-4 lg:col-span-1">
           <Link prefetch={false} href="/" className="inline-flex items-center gap-2.5">
-            <img src="/beui-mark.png" alt="" width={28} height={28} className="size-7 rounded-full" />
+            <img src="/beui-mark-96.png" alt="" width={28} height={28} className="size-7 rounded-full" />
             <span className="text-lg font-medium tracking-[-0.01em] text-foreground">beUI</span>
           </Link>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("footer.description")}</p>

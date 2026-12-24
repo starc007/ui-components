@@ -19,7 +19,7 @@ export function DocsFooter() {
     <footer className="mt-16 flex flex-col gap-4 border-t border-border pt-6 pb-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <Link prefetch={false} href="/" className="inline-flex items-center gap-2 text-foreground">
         <img
-          src="/beui-mark.png"
+          src="/beui-mark-96.png"
           alt=""
           width={20}
           height={20}

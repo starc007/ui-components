@@ -56,6 +56,7 @@ import { escapeXml, sitemapXml } from "../lib/sitemap";
 import { readSourceFile } from "../lib/source-files";
 import { THEME_CSS } from "../lib/theme-css";
 import { buildThemeItem, THEME_SLUG } from "../lib/theme-registry";
+import { inlineHomeCss } from "./inline-home-css";
 
 const OUT = "dist/client";
 /** Bodies the Worker serves live here, out of the way of public URLs. */
@@ -676,6 +677,7 @@ await Promise.all([
   write("/robots.txt", robotsTxt()),
   write("/_redirects", redirectsFile()),
   write("/_headers", HEADERS),
+  inlineHomeCss(OUT),
   // Read by the site header. Fetched once per build, so page views never run
   // the Worker or spend GitHub's unauthenticated rate limit; null when GitHub
   // is unreachable, and the header then shows the link without a count.
