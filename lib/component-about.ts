@@ -1671,6 +1671,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       },
     ],
   },
+  "particle-morph": {
+    overview:
+      "Particle Morph is a React canvas component that draws a word or an SVG icon as a grid of dots. Change the shape and the dots leave from left to right, curve through the air and settle into the new one with a little weight. A change halfway through carries on from where the dots are. Moving the pointer over the shape pushes the dots apart, a press bursts them outward, and they spring back. The dots use the current text colour and the component's font, follow light and dark themes, and the animation loop sleeps once they rest.",
+    useWhen: [
+      "A hero headline or logo should react to the cursor and turn into the next word.",
+      "A step should end with a moment of weight, such as a bolt that turns into a checkmark.",
+      "A feature section cycles through a few icons and a crossfade feels too quiet.",
+    ],
+    accessibility:
+      "The canvas is an image named after the word, or the icon's label, and the name changes with the shape. It never takes focus, and the scatter effect is decoration only. Use real text for a page heading and hide the dots, or put the component inside the heading element. With reduced motion the new shape fades in with no flight, and the pointer does not move the dots.",
+    faq: [
+      {
+        question: "How do I use my own icon or logo?",
+        answer:
+          "Pass an object with the SVG path data and a label. Set viewBox to the side of the square it was drawn in (24 by default), and strokeWidth for line icons such as Lucide. Without strokeWidth the path is filled.",
+      },
+      {
+        question: "How do I change the size and colour?",
+        answer:
+          "Set the height and text colour with className, such as h-64 text-primary. The shape scales to fit the box. gap sets the distance between dots and dotSize their diameter, both in px.",
+      },
+      {
+        question: "How many dots can it draw?",
+        answer:
+          "Up to 5,000. The number comes from the shape's area and gap, and a shape that needs more spaces its dots out instead.",
+      },
+    ],
+  },
   "split-flap": {
     overview:
       "Split-Flap is a React split-flap display, the flip board from old train stations and airports. Give it text and each tile turns its flaps forward through the alphabet until it lands on the new letter: the top half falls with a darkening shade and the bottom half slaps down to meet it. Tiles start one after another from left to right, so a change runs across the board like a wave, and delay cascades several rows. Set length and align to keep a fixed number of tiles, and maxFlips to cap how many flaps a tile turns. Flips run on the Web Animations API, so a busy board never re-renders React per flap.",

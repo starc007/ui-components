@@ -280,6 +280,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Free React split-flap display: tiles flip through the alphabet in 3D like a departure board, staggered, with optional sound. Reduced motion, shadcn install.",
   },
+  "particle-morph": {
+    title: "React Particle Text and Icon Morph Animation",
+    description:
+      "Free React particle animation on canvas: words and SVG icons made of dots that fly into the next shape and scatter from the cursor. Shadcn install.",
+  },
   "bouncy-accordion": {
     title: "Animated Accordion Component for React",
     description:
