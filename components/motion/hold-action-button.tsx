@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { EASE_OUT, SPRING_PRESS } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import {
   capturePointer,
@@ -81,6 +82,7 @@ export const HoldActionButton = forwardRef<
 ) {
   const t = useMessages("holdActionButton", holdActionButtonMessages, labels);
   const reduce = useReducedMotion();
+  const hideWave = useHydratedReducedMotion();
   const completedRef = useRef(false);
   const [holding, setHolding] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -225,7 +227,7 @@ export const HoldActionButton = forwardRef<
             fillClassName,
           )}
         >
-          {!reduce ? (
+          {!hideWave ? (
             type === "horizontal" ? (
               <motion.svg
                 viewBox="0 0 24 240"

@@ -125,7 +125,7 @@ function RefreshBuddy({
 
   return (
     <motion.span
-      style={reduce ? undefined : { y: lift, rotate: tilt, scaleY: stretch }}
+      style={reduce ? { y: 0, rotate: 0, scaleY: 1 } : { y: lift, rotate: tilt, scaleY: stretch }}
       className="block h-9 w-9 origin-bottom"
     >
       <motion.svg
@@ -505,7 +505,7 @@ export function PullToRefresh({
         aria-atomic="true"
         style={
           reduce
-            ? { opacity: indicatorOpacity }
+            ? { opacity: indicatorOpacity, scale: 1 }
             : { opacity: indicatorOpacity, scale: indicatorScale }
         }
         className={cn(

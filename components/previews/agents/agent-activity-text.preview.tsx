@@ -22,8 +22,7 @@ const REASONING = [
 const CHARACTERS_PER_SECOND = 90;
 const STREAM_SECONDS = REASONING.length / CHARACTERS_PER_SECOND;
 
-function StreamingTextDemo() {
-  const reduce = useReducedMotion() ?? false;
+function StreamingTextDemo({ reduce }: { reduce: boolean }) {
   const [stream, setStream] = useState("");
   const [complete, setComplete] = useState(false);
 
@@ -84,10 +83,14 @@ function StreamingTextDemo() {
 
 export function AgentActivityTextPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[330px] w-full max-w-lg">
-      <StreamingTextDemo key={run} />
+      <StreamingTextDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((current) => current + 1)}

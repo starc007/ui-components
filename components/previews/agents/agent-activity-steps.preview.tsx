@@ -16,8 +16,7 @@ const STEPS = [
   { id: "verify", label: "Verifying the final behavior" },
 ];
 
-function StepsDemo() {
-  const reduce = useReducedMotion() ?? false;
+function StepsDemo({ reduce }: { reduce: boolean }) {
   const [visible, setVisible] = useState(reduce ? STEPS.length : 1);
   const [settled, setSettled] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -64,10 +63,14 @@ function StepsDemo() {
 
 export function AgentActivityStepsPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[330px] w-full max-w-lg">
-      <StepsDemo key={run} />
+      <StepsDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((current) => current + 1)}

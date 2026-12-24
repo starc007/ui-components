@@ -3,6 +3,7 @@
 import { AnimatePresence, cubicBezier, motion, type Transition } from "motion/react";
 import { useId } from "react";
 import { EASE_IN, EASE_IN_OUT, EASE_OUT } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import {
   CHUTE,
@@ -85,6 +86,7 @@ interface StageProps {
 
 function Stage({ t, cashed, crashed, lost, round, pulse, target, ghost, reduce, skipping, text }: StageProps) {
   const id = `crash-balloon-${useId().replace(/:/g, "")}`;
+  const hideLandmarks = useHydratedReducedMotion();
   const m = growth(t);
   // Everything that scrolls derives from ln(m), so a skip just scrolls faster.
   const climb = PX * Math.log(m);
@@ -146,7 +148,7 @@ function Stage({ t, cashed, crashed, lost, round, pulse, target, ghost, reduce, 
         <ellipse cx={BX} cy={GROUND_Y + 3} rx={14} ry={2.5} opacity={1 - lift} className="fill-foreground/10" />
       </g>
 
-      {reduce ? null : <Landmarks t={t} at={at} />}
+      {hideLandmarks ? null : <Landmarks t={t} at={at} />}
       </g>
 
       {/* Ties the balloon to its reading on the tape once it holds altitude. */}

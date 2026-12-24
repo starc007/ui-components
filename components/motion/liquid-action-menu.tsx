@@ -447,9 +447,9 @@ function Action({
   // before the drop lifts off.
   const opacity = useTransform(progress, reduce ? [0, 1] : [REVEAL, SURFACE_IN], [0, 1]);
   const iconOpacity = useTransform(progress, reduce ? [0, 1] : [...ICON_IN], [0, 1]);
-  const iconFilter = useTransform(progress, (p) => blurBetween(p, ICON_IN));
+  const iconFilter = useTransform(progress, (p) => (reduce ? "blur(0px)" : blurBetween(p, ICON_IN)));
   const labelOpacity = useTransform(progress, reduce ? [0, 1] : [...LABEL_IN], [0, 1]);
-  const labelFilter = useTransform(progress, (p) => blurBetween(p, LABEL_IN));
+  const labelFilter = useTransform(progress, (p) => (reduce ? "blur(0px)" : blurBetween(p, LABEL_IN)));
   // The surface (fill and border) keeps the drop's jelly once the pill is
   // up; the icon and label sit on it unscaled, so text never warps.
   const surfaceX = useTransform(progress, (p) => (reduce ? 1 : 1 + jellyAt(p)));
@@ -504,12 +504,12 @@ function Action({
         {item.icon ? (
           <motion.span
             className="inline-flex"
-            style={reduce ? undefined : { opacity: iconOpacity, filter: iconFilter }}
+            style={{ opacity: iconOpacity, filter: iconFilter }}
           >
             {item.icon}
           </motion.span>
         ) : null}
-        <motion.span style={reduce ? undefined : { opacity: labelOpacity, filter: labelFilter }}>
+        <motion.span style={{ opacity: labelOpacity, filter: labelFilter }}>
           {item.label}
         </motion.span>
       </motion.button>

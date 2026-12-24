@@ -25,6 +25,7 @@ import { TooltipSurface } from "@/components/motion/tooltip-surface";
 import { devWarn } from "@/lib/dev-warn";
 import { type DismissReason, useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverGesture } from "@/lib/hooks/use-hover-gesture";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { useTapGesture } from "@/lib/hooks/use-tap-gesture";
 import { assignRef } from "@/lib/merge-refs";
 import { cn } from "@/lib/utils";
@@ -657,6 +658,7 @@ export function TooltipContent({
     onContentEnter,
     onContentLeave,
   } = useTooltipContext("TooltipContent");
+  const hydrated = useHydrated();
   const empty = isEmpty(children);
   const arrowRef = useRef<SVGSVGElement | null>(null);
 
@@ -664,7 +666,8 @@ export function TooltipContent({
     setEmpty(empty);
   }, [empty, setEmpty]);
 
-  if (typeof document === "undefined") return null;
+  // The server renders no portal, so the hydrating render can't either.
+  if (!hydrated) return null;
 
   return createPortal(
     <>

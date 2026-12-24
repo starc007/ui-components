@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -10,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { createTickPlayer } from "@/lib/tick-sound";
 import {
   capturePointer,
@@ -81,7 +81,9 @@ export function WheelPicker({
   className,
   "aria-label": ariaLabel,
 }: WheelPickerProps) {
-  const reduce = useReducedMotion() ?? false;
+  // Picks between the drum and a plain list, and the drum's listeners follow
+  // it, so everything here reads the hydrated value.
+  const reduce = useHydratedReducedMotion();
   const controlled = value !== undefined;
   const last = options.length - 1;
 

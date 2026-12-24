@@ -15,6 +15,7 @@ import {
 } from "react";
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -245,6 +246,7 @@ export function FileTree({
   classNames,
 }: FileTreeProps) {
   const reduce = useReducedMotion() ?? false;
+  const plainIcons = useHydratedReducedMotion();
   const t = useMessages("fileTree", fileTreeMessages, labels);
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [internalExpandedIds, setInternalExpandedIds] = useState(
@@ -442,7 +444,7 @@ export function FileTree({
                     <DefaultIcon
                       item={row.item}
                       open={isOpen}
-                      reduce={reduce}
+                      reduce={plainIcons}
                     />
                   )}
                 </span>

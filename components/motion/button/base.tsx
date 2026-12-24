@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { EASE_OUT, SPRING_PRESS } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useSound } from "@/lib/sound";
 import { pressSound } from "@/lib/sounds/press";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) {
     const reduce = useReducedMotion();
+    const hideRipples = useHydratedReducedMotion();
     const [ripples, setRipples] = useState<Ripple[]>([]);
     const nextId = useRef(0);
     const play = useSound(pressSound, { enabled: sound });
@@ -143,7 +145,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...rest}
       >
-        {ripple && !reduce ? (
+        {ripple && !hideRipples ? (
           <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
             <AnimatePresence>
               {ripples.map((r) => (

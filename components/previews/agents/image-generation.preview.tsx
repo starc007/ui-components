@@ -58,8 +58,13 @@ function GeneratedArtwork() {
   );
 }
 
-function GenerationDemo({ onReplay }: { onReplay: () => void }) {
-  const reduce = useReducedMotion() ?? false;
+function GenerationDemo({
+  reduce,
+  onReplay,
+}: {
+  reduce: boolean;
+  onReplay: () => void;
+}) {
   const [status, setStatus] = useState<ImageGenerationStatus>(
     reduce ? "complete" : "queued",
   );
@@ -105,11 +110,16 @@ function GenerationDemo({ onReplay }: { onReplay: () => void }) {
 
 export function ImageGenerationPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="w-full max-w-xl">
       <GenerationDemo
-        key={run}
+        key={`${run}-${reduce}`}
+        reduce={reduce}
         onReplay={() => setRun((value) => value + 1)}
       />
     </div>

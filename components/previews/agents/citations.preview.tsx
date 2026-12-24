@@ -30,8 +30,7 @@ const CITATION_ITEMS: CitationItem[] = [
   },
 ];
 
-function CitationsDemo() {
-  const reduce = useReducedMotion() ?? false;
+function CitationsDemo({ reduce }: { reduce: boolean }) {
   const [visible, setVisible] = useState(reduce ? CITATION_ITEMS.length : 0);
 
   useEffect(() => {
@@ -68,10 +67,14 @@ function CitationsDemo() {
 
 export function CitationsPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[410px] w-full max-w-lg">
-      <CitationsDemo key={run} />
+      <CitationsDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((value) => value + 1)}

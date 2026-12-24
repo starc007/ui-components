@@ -41,12 +41,12 @@ export function ScrollReveal({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { root, once, amount });
 
+  // Reduced motion states the resting offset and blur: server HTML carries the
+  // full-motion start, and only stated values replace it.
   const hidden = reduce
-    ? { opacity: 0 }
+    ? { opacity: 0, y: 0, filter: "blur(0px)" }
     : { opacity: 0, y, filter: `blur(${blur}px)` };
-  const shown = reduce
-    ? { opacity: 1 }
-    : { opacity: 1, y: 0, filter: "blur(0px)" };
+  const shown = { opacity: 1, y: 0, filter: "blur(0px)" };
 
   return (
     <motion.div

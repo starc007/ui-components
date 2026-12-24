@@ -46,8 +46,7 @@ const TRACE_ITEMS: AgentActivityItem[] = [
   },
 ];
 
-function AgentTraceDemo() {
-  const reduce = useReducedMotion() ?? false;
+function AgentTraceDemo({ reduce }: { reduce: boolean }) {
   const [visible, setVisible] = useState(reduce ? TRACE_ITEMS.length : 0);
   const [complete, setComplete] = useState(reduce);
 
@@ -81,10 +80,14 @@ function AgentTraceDemo() {
 
 export function AgentTracePreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[300px] w-full max-w-xl">
-      <AgentTraceDemo key={run} />
+      <AgentTraceDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((value) => value + 1)}

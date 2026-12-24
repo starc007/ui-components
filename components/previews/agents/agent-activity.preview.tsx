@@ -79,8 +79,7 @@ const ACTIVITY_FRAMES: AgentActivityItem[][] = [
   ],
 ];
 
-function ActivityDemo() {
-  const reduce = useReducedMotion() ?? false;
+function ActivityDemo({ reduce }: { reduce: boolean }) {
   const [frame, setFrame] = useState(0);
   const [complete, setComplete] = useState(false);
 
@@ -119,10 +118,14 @@ function ActivityDemo() {
 
 export function AgentActivityMixedPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[330px] w-full max-w-xl">
-      <ActivityDemo key={run} />
+      <ActivityDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((current) => current + 1)}

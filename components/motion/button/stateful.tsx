@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { EASE_OUT, SPRING_SWAP } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import { Button, type ButtonProps } from "./base";
 
@@ -113,7 +114,8 @@ function TextSlot({
   const measureRef = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number>();
   const label = typeof children === "string" ? children : null;
-  const cascade = label !== null && !reduce;
+  const plain = useHydratedReducedMotion();
+  const cascade = label !== null && !plain;
   // Letters skip their entrance only in the first render. initial={false} on
   // AnimatePresence would also block it when the first label comes back after
   // some letters finished their exit, and motion before 13.4.4 then leaves

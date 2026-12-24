@@ -138,7 +138,7 @@ export function CodeBlock({
         >
           <IconSwap id={streaming ? "writing" : "ready"}>
             {streaming ? (
-              <LoaderCircle className={cn("size-3", !reduce && "animate-spin")} />
+              <LoaderCircle className="size-3 motion-safe:animate-spin" />
             ) : (
               <Check className="size-3" />
             )}
