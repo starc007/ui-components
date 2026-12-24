@@ -113,7 +113,8 @@ export function BookmarkButton({
         <path d={RIBBON} stroke="currentColor" strokeWidth={2} />
         <motion.g
           initial={false}
-          animate={reduce ? { opacity: saved ? 1 : 0 } : { y: saved ? 0 : -24 }}
+          // `y: 0` puts back the lifted ribbon that server HTML starts with.
+          animate={reduce ? { opacity: saved ? 1 : 0, y: 0 } : { y: saved ? 0 : -24 }}
           transition={reduce ? { duration: 0.15 } : saved ? DROP : LIFT}
         >
           <path d={RIBBON} fill="currentColor" stroke="currentColor" strokeWidth={2} />

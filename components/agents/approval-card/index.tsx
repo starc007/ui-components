@@ -365,7 +365,7 @@ export function ApprovalCard({
         >
           <IconSwap id={busy ? "busy" : interactive ? "ask" : status}>
             {busy ? (
-              <LoaderCircle className={cn("size-4", !reduce && "animate-spin")} />
+              <LoaderCircle className="size-4 motion-safe:animate-spin" />
             ) : interactive ? (
               questionMode ? (
                 <CircleHelp className="size-4" />
@@ -510,7 +510,7 @@ export function ApprovalCard({
                     className="ml-auto rounded-full"
                   >
                     {busy ? (
-                      <LoaderCircle className={cn("size-4", !reduce && "animate-spin")} />
+                      <LoaderCircle className="size-4 motion-safe:animate-spin" />
                     ) : currentStep === questions.length - 1 ? (
                       <>
                         {submitLabel ?? t("submit")}

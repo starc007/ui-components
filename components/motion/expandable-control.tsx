@@ -239,7 +239,7 @@ export function ExpandableChip({
           initial={false}
           animate={
             reduce
-              ? { opacity: isExpanded ? 1 : 0 }
+              ? { opacity: isExpanded ? 1 : 0, filter: "blur(0px)" }
               : isExpanded
                 ? "visible"
                 : "hidden"

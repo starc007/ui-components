@@ -18,6 +18,7 @@ import {
 } from "motion/react";
 import type { ReactNode } from "react";
 import { EASE_IN_OUT, EASE_OUT, SPRING_LAYOUT, SPRING_SWAP } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 
 export type AnimatedBadgeStatus =
@@ -134,6 +135,7 @@ export function AnimatedBadge({
   ...rest
 }: AnimatedBadgeProps) {
   const reduce = useReducedMotion();
+  const still = useHydratedReducedMotion();
   // Reduced motion skips the layout projection altogether: a zero-duration
   // layout animation still paints one transformed frame.
   const slotLayout = reduce ? false : ("position" as const);
@@ -163,7 +165,7 @@ export function AnimatedBadge({
     >
       {/* The pulse breathes through opacity alone. Scaling this layer would
           shrink it inside the pill and open a ring between fill and border. */}
-      {pulse && !reduce ? (
+      {pulse && !still ? (
         <motion.span
           aria-hidden
           className="absolute inset-0 rounded-full bg-current"
@@ -192,7 +194,7 @@ export function AnimatedBadge({
               exit={reduce ? REST_EXIT : "exit"}
               className="col-start-1 row-start-1 inline-flex items-center justify-center"
             >
-              {status === "loading" && !reduce && !icon ? (
+              {status === "loading" && !still && !icon ? (
                 <motion.span
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}

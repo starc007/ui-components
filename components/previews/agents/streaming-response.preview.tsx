@@ -1,10 +1,10 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { CitationItem } from "@/components/agents/citations";
 import { StreamingResponse } from "@/components/agents/streaming-response";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 
 const PIECES = [
   "A streaming response can link directly to ",
@@ -62,7 +62,7 @@ const RESPONSE_SOURCES: CitationItem[] = [
 ];
 
 function ResponseDemo({ onReplay }: { onReplay: () => void }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useHydratedReducedMotion();
   const [cursor, setCursor] = useState(reduce ? RESPONSE_LENGTH : 0);
   const [complete, setComplete] = useState(reduce);
 
@@ -139,10 +139,11 @@ function ResponseDemo({ onReplay }: { onReplay: () => void }) {
 
 export function StreamingResponsePreview() {
   const [run, setRun] = useState(0);
+  const reduce = useHydratedReducedMotion();
 
   return (
     <div className="relative h-[500px] w-full max-w-xl">
-      <ResponseDemo key={run} onReplay={() => setRun((value) => value + 1)} />
+      <ResponseDemo key={`${run}-${reduce}`} onReplay={() => setRun((value) => value + 1)} />
       <button
         type="button"
         onClick={() => setRun((value) => value + 1)}

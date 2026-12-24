@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { TextMorph } from "@/components/motion/text-morph";
 import { EASE_IN, EASE_IN_OUT, EASE_OUT, SPRING_GLIDE, SPRING_PRESS, SPRING_SWAP } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { successSound } from "@/lib/sounds/success";
@@ -85,6 +86,7 @@ export function DownloadButton({
   const playStart = useSound(tapSound, { enabled: sound });
   const playDone = useSound(successSound, { enabled: sound });
   const reduce = Boolean(useReducedMotion());
+  const hideStripes = useHydratedReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [percent, setPercent] = useState(0);
 
@@ -244,7 +246,7 @@ export function DownloadButton({
           style={{ clipPath: clip, opacity: fillOpacity }}
         >
           {/* Fine stripes drifting through the fill while it works. */}
-          {!reduce ? (
+          {!hideStripes ? (
             <motion.span
               className="absolute inset-y-0 -left-4 -right-4"
               style={{

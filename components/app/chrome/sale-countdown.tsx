@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { DigitSwap } from "@/components/motion/digit-swap";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 
 const SECOND = 1000;
@@ -10,15 +11,9 @@ const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const subscribe = () => () => {};
-
 /** Milliseconds left until `endsAt`, ticking every second; null until hydrated. */
 function useTimeLeft(endsAt: number) {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {

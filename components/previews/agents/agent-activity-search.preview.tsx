@@ -90,8 +90,7 @@ const SEARCH_RESULTS: AgentSearchResult[] = [
   },
 ];
 
-function SearchDemo() {
-  const reduce = useReducedMotion() ?? false;
+function SearchDemo({ reduce }: { reduce: boolean }) {
   const [visible, setVisible] = useState(0);
   const [complete, setComplete] = useState(false);
 
@@ -134,10 +133,14 @@ function SearchDemo() {
 
 export function AgentActivitySearchPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[330px] w-full max-w-lg">
-      <SearchDemo key={run} />
+      <SearchDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((current) => current + 1)}

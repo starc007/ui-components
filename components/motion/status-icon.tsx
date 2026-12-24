@@ -178,11 +178,13 @@ export function StatusIcon({
     [],
   );
 
-  // A mark draws while its state is shown and fades away when it leaves.
+  // A mark draws while its state is shown and fades away when it leaves. With
+  // reduced motion it is always fully drawn, which has to be stated: server
+  // HTML starts it undrawn.
   const mark = (shown: boolean) => ({
     initial: false as const,
     animate: reduce
-      ? { opacity: shown ? 1 : 0 }
+      ? { pathLength: 1, opacity: shown ? 1 : 0 }
       : { pathLength: shown ? 1 : 0, opacity: shown ? 1 : 0 },
     transition: reduce ? { duration: 0.12 } : shown ? MARK_IN : OUT,
   });
@@ -247,7 +249,7 @@ export function StatusIcon({
         r="10.5"
         fill="currentColor"
         initial={false}
-        animate={reduce ? { opacity: settled ? 1 : 0 } : { opacity: settled ? 1 : 0, scale: settled ? 1 : 0.6 }}
+        animate={{ opacity: settled ? 1 : 0, scale: settled || reduce ? 1 : 0.6 }}
         transition={settled ? (reduce ? { duration: 0.15 } : FILL) : OUT}
       />
       {/* Marks, drawn in white on the fill. */}

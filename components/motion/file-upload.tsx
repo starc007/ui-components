@@ -301,13 +301,7 @@ function StatusIcon({
         ) : status === "error" ? (
           <AlertCircle className={iconClassName} />
         ) : status === "uploading" ? (
-          <Loader2
-            className={cn(
-              iconClassName,
-              "animate-spin",
-              reduce && "animate-none",
-            )}
-          />
+          <Loader2 className={cn(iconClassName, "motion-safe:animate-spin")} />
         ) : (
           <FileIcon className={iconClassName} />
         )}

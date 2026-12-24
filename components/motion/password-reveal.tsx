@@ -364,14 +364,14 @@ function EyeIcon({
           initial={false}
           animate={
             reduce
-              ? { opacity: visible ? 1 : 0 }
+              ? { scale: 1, opacity: visible ? 1 : 0 }
               : visible
                 ? { scale: 1, opacity: 1 }
                 : { scale: 0, opacity: 0 }
           }
           transition={
             reduce
-              ? { opacity: FADE }
+              ? { scale: instant, opacity: FADE }
               : visible
                 ? { scale: { ...PUPIL_SPRING, delay: 0.08 }, opacity: { ...QUICK, delay: 0.08 } }
                 : { scale: QUICK, opacity: QUICK }

@@ -180,7 +180,7 @@ export function ToolApproval({
               shield, then spinner, then check or cross. */}
           <IconSwap id={busy ? "busy" : status}>
               {busy ? (
-                <LoaderCircle className={cn("size-4", !reduce && "animate-spin")} />
+                <LoaderCircle className="size-4 motion-safe:animate-spin" />
               ) : error ? (
                 <CircleAlert className="size-4" />
               ) : status === "denied" ? (

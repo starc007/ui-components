@@ -1,7 +1,7 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Tabs, TabsList, TabsTrigger } from "@/components/motion/tabs";
@@ -10,6 +10,7 @@ import { getPreview } from "@/components/previews";
 import { AutoplayContext } from "@/components/previews/micro-interactions/autoplay";
 import { componentPath } from "@/lib/component-paths";
 import { EASE_OUT, EASE_OUT_CSS } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { Link } from "@/lib/navigation";
 import type { ComponentEntry } from "@/lib/registry";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,7 @@ function InteractionCard({ component, hidden }: { component: ComponentEntry; hid
   const t = useTranslations("Docs.category.micro-interactions");
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
   const Preview = getPreview(CATEGORY, component.slug);
   // Cards start still; the play button runs the preview's demo loop.
   const [playing, setPlaying] = useState(false);

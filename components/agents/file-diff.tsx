@@ -217,7 +217,7 @@ export function FileDiff({
             {streaming ? (
               <LoaderCircle
                 aria-label={t("applying")}
-                className={cn("size-3.5", !reduce && "animate-spin")}
+                className="size-3.5 motion-safe:animate-spin"
               />
             ) : (
               <Check aria-label={t("applied")} className="size-3.5" />

@@ -3,9 +3,7 @@
 import { BorderBeam, type BorderBeamProps } from "border-beam";
 import { useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
-
-const subscribe = () => () => {};
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 
 /**
  * BorderBeam in the site's theme. The prerendered HTML can't know the
@@ -15,11 +13,7 @@ const subscribe = () => () => {};
  * which breaks hydration for light systems.
  */
 export function SiteBeam(props: Omit<BorderBeamProps, "theme" | "active">) {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const { resolvedTheme } = useTheme();
   const reduce = useReducedMotion() ?? false;
 

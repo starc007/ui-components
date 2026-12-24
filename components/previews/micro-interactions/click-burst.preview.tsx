@@ -34,7 +34,7 @@ export function ClickBurstPreview() {
           <motion.span
             aria-hidden="true"
             initial={false}
-            animate={reduce ? { opacity: done ? 1 : 0 } : { opacity: done ? 1 : 0, scale: done ? 1 : 0.5 }}
+            animate={{ opacity: done ? 1 : 0, scale: done || reduce ? 1 : 0.5 }}
             transition={done ? FILL : OUT}
             className="absolute inset-0 rounded-full bg-emerald-500"
           />

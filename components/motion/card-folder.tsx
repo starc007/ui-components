@@ -207,7 +207,7 @@ export function CardFolder({
           transition={PURSE_REDUCED_TRANSITION}
           style={
             reduce
-              ? undefined
+              ? { transform: "none" }
               : { opacity: purseOpacity, transform: backTransform }
           }
           className="absolute inset-x-0 bottom-0 top-[10%] rounded-2xl border border-foreground/10 bg-background [transform-origin:center_bottom]"
@@ -237,7 +237,7 @@ export function CardFolder({
         transition={PURSE_REDUCED_TRANSITION}
         style={
           reduce
-            ? undefined
+            ? { transform: "none" }
             : { opacity: purseOpacity, transform: frontTransform }
         }
         className="pointer-events-none absolute inset-x-0 bottom-0 top-1/2 z-20 [backface-visibility:hidden] [transform-origin:center_bottom]"

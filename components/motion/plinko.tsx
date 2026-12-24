@@ -8,6 +8,7 @@ import { Button } from "@/components/motion/button";
 import { Tooltip } from "@/components/motion/tooltip";
 import { devWarn } from "@/lib/dev-warn";
 import { EASE_IN, EASE_OUT } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import { createTickPlayer } from "@/lib/tick-sound";
 import { cn } from "@/lib/utils";
@@ -157,6 +158,7 @@ export function Plinko({
 }: PlinkoProps) {
   const t = useMessages("plinko", plinkoMessages, labels);
   const reduce = useReducedMotion() ?? false;
+  const hidePegFlash = useHydratedReducedMotion();
   const [scope, animate] = useAnimate();
   const [balls, setBalls] = useState<Ball[]>([]);
   const [announcement, setAnnouncement] = useState("");
@@ -397,7 +399,7 @@ export function Plinko({
           {dropLabel ?? t("drop")}
         </Button>
         {/* With reduced motion balls land at once and hit no pegs. */}
-        {reduce ? null : (
+        {hidePegFlash ? null : (
           <ToggleButton on={flashOn} onToggle={togglePegFlash} label={pegFlashLabel ?? t("pegFlash")} onIcon={Zap} offIcon={ZapOff} />
         )}
         <ToggleButton on={soundOn} onToggle={toggleSound} label={soundLabel ?? t("sound")} onIcon={Volume2} offIcon={VolumeX} />

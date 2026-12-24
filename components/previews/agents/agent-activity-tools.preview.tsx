@@ -31,8 +31,7 @@ const TOOLS: AgentActivityItem[] = [
   },
 ];
 
-function ToolsDemo() {
-  const reduce = useReducedMotion() ?? false;
+function ToolsDemo({ reduce }: { reduce: boolean }) {
   const [visible, setVisible] = useState(0);
   const [complete, setComplete] = useState(false);
 
@@ -67,10 +66,14 @@ function ToolsDemo() {
 
 export function AgentActivityToolsPreview() {
   const [run, setRun] = useState(0);
+  // Applied after mount: the server can't know this setting.
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
 
   return (
     <div className="relative h-[330px] w-full max-w-lg">
-      <ToolsDemo key={run} />
+      <ToolsDemo key={`${run}-${reduce}`} reduce={reduce} />
       <button
         type="button"
         onClick={() => setRun((current) => current + 1)}

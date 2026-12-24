@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import { Loader } from "@/components/motion/loader";
 import { TextScramble } from "@/components/motion/text-scramble";
 import { EASE_OUT, SPRING_SWAP } from "@/lib/ease";
+import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import {
   TEXT_SHIMMER_CLASS_NAME,
@@ -44,12 +45,12 @@ type PhraseProps = {
 
 function CascadePhrase({
   phrase,
-  reduce,
   shimmerDuration,
-}: PhraseProps) {
+}: Omit<PhraseProps, "reduce">) {
+  const plain = useHydratedReducedMotion();
   const text = `${phrase}…`;
 
-  if (reduce) {
+  if (plain) {
     return (
       <span
         className={cn(
