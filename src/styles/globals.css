@@ -3,6 +3,17 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
+/* Inter's basic Latin file alone, for text by other people (testimonials). A
+   letter outside it, like a "ş" in a name, uses the system font instead of
+   downloading the 85 KB extended file for everyone. */
+@font-face {
+    font-family: "Inter Latin";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Height of the announcement strip above the header. The strip sits in the
@@ -108,6 +119,7 @@
     --color-ring: var(--ring);
 
     --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+    --font-sans-latin: "Inter Latin", ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-code), ui-monospace, monospace;
     --font-display: var(--font-head), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
 }

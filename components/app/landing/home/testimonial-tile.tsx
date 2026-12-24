@@ -39,7 +39,7 @@ export function TestimonialTile({ testimonial }: { testimonial: Testimonial }) {
       href={href}
       target="_blank"
       rel="noreferrer noopener"
-      className="group relative block rounded-2xl border border-border bg-background p-4 transition-colors duration-200 ease-out hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group relative block font-sans-latin rounded-2xl border border-border bg-background p-4 transition-colors duration-200 ease-out hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <span className="absolute top-4 right-4 text-muted-foreground/60 transition-colors group-hover:text-foreground">
         <XLogo />
