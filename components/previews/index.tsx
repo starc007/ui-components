@@ -850,6 +850,9 @@ export const previews: Record<string, ComponentType> = {
   "motion/wave-reveal": dynamic(() =>
     import("./motion/wave-reveal.preview").then((m) => m.WaveRevealPreview),
   ),
+  "motion/particle-morph": dynamic(() =>
+    import("./motion/particle-morph.preview").then((m) => m.ParticleMorphPreview),
+  ),
   "motion/split-flap": dynamic(() =>
     import("./motion/split-flap.preview").then((m) => m.SplitFlapPreview),
   ),

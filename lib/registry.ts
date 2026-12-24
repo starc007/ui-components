@@ -1016,6 +1016,16 @@ export const registry: CategoryEntry[] = [
         keywords: ["split flap display react", "flip board animation", "departure board", "solari board", "flip text animation"],
       },
       {
+        slug: "particle-morph",
+        name: "Particle Morph",
+        description:
+          "A word or icon made of dots on canvas. Change the shape and every dot flies along a curved path into the new one, and the pointer pushes the dots apart until they spring back.",
+        file: "components/motion/particle-morph.tsx",
+        badge: "new",
+        launchedAt: "2026-12-24",
+        keywords: ["particle text react", "particle morph", "text to particles", "canvas particle animation", "icon morph particles", "interactive particle text"],
+      },
+      {
         slug: "bouncy-accordion",
         name: "Bouncy Accordion",
         description: "Single-open accordion with weighted spring layout, icon rows and reduced-motion-safe content reveals.",
