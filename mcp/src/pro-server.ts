@@ -238,13 +238,13 @@ export function createProServer(env: ProEnv, authorization: string) {
     "get_component_docs",
     {
       description:
-        "Get a beUI Pro item's documentation as Markdown: install command, usage code, every prop with its type, default and description, the data types its props take, and composition. Read this before writing code that uses the block.",
+        "Get a beUI Pro item's documentation as Markdown: install command, usage code, every prop with its type, default and description, the data types its props take, and composition. React Native items return their variants, install commands and libraries; their props are in the source from get_component. Read this before writing code that uses the block.",
       inputSchema: {
         slug: z
           .string()
           .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
           .describe(
-            "A page slug such as 'churn-breakdown', or an install slug such as 'churn-breakdown-reasons'.",
+            "A page slug such as 'churn-breakdown', or an install slug such as 'churn-breakdown-reasons' or, for React Native, 'native-agenda-screen'.",
           ),
       },
     },

@@ -91,8 +91,9 @@ The Pro endpoint exposes `get_setup`, `list_components`, `search_components`,
 installable `@beui-pro` catalog. `get_component` returns the licensed source
 files plus the item's `props` and `types` (each with a description) and its
 docs URL. `get_component_docs` returns the public Markdown page from
-`pro.beui.dev/components/{slug}.md` and also accepts an install slug, which it
-resolves through the licensed registry item. `get_setup` returns the
+`pro.beui.dev/components/{slug}.md`, or `components/mobile/{slug}.md` for a
+React Native page, and also accepts an install slug (`native-<slug>` for React
+Native), which it resolves through the licensed registry item. `get_setup` returns the
 components.json registries and the `BEUI_PRO_TOKEN` variable. `get_install_command`
 checks the slug against the license's catalog without loading source: a page
 slug returns its variants' commands, and an unknown slug returns the closest

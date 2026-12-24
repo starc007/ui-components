@@ -129,18 +129,23 @@ async function fetchMarkdown(url: string) {
 /**
  * An item's docs as Markdown: usage, every prop with its type, default and
  * description, and the types they take. The docs pages are public. A page
- * slug resolves directly; an install slug (a page's variant) resolves
- * through its registry item, which checks the license too.
+ * slug resolves directly, web first and then React Native; an install slug
+ * (a page's variant, or `native-<slug>`) resolves through its registry item,
+ * which checks the license too.
  */
 export async function getProMarkdown(
   env: { PRO_REGISTRY_URL?: string },
   authorization: string,
   slug: string,
 ) {
-  const direct = await fetchMarkdown(
-    `${base(env)}/components/${encodeURIComponent(slug)}.md`,
-  );
-  if (direct) return direct;
+  // `native-` slugs are always install slugs, never pages.
+  if (!slug.startsWith("native-")) {
+    const page = `${encodeURIComponent(slug)}.md`;
+    const direct =
+      (await fetchMarkdown(`${base(env)}/components/${page}`)) ??
+      (await fetchMarkdown(`${base(env)}/components/mobile/${page}`));
+    if (direct) return direct;
+  }
 
   const item = await getProEntry(env, authorization, slug);
   const docsUrl = item.meta?.docsUrl;
