@@ -57,6 +57,7 @@ export function DateRangePickerGrid({
     unavailable,
     dateFormat,
     today,
+    monthPending,
     select,
     setCursor,
     onKey,
@@ -65,13 +66,15 @@ export function DateRangePickerGrid({
   return (
     <div
       {...props}
-      className={cn("overflow-hidden", className)}
+      className={cn("overflow-hidden", className, monthPending && "invisible")}
       onPointerLeave={(event) => {
         onPointerLeave?.(event);
         setPreview(null);
       }}
     >
       <AnimatePresence
+        // Remounts once the month is known, so the stand-in never slides out.
+        key={monthPending ? "pending" : "ready"}
         initial={false}
         mode="popLayout"
         custom={{ direction, reduce }}

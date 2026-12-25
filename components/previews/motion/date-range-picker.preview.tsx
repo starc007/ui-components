@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DateRangePicker,
   DateRangePickerCalendar,
@@ -14,19 +14,25 @@ import {
   DateRangePickerTrigger,
 } from "@/components/motion/date-range-picker";
 
+function dateBefore(daysAgo: number) {
+  const day = new Date();
+  day.setDate(day.getDate() - daysAgo);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+}
+
 export function DateRangePickerPreview() {
-  const [period] = useState(() => {
-    const now = new Date();
-    const date = (daysAgo: number) => {
-      const day = new Date(now);
-      day.setDate(day.getDate() - daysAgo);
-      return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-    };
-    return {
-      today: date(0),
-      weekStart: date(6),
-    };
-  });
+  // Read after mount: the server can be on another day than the visitor.
+  const [period, setPeriod] = useState<{
+    today: string;
+    weekStart: string;
+  } | null>(null);
+  useEffect(
+    () => setPeriod({ today: dateBefore(0), weekStart: dateBefore(6) }),
+    [],
+  );
+  // Holds the row's height until the dates are in.
+  if (!period) return <div className="h-10" />;
+
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <DateRangePickerDropdown

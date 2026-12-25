@@ -112,7 +112,7 @@ const COMPONENT_DATES = {
   "agents/context-meter": { publishedAt: "2026-11-29", updatedAt: "2026-12-24" },
   "motion/sortable-stack": { publishedAt: "2026-10-02", updatedAt: "2026-11-10" },
   "motion/image-viewer": { publishedAt: "2026-10-02", updatedAt: "2026-11-30" },
-  "motion/date-range-picker": { publishedAt: "2026-10-02", updatedAt: "2026-12-24" },
+  "motion/date-range-picker": { publishedAt: "2026-10-02", updatedAt: "2026-12-25" },
   "motion/color-selector": { publishedAt: "2026-09-27", updatedAt: "2026-10-18" },
   "motion/pagination": { publishedAt: "2026-10-31", updatedAt: "2026-11-10" },
   "motion/avatar-group": { publishedAt: "2026-10-31", updatedAt: "2026-12-24" },
