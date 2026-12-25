@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, ListTodo } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, PresenceContext, useReducedMotion } from "motion/react";
 import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { ClipResizeFrame } from "@/components/agents/clip-resize-frame";
 import { ActionSwapRollText } from "@/components/motion/action-swap-roll";
@@ -136,6 +136,13 @@ function TodoStatusIcon({
   const reduce = useReducedMotion() ?? false;
   const normalizedProgress =
     progress === undefined ? 0.68 : Math.min(100, Math.max(0, progress)) / 100;
+  const active = status === "in-progress";
+  const spinning = active && progress === undefined && !reduce;
+  const ring = {
+    pathLength: active ? normalizedProgress : 0,
+    opacity: active ? 1 : 0,
+    rotate: -90,
+  };
 
   return (
     <motion.svg
@@ -162,33 +169,31 @@ function TodoStatusIcon({
         transition={reduce ? { duration: 0 } : { duration: 0.18, ease: EASE_OUT }}
         className={cn(status === "in-progress" && "opacity-20")}
       />
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="9"
-        pathLength="1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        initial={false}
-        animate={{
-          pathLength: status === "in-progress" ? normalizedProgress : 0,
-          opacity: status === "in-progress" ? 1 : 0,
-          rotate:
-            status === "in-progress" && progress === undefined && !reduce
-              ? 360
-              : -90,
-        }}
-        transition={
-          status === "in-progress" && progress === undefined && !reduce
-            ? { rotate: { duration: 1.1, repeat: Infinity, ease: "linear" } }
-            : reduce
-              ? { duration: 0 }
-              : SPRING_LAYOUT
-        }
-        style={{ transformOrigin: "12px 12px" }}
-      />
+      {/* The spin has to start on mount too. It begins from the resting ring
+          instead of initial={false}, and the cleared presence context keeps
+          the list's own initial={false} from freezing it. */}
+      <PresenceContext.Provider value={null}>
+        <motion.circle
+          cx="12"
+          cy="12"
+          r="9"
+          pathLength="1"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={ring}
+          animate={spinning ? { ...ring, rotate: [-90, 270] } : ring}
+          transition={
+            spinning
+              ? { rotate: { duration: 1.1, repeat: Infinity, ease: "linear" } }
+              : reduce
+                ? { duration: 0 }
+                : SPRING_LAYOUT
+          }
+          style={{ transformOrigin: "12px 12px" }}
+        />
+      </PresenceContext.Provider>
       <motion.path
         d="M7.5 12.25 10.5 15.25 16.75 8.75"
         fill="none"

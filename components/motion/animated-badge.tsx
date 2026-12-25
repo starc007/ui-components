@@ -12,6 +12,7 @@ import {
 import {
   AnimatePresence,
   motion,
+  PresenceContext,
   useReducedMotion,
   type HTMLMotionProps,
   type Variants,
@@ -195,13 +196,17 @@ export function AnimatedBadge({
               className="col-start-1 row-start-1 inline-flex items-center justify-center"
             >
               {status === "loading" && !still && !icon ? (
-                <motion.span
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="inline-flex"
-                >
-                  <Icon className={ICON_CLASS[size]} />
-                </motion.span>
+                // The spin is a mount animation. Clear the presence context so
+                // initial={false} above cannot freeze a badge that starts loading.
+                <PresenceContext.Provider value={null}>
+                  <motion.span
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="inline-flex"
+                  >
+                    <Icon className={ICON_CLASS[size]} />
+                  </motion.span>
+                </PresenceContext.Provider>
               ) : (
                 (icon ?? <Icon className={ICON_CLASS[size]} />)
               )}
