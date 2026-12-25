@@ -5,6 +5,8 @@ publishedAt: 2026-12-25
 tags: react, framermotion, accessibility, animation
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-modal-an-animated-accessible-dialog-with-code-3gac
+medium: https://saurra3h.medium.com/react-modal-an-animated-accessible-dialog-with-code-471a1a1c83e2
 ---
 
 A react modal looks like a box with a dark layer behind it. The hard part is everything you can't see: where focus goes, what Escape does, whether the page behind still scrolls, and what happens to clicks while it fades out.
