@@ -265,7 +265,7 @@ export function Table<T>({
   return (
     <div
       className={cn(
-        "w-full overflow-hidden border border-border bg-background text-sm",
+        "isolate w-full overflow-hidden border border-border bg-background text-sm",
         className,
       )}
     >
