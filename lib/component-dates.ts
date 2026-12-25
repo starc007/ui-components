@@ -161,7 +161,7 @@ const COMPONENT_DATES = {
   },
   "motion/text-animation": { publishedAt: "2026-05-17", updatedAt: "2026-12-24" },
   "motion/number": { publishedAt: "2026-05-17", updatedAt: "2026-12-08" },
-  "motion/animated-badge": { publishedAt: "2026-06-05", updatedAt: "2026-12-24" },
+  "motion/animated-badge": { publishedAt: "2026-06-05", updatedAt: "2026-12-25" },
   "motion/action-swap": { publishedAt: "2026-06-10", updatedAt: "2026-12-24" },
   "motion/animated-toast-stack": { publishedAt: "2026-06-05", updatedAt: "2026-12-24" },
   "motion/theme-toggle": { publishedAt: "2026-06-15", updatedAt: "2026-12-24" },
@@ -192,7 +192,7 @@ const COMPONENT_DATES = {
   },
   "agents/chat-app": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
   },
   "agents/message-bubble": {
     publishedAt: "2026-08-02",
@@ -220,7 +220,7 @@ const COMPONENT_DATES = {
   },
   "agents/todo-list": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
   },
   "agents/prompt-input": {
     publishedAt: "2026-08-02",
@@ -240,7 +240,7 @@ const COMPONENT_DATES = {
   },
   "agents/image-generation": {
     publishedAt: "2026-08-02",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
   },
   "agents/tool-approval": {
     publishedAt: "2026-08-01",
@@ -252,7 +252,7 @@ const COMPONENT_DATES = {
   },
   "agents/agent-activity": {
     publishedAt: "2026-08-01",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-25",
   },
   "blocks/infinite-masonry": { publishedAt: "2026-07-15", updatedAt: "2026-11-10" },
   "blocks/notification-stack": { publishedAt: "2026-07-14", updatedAt: "2026-12-24" },

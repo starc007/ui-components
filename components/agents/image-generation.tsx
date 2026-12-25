@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, CircleAlert, RotateCcw } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, PresenceContext, useReducedMotion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { IconSwap } from "@/components/agents/icon-swap";
@@ -101,22 +101,26 @@ function DitherMark({
     return <CircleAlert aria-hidden="true" className="size-3.5" />;
   }
 
+  // The turn is a mount animation. Clear the presence context so IconSwap
+  // cannot freeze it when the image mounts already generating.
   return (
-    <motion.span
-      aria-hidden="true"
-      animate={reduce ? undefined : { rotate: 360 }}
-      transition={{
-        duration: 2.4,
-        ease: EASE_IN_OUT,
-        repeat: Number.POSITIVE_INFINITY,
-      }}
-      className="grid size-3.5 grid-cols-2 place-items-center gap-0.5"
-    >
-      <span className="size-1 rounded-[1px] bg-current" />
-      <span className="size-1 rounded-[1px] bg-current opacity-55" />
-      <span className="size-1 rounded-[1px] bg-current opacity-55" />
-      <span className="size-1 rounded-[1px] bg-current" />
-    </motion.span>
+    <PresenceContext.Provider value={null}>
+      <motion.span
+        aria-hidden="true"
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{
+          duration: 2.4,
+          ease: EASE_IN_OUT,
+          repeat: Number.POSITIVE_INFINITY,
+        }}
+        className="grid size-3.5 grid-cols-2 place-items-center gap-0.5"
+      >
+        <span className="size-1 rounded-[1px] bg-current" />
+        <span className="size-1 rounded-[1px] bg-current opacity-55" />
+        <span className="size-1 rounded-[1px] bg-current opacity-55" />
+        <span className="size-1 rounded-[1px] bg-current" />
+      </motion.span>
+    </PresenceContext.Provider>
   );
 }
 
