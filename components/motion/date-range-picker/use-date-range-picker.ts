@@ -10,11 +10,23 @@ import {
   useState,
 } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
+import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { useLocale, useMessages } from "@/lib/i18n";
-import { DAY, iso, monthOf, ordered, parse, shiftMonth } from "./date-utils";
+import {
+  DAY,
+  iso,
+  localToday,
+  monthOf,
+  ordered,
+  parse,
+  shiftMonth,
+} from "./date-utils";
 import { dateFormats } from "./formats";
 import { dateRangePickerMessages } from "./messages";
 import type { DateRange, DateRangePickerProps } from "./types";
+
+/** Stands in for today, never shown, until the visitor's date is known. */
+const PENDING_DATE = "2000-01-01";
 
 function asSingleDate(range: DateRange | null) {
   return range && range.to !== range.from
@@ -49,10 +61,10 @@ export function useDateRangePickerController({
   const locale = localeProp ?? contextLocale ?? "en-US";
   const single = mode === "single";
   const label = labelProp ?? t(single ? "singleLabel" : "label");
-  const [today] = useState(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  });
+  // The server and the visitor can be on different days, so today stays unknown
+  // until hydration is done. Mounted later on the client, it is known at once.
+  const hydrated = useHydrated();
+  const [today, setToday] = useState(() => (hydrated ? localToday() : null));
   const [internalValue, setInternalValue] = useState(defaultValue);
   const selectedValue =
     controlledValue === undefined ? internalValue : controlledValue;
@@ -87,10 +99,13 @@ export function useDateRangePickerController({
         throw new Error("DateRangePicker range must be ordered.");
     }
   }
-  const initial =
-    defaultMonth ??
-    value?.from ??
-    (min && today < min ? min : max && today > max ? max : today);
+  const clampToBounds = (date: string) =>
+    min && date < min ? min : max && date > max ? max : date;
+  const anchor = defaultMonth ?? value?.from;
+  // Nothing but today can say which month to show: the parts keep their size
+  // but stay hidden, on a fixed month, until it is known.
+  const monthPending = today === null && anchor === undefined;
+  const initial = anchor ?? clampToBounds(today ?? PENDING_DATE);
   const [requestedMonth, setMonth] = useState(() => monthOf(initial));
   const month =
     min && requestedMonth < monthOf(min)
@@ -180,7 +195,8 @@ export function useDateRangePickerController({
         preventScroll: true,
       });
     }
-    if (!pendingFocus.current) return;
+    // Hidden dates can't take focus; the request waits for the real month.
+    if (!pendingFocus.current || monthPending) return;
     pendingFocus.current = false;
     const button = grid.current?.querySelector<HTMLButtonElement>(
       'button[tabindex="0"]',
@@ -472,6 +488,16 @@ export function useDateRangePickerController({
       setAnnouncement("");
     }
   }
+  if (hydrated && today === null) {
+    const now = localToday();
+    setToday(now);
+    if (monthPending) {
+      const start = clampToBounds(now);
+      setMonth(monthOf(start));
+      setCursor(start);
+      setYearPage(Math.floor(Number(start.slice(0, 4)) / 12) * 12);
+    }
+  }
   return {
     value,
     single,
@@ -488,6 +514,7 @@ export function useDateRangePickerController({
     showSummary,
     presets,
     today,
+    monthPending,
     month,
     view,
     heading,

@@ -597,7 +597,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "date-range-picker": {
     overview:
-      "Date Range Picker is a composable React component for choosing a date range or a single date, either inline or in a dropdown popover. It is made of root, trigger, content, calendar, header, grid, summary, footer, clear and preset parts, plus a useDateRangePicker hook, and DateRangePickerDropdown composes the popover version for you. Months slide and fade as you page, the header opens direct month and year choices, and dates are plain YYYY-MM-DD strings, so they do not shift with the browser's timezone. It is built with Framer Motion and styled with Tailwind CSS.",
+      "Date Range Picker is a composable React component for choosing a date range or a single date, either inline or in a dropdown popover. It is made of root, trigger, content, calendar, header, grid, summary, footer, clear and preset parts, plus a useDateRangePicker hook, and DateRangePickerDropdown composes the popover version for you. Months slide and fade as you page, the header opens direct month and year choices, and dates are plain YYYY-MM-DD strings, so they do not shift with the browser's timezone. In server-rendered apps, today is read in the browser, and a calendar with no value or default month appears once it is known. It is built with Framer Motion and styled with Tailwind CSS.",
     useWhen: [
       "A hotel, rental or travel booking flow needs check-in and check-out dates.",
       "An analytics dashboard filters charts and reports by a date range, with presets like the last 7 or 30 days.",

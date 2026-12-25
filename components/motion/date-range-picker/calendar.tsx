@@ -33,7 +33,7 @@ export function DateRangePickerCalendar({
       )}
     >
       <h3 id={ctx.heading} aria-live="polite" className="sr-only">
-        {ctx.monthFormat.format(parse(ctx.month))}
+        {ctx.monthPending ? null : ctx.monthFormat.format(parse(ctx.month))}
       </h3>
       {children === undefined ? (
         <>

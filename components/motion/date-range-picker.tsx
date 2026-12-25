@@ -71,6 +71,8 @@ export function useDateRangePicker() {
     open: ctx.open,
     setOpen: ctx.setOpen,
     month: ctx.month,
+    /** True in server HTML while `month` is a stand-in for the visitor's month; hide it until then. */
+    monthPending: ctx.monthPending,
     view: ctx.view,
     label: ctx.label,
     locale: ctx.locale,

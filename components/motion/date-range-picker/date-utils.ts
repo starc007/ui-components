@@ -30,3 +30,9 @@ export function shiftMonth(date: string, offset: number) {
 export function ordered(a: string, b: string): Required<DateRange> {
   return a <= b ? { from: a, to: b } : { from: b, to: a };
 }
+
+/** The visitor's calendar day, as YYYY-MM-DD. */
+export function localToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
