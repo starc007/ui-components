@@ -11,9 +11,14 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "title": "beUI v2",
     "items": [
+      {
+        "type": "new",
+        "text": "Volvelle opens a radial menu from a button. Drag past a destination to reveal its actions.",
+        "component": "volvelle"
+      },
       {
         "type": "new",
         "text": "Themes: pick a primary color and a base gray, see every component in it, and copy the CSS tokens.",
