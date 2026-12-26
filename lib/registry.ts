@@ -9,6 +9,11 @@ export type ComponentCredit = {
 
 // github.com/<user>.png redirects to avatars.githubusercontent.com; link there directly.
 const contributors = {
+  shashank: {
+    name: "Shashank",
+    url: "https://shashankdev03.me",
+    avatar: "https://avatars.githubusercontent.com/u/235868702?s=64&v=4",
+  },
   avinit: {
     name: "Avinit",
     url: "https://x.com/0xAvinit",
@@ -96,6 +101,16 @@ export const registry: CategoryEntry[] = [
     description:
       "Free, open-source animated React components built with Motion and Tailwind CSS, available as copy-paste source through the shadcn registry.",
     components: [
+      {
+        slug: "volvelle",
+        name: "Volvelle",
+        description: "A radial menu that opens from a button. Drag to a destination or move past it to reveal its actions.",
+        file: "components/motion/volvelle.tsx",
+        badge: "new",
+        launchedAt: "2026-12-26",
+        keywords: ["radial menu", "command wheel", "pie menu"],
+        credit: contributors.shashank,
+      },
       {
         slug: "bookshelf",
         name: "Bookshelf",

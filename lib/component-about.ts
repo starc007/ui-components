@@ -1325,6 +1325,26 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  volvelle: {
+    overview:
+      "Volvelle opens a ring of destinations around the current selection. Each segment widens under the pointer and shows a value and a note in the center. Move farther out to reveal actions for that destination. Release to choose, or return to the center to cancel.",
+    useWhen: [
+      "A workspace needs quick access to inboxes, calendars and their common actions.",
+      "An editor groups related commands around a small set of tools.",
+    ],
+    accessibility:
+      "Focus the button and press Enter or Space to open the menu. Left and Right move between destinations. Down and Up browse actions. Enter selects and Escape cancels. The menu reports its active item and announces actions through a live region. Reduced motion skips the spring transitions.",
+    faq: [
+      {
+        question: "How do I handle a selection?",
+        answer: "Pass onChoose to receive the item and its action. Choosing the item directly passes null for the action. Set value to control the selected item by ID.",
+      },
+      {
+        question: "Can I use my own icons?",
+        answer: "Use volvelleIcons or supply a function that draws SVG paths on a 24 by 24 grid. Keep the layer count and order constant as progress changes from zero to one.",
+      },
+    ],
+  },
   dock: {
     overview:
       "Dock is a macOS-style dock for React built with Framer Motion and Tailwind CSS. It holds a row of icon actions on a frosted surface, and an active pill glides between items through a shared layout animation. Separators split actions into groups, and every item shares one size set on the dock.",

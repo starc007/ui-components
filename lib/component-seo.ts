@@ -205,6 +205,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Compact React navigation rail whose ticks form a pyramid around the hovered item and reveal a floating preview card. Vertical or horizontal, free source.",
   },
+  volvelle: {
+    title: "Volvelle Radial Menu for React",
+    description:
+      "A React command wheel with animated SVG icons, nested actions and keyboard controls. Drag to choose a destination or open its outer ring of shortcuts.",
+  },
   dock: {
     title: "macOS Dock Component for React",
     description:
