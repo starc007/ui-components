@@ -443,10 +443,7 @@ export class Wheel {
       if (next.item >= 0) {
         const p = this.pieces[next.item];
         p.lit.to(1, 0.17);
-        if (was.item !== next.item) {
-          p.play.set(0);
-          p.wash.in(sideways ? dir : 0);
-        }
+        if (was.item !== next.item) p.wash.in(sideways ? dir : 0);
         p.play.to(1, 0.95);
         p.band.to(next.action >= 0 ? 1 : 0, next.action >= 0 ? 0.32 : 0.2, next.action >= 0 ? 0.84 : 1);
         const way = Math.cos(this.middle(next.item)) < 0 ? -1 : 1;
