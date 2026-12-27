@@ -150,6 +150,7 @@ const COMPONENT_DATES = {
   },
   "motion/file-tree": { publishedAt: "2026-08-27", updatedAt: "2026-12-24" },
   "motion/preview-rail": { publishedAt: "2026-07-11", updatedAt: "2026-11-30" },
+  "motion/volvelle": { publishedAt: "2026-12-26", updatedAt: "2026-12-26" },
   "motion/dock": { publishedAt: "2026-05-17", updatedAt: "2026-10-18" },
   "motion/tooltip": { publishedAt: "2026-05-17", updatedAt: "2026-12-24" },
   "motion/context-menu": { publishedAt: "2026-07-27", updatedAt: "2026-11-30" },

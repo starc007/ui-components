@@ -62,6 +62,7 @@ export const componentSummaries: Record<string, string> = {
     "Folders that spring open, with a gliding selection and full key support.",
   "preview-rail":
     "A rail of ticks that rise on hover and preview each destination.",
+  volvelle: "A radial menu that opens a second ring of actions as you drag outward.",
   dock: "A macOS-style bar of grouped actions with a gliding active pill.",
   tooltip: "Hints on hover, focus or tap that flip sides to stay on screen.",
   "context-menu": "Right-click or long-press menus that grow from the pointer.",
