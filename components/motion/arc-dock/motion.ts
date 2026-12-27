@@ -68,7 +68,6 @@ export function machine(dock: HTMLElement) {
   }));
   let open = false;
   let hot = -1;
-  let focus = false;
   let swell = -1;
   let frame = 0;
   let before = 0;
@@ -88,6 +87,8 @@ export function machine(dock: HTMLElement) {
     });
     if (calm) for (const s of sheets) s.snap(open ? 1 : 0);
     // The last sheet meets the bar, and that sets off the light.
+    // Keep the final hit areas inactive until the tools arrive.
+    dock.toggleAttribute("data-ready", open && sheets[2].x >= EDGE);
     if (open && !calm && was < EDGE && sheets[2].x >= EDGE) swell = 0;
     if (swell >= 0) swell = !open || swell >= 1 ? -1 : Math.min(1, swell + dt / SWELL);
 
@@ -145,7 +146,7 @@ export function machine(dock: HTMLElement) {
     }
     plus?.setAttribute("transform", `rotate(${n(sheets[1].x * 135)} 12 12)`);
 
-    draw(turn, out, cone.at.x - lag, cone.out.x, cone.press.x, focus, lit, power);
+    draw(turn, out, cone.at.x - lag, cone.out.x, cone.press.x, lit, power);
     if (busy) wake();
   }
   function wake() {
@@ -156,11 +157,10 @@ export function machine(dock: HTMLElement) {
     if (!frame) before = performance.now();
     wake();
   };
-  const icon = (id: IconId) => icons.find((it) => it.id === id);
+  const byId = Object.fromEntries(icons.map((it) => [it.id, it]));
   /** It does its job once more. Touched again part way through, it carries on. */
   const touch = (id: IconId) => {
-    const it = icon(id);
-    if (!it) return;
+    const it = byId[id];
     it.count.to += id === "discover" ? 2 : 1; // for the needle, once right round
     it.loose = true;
     start();
@@ -168,7 +168,12 @@ export function machine(dock: HTMLElement) {
   return {
     open(to: boolean, reduced: boolean) {
       calm = reduced;
-      if (calm) swell = -1;
+      if (reduced) {
+        swell = -1;
+        for (const it of icons) it.near.snap(0);
+        const needle = byId.discover.count;
+        needle.snap(Math.round(needle.to));
+      }
       open = to;
       start();
     },
@@ -176,21 +181,23 @@ export function machine(dock: HTMLElement) {
     point(at: number, keys = false) {
       if (at >= 0 && at !== hot && !keys) touch(TOOLS[at].id);
       hot = at;
-      focus = keys;
       TOOLS.forEach((t, i) => {
-        const it = icon(t.id);
-        if (it) it.fill.to = i === at ? 1 : 0;
+        byId[t.id].fill.to = i === at ? 1 : 0;
       });
-      start();
+      // Tab can reach a tool before the opening sweep has finished.
+      if (keys && sheets[2].x < EDGE) {
+        for (const s of sheets) s.snap(1);
+        cancelAnimationFrame(frame);
+        tick(performance.now());
+      } else start();
     },
     /** The cursor is over the bar, here on the screen, or has left it. */
     look(to: { x: number; y: number } | null) {
       if (calm) return;
       for (const { id } of TABS) {
-        const it = icon(id);
-        if (!it?.drop) continue;
-        const r = to && it.drop.getBoundingClientRect();
-        const unit = r ? (r.width / TILE) * (30 / 24) : 1;
+        const it = byId[id];
+        const r = to && it.drop?.getBoundingClientRect();
+        const unit = r ? (Math.max(1, r.width) / TILE) * (30 / 24) : 1;
         const [x, y] =
           r && to
             ? [(to.x - r.left - r.width / 2) / unit, (to.y - r.top - r.height / 2) / unit]
@@ -215,11 +222,10 @@ export function machine(dock: HTMLElement) {
     },
     /** A finger down on a tab: it gives way there, and the light gathers. */
     hold(id: IconId, at?: { x: number; y: number }) {
-      const it = icon(id);
-      if (!it?.drop) return;
-      if (at) {
+      const it = byId[id];
+      if (at && it.drop) {
         const r = it.drop.getBoundingClientRect();
-        const k = r.width / TILE;
+        const k = Math.max(1, r.width) / TILE;
         it.tip = [(at.x - r.left) / k - TILE / 2, (at.y - r.top) / k - TILE / 2];
       }
       it.held.to = at ? 1 : 0;
@@ -227,11 +233,8 @@ export function machine(dock: HTMLElement) {
     },
     touch,
     choose(id: IconId, now: boolean) {
-      const picked = icon(id);
-      if (picked) picked.held.to = 0;
       for (const t of TABS) {
-        const f = icon(t.id)?.fill;
-        if (!f) continue;
+        const f = byId[t.id].fill;
         f.to = t.id === id ? 1 : 0;
         if (now) f.snap(f.to);
       }

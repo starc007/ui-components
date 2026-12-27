@@ -15,7 +15,7 @@ function tray(radius: number) {
   const corner = `A${ROUND} ${ROUND} 0 0 1`;
   return `M${-w + ROUND} -${DROP}H${-n(dx)}A40 40 0 0 0 ${-x} ${y}A${radius} ${radius} 0 0 1 ${x} ${y}A40 40 0 0 0 ${n(dx)} ${-DROP}H${w - ROUND}${corner} ${w} ${ROUND - DROP}V${h - ROUND}${corner} ${w - ROUND} ${h}H${-w + ROUND}${corner} ${-w} ${h - ROUND}V${ROUND - DROP}${corner} ${-w + ROUND} ${-DROP}Z`;
 }
-const closed = tray(COLLAR);
+const closedTray = tray(COLLAR);
 const expanded = tray(ARC);
 
 // The leading corner rolls around the pivot as each sheet clears the button.
@@ -75,7 +75,7 @@ export function Surface() {
         <path data-sheet="" fill={url("sheet")} opacity=".53" />
         <path data-sheet="" fill={url("sheet")} />
       </g>
-      <path d={closed} fill="var(--arc-base)" stroke="var(--arc-rim)" strokeWidth="1" />
+      <path d={closedTray} fill="var(--arc-base)" stroke="var(--arc-rim)" strokeWidth="1" />
       <g clipPath={url("reveal")}>
         <path d={expanded} fill={url("tray")} stroke="var(--arc-rim)" strokeWidth="1" />
       </g>
@@ -108,7 +108,6 @@ export function surface(root: HTMLElement) {
     angle: number,
     amount: number,
     press: number,
-    focus: boolean,
     lit: number,
     power: number,
   ) => {
@@ -117,14 +116,10 @@ export function surface(root: HTMLElement) {
     });
     // The reveal reaches past the shoulders so the open bar has one continuous edge.
     reveal?.setAttribute("d", sweep(turn[2], out[2] * 1.6));
-    if (cone) {
-      const scale = (PLUS - 8 + (CONE - PLUS + 8) * amount) / CONE;
-      cone.setAttribute("transform", `rotate(${n(90 - (angle * 180) / Math.PI)}) scale(${n(scale)})`);
-      cone.setAttribute("opacity", String(n(amount)));
-      cone.style.stroke = focus ? "var(--foreground)" : "";
-      cone.setAttribute("stroke-width", String(focus ? 2 : 1.3));
-      ice?.setAttribute("r", String(n(1.05 + press * 0.6)));
-    }
+    const scale = (PLUS - 8 + (CONE - PLUS + 8) * amount) / CONE;
+    cone?.setAttribute("transform", `rotate(${n(90 - (angle * 180) / Math.PI)}) scale(${n(scale)})`);
+    cone?.setAttribute("opacity", String(n(amount)));
+    ice?.setAttribute("r", String(n(1.05 + press * 0.6)));
     wave?.setAttribute("r", String(n(lit)));
     wave?.setAttribute("opacity", String(n(power * 0.4)));
   };

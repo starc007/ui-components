@@ -1,6 +1,6 @@
 "use client";
 import { useReducedMotion } from "motion/react";
-import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
@@ -43,10 +43,8 @@ export type ArcDockProps = {
 function along(e: KeyboardEvent<HTMLButtonElement>, row: string) {
   const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
-  const buttons = Array.from(
-    e.currentTarget.closest("nav")?.querySelectorAll<HTMLButtonElement>(row) ?? [],
-  );
-  if (!buttons.length) return;
+  const nav = e.currentTarget.closest("nav") as HTMLElement;
+  const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>(row));
   e.preventDefault();
   buttons[(buttons.indexOf(e.currentTarget) + delta + buttons.length) % buttons.length].focus();
 }
@@ -67,7 +65,8 @@ export function ArcDock({
   const tools = useRef<HTMLFieldSetElement>(null);
   const previous = useRef<ArcDockTab | null>(null);
   const works = useRef<ReturnType<typeof machine> | null>(null);
-  const reduced = !!useReducedMotion();
+  const preference = useReducedMotion();
+  const [reduced, setReduced] = useState(!!preference);
   const hover = useHoverCapable();
   const group = useId();
   const t = useMessages("arcDock", arcDockMessages, labels);
@@ -79,9 +78,16 @@ export function ArcDock({
   }
   useDismiss(open, close, dock, { focusOutside: true });
   useLayoutEffect(() => {
-    const bar = dock.current;
-    const wrap = bar?.parentElement;
-    if (!bar || !wrap) return;
+    // Motion reads the preference on mount. Follow later OS changes too.
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    media.addEventListener("change", update);
+    update();
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useLayoutEffect(() => {
+    const bar = dock.current as HTMLElement;
+    const wrap = bar.parentElement as HTMLElement;
     const fit = () => {
       if (wrap.clientWidth)
         bar.style.setProperty("--arc-scale", String(Math.min(1, wrap.clientWidth / BAR.w)));
@@ -177,44 +183,41 @@ export function ArcDock({
           className="arc-tools"
         >
           {TOOLS.map(({ id, at }, i) => (
-            <button
-              type="button"
-              key={id}
-              className="arc-tool"
-              data-tool={id}
-              aria-label={t(id)}
-              style={{ clipPath: third(at) }}
-              disabled={!open}
-              onPointerEnter={(e) => {
-                if (hover && e.pointerType === "mouse") works.current?.point(i);
-              }}
-              onPointerLeave={() => {
-                works.current?.point(-1);
-                works.current?.press(false);
-              }}
-              onPointerDown={() => {
-                works.current?.point(i);
-                works.current?.press(true);
-              }}
-              onPointerCancel={() => {
-                works.current?.point(-1);
-                works.current?.press(false);
-              }}
-              onFocus={(e) => {
-                if (e.currentTarget.matches(":focus-visible")) works.current?.point(i, true);
-              }}
-              onBlur={() => works.current?.point(-1)}
-              onClick={() => {
-                close();
-                onAction?.(id);
-              }}
-              onKeyDown={(e) => along(e, "[data-tool]")}
-            />
-          ))}
-          {TOOLS.map(({ id, at }) => (
-            <span data-rider={at} key={id}>
-              <Icon id={id} />
-            </span>
+            <Fragment key={id}>
+              <button
+                type="button"
+                className="arc-tool"
+                data-tool={id}
+                aria-label={t(id)}
+                style={{ clipPath: third(at) }}
+                disabled={!open}
+                onPointerEnter={(e) => {
+                  if (hover && e.pointerType === "mouse") works.current?.point(i);
+                }}
+                onPointerLeave={() => {
+                  works.current?.point(-1);
+                  works.current?.press(false);
+                }}
+                onPointerDown={() => {
+                  works.current?.point(i);
+                  works.current?.press(true);
+                }}
+                onPointerCancel={() => {
+                  works.current?.point(-1);
+                  works.current?.press(false);
+                }}
+                onFocus={() => works.current?.point(i, true)}
+                onBlur={() => works.current?.point(-1)}
+                onClick={() => {
+                  close();
+                  onAction?.(id);
+                }}
+                onKeyDown={(e) => along(e, "[data-tool]")}
+              />
+              <span data-rider={at}>
+                <Icon id={id} />
+              </span>
+            </Fragment>
           ))}
         </fieldset>
         <div className="arc-side">{TABS.slice(2).map(tab)}</div>
