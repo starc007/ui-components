@@ -1325,6 +1325,26 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "arc-dock": {
+    overview:
+      "Arc Dock groups four destinations around a raised Create button. Press it to unfold three actions above the bar. A highlight follows the pointer between tools. Choosing a tool closes the arc and keeps the current page selected.",
+    useWhen: [
+      "A mobile workspace needs shortcuts for writing a draft, taking a photo or recording a voice note.",
+      "A dashboard has four main views and a separate set of creation tools.",
+    ],
+    accessibility:
+      "The navigation marks the current page with aria-current. The center button reports whether the actions are expanded. Tab reaches each visible button. Left and Right move focus within a row. Enter and Space activate a button. Escape closes the arc and returns focus from a tool to the center button. Reduced motion skips the sweep and ripple.",
+    faq: [
+      {
+        question: "How do I connect Arc Dock to a router?",
+        answer: "Pass the current destination ID as value and navigate from onChange. Use defaultValue for local selection instead.",
+      },
+      {
+        question: "Which actions can I handle?",
+        answer: "onAction receives draft, capture or voice. Each action has a built-in animated icon. Use labels to translate the button names.",
+      },
+    ],
+  },
   volvelle: {
     overview:
       "Volvelle opens a ring of destinations around the current selection. Each segment widens under the pointer and shows a value and a note in the center. Move farther out to reveal actions for that destination. Release to choose, or return to the center to cancel.",
