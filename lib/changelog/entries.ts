@@ -16,11 +16,6 @@ export const changelogEntries: ChangelogEntry[] = [
     "items": [
       {
         "type": "new",
-        "text": "Volvelle opens a radial menu from a button. Drag past a destination to reveal its actions.",
-        "component": "volvelle"
-      },
-      {
-        "type": "new",
         "text": "Themes: pick a primary color and a base gray, see every component in it, and copy the CSS tokens.",
         "href": "/themes"
       },
@@ -41,7 +36,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck, a Liquid Action Menu, a Split-Flap board, a Particle Morph for words and icons and a drag-to-filter Dot Histogram, plus slash commands in Prompt Input.",
+        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck, a Liquid Action Menu, a Split-Flap board, a Particle Morph for words and icons, a drag-to-filter Dot Histogram and Volvelle, a radial menu with a second ring of actions, plus slash commands in Prompt Input.",
         "component": "voice-note"
       },
       {

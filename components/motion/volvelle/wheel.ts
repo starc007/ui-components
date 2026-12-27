@@ -16,7 +16,6 @@ import {
 import type { Icon } from "./icons";
 
 import type { VolvelleItem as Item, VolvelleAction as Action, volvelleMessages } from "../volvelle";
-type Peek = Pick<Action, "value" | "note">;
 type Choice = { item: number; action: number };
 type WheelOptions = {
   items: readonly Item[];
@@ -40,8 +39,10 @@ const PILL_H = 4 * GAP;
 const REACH = HUB + GAP + RING + SWELL + GAP + BAND + 5 * GAP;
 const FISH = 1.15; // the piece you point at gets 86 of 360 degrees, the one opposite 21
 const GRIP = 0.16; // about 9 degrees
-const LABEL = 15;
 const ICON = 28;
+const SLOP = 8; // px a press may wander before it counts as a drag
+const TONE = "var(--v-active)";
+const ON_TONE = "var(--v-on-active)";
 
 const NS = "http://www.w3.org/2000/svg";
 const el = <K extends keyof SVGElementTagNameMap>(
@@ -55,22 +56,24 @@ const el = <K extends keyof SVGElementTagNameMap>(
   return n;
 };
 
-/** Colours a fixed step apart in hue and equal in lightness, so ink reads the same on every one. */
-const hue = (i: number, n: number): [number, number, number] => {
-  const [L, C, h] = [0.825, 0.115, ((38 + (360 / n) * i) * Math.PI) / 180];
-  const [a, b] = [C * Math.cos(h), C * Math.sin(h)];
-  const [l, m, s] = [
-    (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
-    (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
-    (L - 0.0894841775 * a - 1.291485548 * b) ** 3,
-  ];
-  const g = (v: number) => 255 * clamp(v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
-  return [
-    g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    g(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-  ];
-};
+/** Everything drawn or announced, so items rebuilt with the same content cost nothing. */
+const print = ({ items, t }: Pick<WheelOptions, "items" | "t">) =>
+  JSON.stringify([
+    items.map((it) => [
+      it.id,
+      it.name,
+      it.value,
+      it.note,
+      it.icon(0),
+      it.actions.map((a) => [a.name, a.value, a.note]),
+    ]),
+    t("trigger"),
+    t("question"),
+    t("space"),
+    t("menu"),
+    t("instructions"),
+  ]);
+
 /**
  * Colour washes across a piece from the side you came from and drains out of the side you leave by.
  * It never fades, so there is no muddy half-way colour.
@@ -124,8 +127,6 @@ class Wash {
     else this.tint.setAttribute("clip-path", this.clipRef);
   }
 }
-const rgb = (c: number[]) => `rgb(${c.map((v) => Math.round(v)).join(" ")})`;
-
 type Word = { letters: SVGTextElement[]; x: number[]; width: number };
 type Cell = { wash: Wash; word: Word };
 type Piece = {
@@ -145,10 +146,13 @@ export class Wheel {
   open = false;
   aim: Choice = { item: -1, action: -1 };
   value: number;
-  readonly n: number;
-  readonly reach = REACH;
+  n = 0;
 
+  private id = `v${Math.random().toString(36).slice(2, 8)}`;
   private svg: SVGSVGElement;
+  private bands: SVGGElement;
+  private ring: SVGGElement;
+  private clips: SVGDefsElement;
   private ticks: SVGPathElement;
   private hub: SVGPathElement;
   private mask: SVGPathElement;
@@ -157,15 +161,17 @@ export class Wheel {
   private cards: Card[] = [];
   private button = document.createElement("button");
   private menu = document.createElement("div");
-  private status = document.createElement("div");
+  private instructions = document.createElement("span");
   private pen = document.createElement("canvas").getContext("2d");
   private family = "sans-serif";
   private off = new AbortController();
+  private sizes: ResizeObserver;
 
-  private colours: [number, number, number][];
+  private print: string;
+  private zoom = 1; // how much text and the pill grow to stay readable in a small container
   private raf = 0;
   private last = 0;
-  private held = { at: 0, by: "", moved: false };
+  private held = { by: "", moved: false, x: 0, y: 0 };
   private pillW = 60;
 
   // These springs share one clock so SVG paths and their pointer hit areas stay aligned.
@@ -185,10 +191,9 @@ export class Wheel {
     readonly root: HTMLElement,
     readonly opts: WheelOptions,
   ) {
-    this.n = opts.items.length;
+    const { id } = this;
     this.value = opts.value;
-    this.colours = opts.items.map((_, i) => hue(i, this.n));
-    const id = `v${Math.random().toString(36).slice(2, 8)}`;
+    this.print = print(opts);
 
     this.svg = el("svg", root, {
       viewBox: `${-REACH} ${-REACH} ${REACH * 2} ${REACH * 2}`,
@@ -196,28 +201,93 @@ export class Wheel {
     });
     this.family = getComputedStyle(root).fontFamily;
     this.ticks = el("path", this.svg, { class: "v-ticks" });
-    const bands = el("g", this.svg);
-    const ring = el("g", this.svg);
-    const defs = el("defs", this.svg);
+    this.bands = el("g", this.svg);
+    this.ring = el("g", this.svg);
+    this.clips = el("defs", this.svg);
+    this.mask = el("path", el("clipPath", el("defs", this.svg), { id }));
+    this.hub = el("path", this.svg, { class: "v-hub" });
+    this.disc = el("g", el("g", this.svg, { "clip-path": `url(#${id})` }));
+
+    this.button.type = "button";
+    this.button.className = "v-button";
+    this.button.setAttribute("aria-haspopup", "menu");
+    this.menu.className = "v-sr";
+    this.menu.setAttribute("role", "menu");
+    this.menu.tabIndex = -1;
+    this.instructions.id = `${id}-instructions`;
+    this.instructions.hidden = true;
+    this.menu.setAttribute("aria-describedby", this.instructions.id);
+    this.menu.id = `${id}-menu`;
+    this.button.setAttribute("aria-controls", this.menu.id);
+    root.append(this.instructions, this.button, this.menu);
+
+    this.fit();
+    this.build();
+    this.show_pill(true);
+    this.s.width.set(this.pillW);
+    this.listen();
+    this.describe();
+    this.draw();
+
+    this.sizes = new ResizeObserver(() => {
+      if (this.fit()) this.rebuild(this.opts.items);
+    });
+    this.sizes.observe(root);
+    // Letters are placed by measured widths, so measure again once a web font has arrived.
+    if (document.fonts?.status === "loading")
+      document.fonts.ready.then(() => {
+        if (!this.off.signal.aborted) this.rebuild(this.opts.items);
+      });
+  }
+
+  /** Take new props without losing the open wheel, the highlighted item or keyboard focus. */
+  update(next: Pick<WheelOptions, "items" | "t" | "value" | "controlled" | "reduced" | "hover">) {
+    const { opts } = this;
+    const { items, hover } = opts;
+    Object.assign(opts, next);
+    const now = print(opts);
+    if (now !== this.print || hover !== next.hover) {
+      this.print = now;
+      this.rebuild(items);
+    }
+    this.select(next.value);
+  }
+
+  /** Text and the pill are drawn larger as the container shrinks. True when that changed. */
+  private fit() {
+    const k = this.root.clientWidth / (REACH * 2) || 1;
+    const zoom = clamp(Math.round(10 / k) / 10, 1, 1.5);
+    if (zoom === this.zoom) return false;
+    this.zoom = zoom;
+    return true;
+  }
+  private get label() {
+    return clamp(12 * this.zoom, 15, 18);
+  }
+
+  /** Make the pieces and the menu. Pieces that were here before carry on from where their springs are. */
+  private build(before?: Map<string, Piece>) {
+    const { id } = this;
+    const { items, t } = this.opts;
+    this.n = items.length;
+    for (const g of [this.bands, this.ring, this.clips]) g.replaceChildren();
     let made = 0;
-    const wash = (parent: Element, tone: string) => {
+    const wash = (parent: Element, old?: Wash) => {
       const ref = `${id}-c${made++}`;
-      const clip = el("path", el("clipPath", defs, { id: ref }));
-      return new Wash(
+      const clip = el("path", el("clipPath", this.clips, { id: ref }));
+      const w = new Wash(
         el("path", parent, { class: "v-piece" }),
-        el("path", parent, { fill: tone }),
+        el("path", parent, { fill: TONE }),
         clip,
         `url(#${ref})`,
       );
+      if (old) [w.lo, w.hi] = [old.lo, old.hi];
+      return w;
     };
-    const clip = el("clipPath", defs, { id });
-    this.mask = el("path", clip);
-    this.hub = el("path", this.svg, { class: "v-hub" });
-    this.disc = el("g", el("g", this.svg, { "clip-path": `url(#${id})` }));
-    this.pieces = opts.items.map((item, i) => {
-      const tone = rgb(this.colours[i]);
-      const w = wash(ring, tone);
-      const g = el("g", ring);
+    this.pieces = items.map((item) => {
+      const old = before?.get(item.id);
+      const w = wash(this.ring, old?.wash);
+      const g = el("g", this.ring);
       const word = this.word(g, item.name);
       const icon = el("g", g);
       return {
@@ -226,48 +296,76 @@ export class Wheel {
         icon,
         layers: this.stamp(icon, item.icon),
         posed: 0,
-        band: new Spring(0),
-        lit: new Spring(0),
-        play: new Spring(0),
-        cells: item.actions.map((a) => {
-          const g = el("g", bands);
-          return { wash: wash(g, tone), word: this.word(g, a.name) };
+        band: old?.band ?? new Spring(0),
+        lit: old?.lit ?? new Spring(0),
+        play: old?.play ?? new Spring(0),
+        cells: item.actions.map((a, j) => {
+          const g = el("g", this.bands);
+          return { wash: wash(g, old?.cells[j]?.wash), word: this.word(g, a.name) };
         }),
       };
     });
 
-    this.button.type = "button";
-    this.button.className = "v-button";
-    this.button.setAttribute("aria-haspopup", "menu");
-    this.menu.className = "v-sr";
-    this.menu.setAttribute("role", "menu");
-    this.menu.tabIndex = -1;
-    this.menu.setAttribute("aria-label", opts.t("menu"));
-    const instructions = document.createElement("span");
-    instructions.id = `${id}-instructions`;
-    instructions.hidden = true;
-    instructions.textContent = opts.t("instructions");
-    root.append(instructions);
-    this.menu.setAttribute("aria-describedby", instructions.id);
-    this.menu.id = `${id}-menu`;
-    this.button.setAttribute("aria-controls", this.menu.id);
-    opts.items.forEach((it, i) => {
+    this.menu.setAttribute("aria-label", t("menu"));
+    this.instructions.textContent = t("instructions");
+    const option = (parent: Element, it: Item | Action, choice: Choice) => {
       const o = document.createElement("div");
-      o.id = `${id}-${i}`;
+      o.id = this.optionId(choice);
       o.setAttribute("role", "menuitem");
-      o.textContent = `${it.name}. ${it.value} ${it.note}. ${it.actions.map((a) => a.name).join(", ")}`;
-      o.addEventListener("click", () => this.hide({ item: i, action: -1 }));
-      this.menu.append(o);
+      o.textContent = `${it.name}. ${it.value} ${it.note}`;
+      o.addEventListener("click", () => this.hide(choice));
+      parent.append(o);
+    };
+    this.menu.replaceChildren();
+    items.forEach((it, i) => {
+      option(this.menu, it, { item: i, action: -1 });
+      if (!it.actions.length) return;
+      const group = document.createElement("div");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", it.name);
+      this.menu.append(group);
+      it.actions.forEach((a, j) => {
+        option(group, a, { item: i, action: j });
+      });
     });
-    this.status.className = "v-sr";
-    this.status.setAttribute("role", "status");
-    root.append(this.button, this.menu, this.status);
+  }
+  private optionId = ({ item, action }: Choice) =>
+    `${this.id}-${item}${action < 0 ? "" : `-${action}`}`;
 
-    this.show_pill(true);
-    this.s.width.set(this.pillW);
-    this.listen();
+  /** Draw the current items again in place. `before` is the list the wheel was showing. */
+  private rebuild(before: readonly Item[]) {
+    const { items } = this.opts;
+    const { s, aim: was } = this;
+    const find = (i: number) => items.findIndex((it) => it.id === before[i]?.id);
+    this.value = Math.max(0, find(this.value));
+    const item = find(was.item);
+    const action = item < 0 ? -1 : Math.min(was.action, items[item].actions.length - 1);
+    const moved = item !== was.item || items.length !== this.n;
+    this.aim = { item, action };
+    this.build(new Map(before.map((it, i) => [it.id, this.pieces[i]])));
+    if (item >= 0) {
+      const p = this.pieces[item];
+      if (action < 0) p.band.to(0, 0.2);
+      p.cells.forEach((c, j) => {
+        if (j === action) c.wash.in(0);
+        else c.wash.out(0);
+      });
+      if (moved) s.focus.to(s.focus.x + wrap(this.middle(item) - s.focus.x), 0.32, 0.88);
+    } else s.power.to(0, 0.24);
+
+    const card = this.cards.find((c) => c.pos === s.turn.goal);
+    const face = this.face();
+    if (card) {
+      card.g.replaceChildren();
+      face(card.g);
+    }
+    if (!this.open) {
+      if (this.raf) s.width.to(this.pillW, 0.34, 0.9);
+      else s.width.set(this.pillW);
+    }
     this.describe();
     this.draw();
+    this.wake();
   }
 
   select(index: number) {
@@ -291,16 +389,17 @@ export class Wheel {
   /** Letters are separate, because each one has its own place on the curve. */
   private word(parent: Element, text: string): Word {
     const chars = [...text];
+    const size = this.label;
     const letters = chars.map((ch) => {
-      const t = el("text", parent, { class: "v-letter", "font-size": LABEL });
+      const t = el("text", parent, { class: "v-letter", "font-size": size });
       t.textContent = ch;
       return t;
     });
     const x = letters.map((_, i) => {
-      const upTo = this.measure(chars.slice(0, i + 1).join(""), LABEL, 560);
-      return upTo - this.measure(chars[i], LABEL, 560) / 2;
+      const upTo = this.measure(chars.slice(0, i + 1).join(""), size, 560);
+      return upTo - this.measure(chars[i], size, 560) / 2;
     });
-    return { letters, x, width: this.measure(text, LABEL, 560) };
+    return { letters, x, width: this.measure(text, size, 560) };
   }
   private stamp(g: Element, icon: Icon) {
     return icon(0).map(([kind, d]) => el("path", g, { class: `v-${kind}`, d }));
@@ -323,50 +422,53 @@ export class Wheel {
     this.cards.push({ g, pos });
     if (!still) this.s.turn.to(pos, 0.42, 0.9);
   }
-  private peek(p: Peek, tone: string, dir: number) {
-    const long = this.measure(p.value, 44, 620);
-    const size = Math.min(44, (44 * (HUB * 2 - 40)) / long);
-    this.card(dir, (g) => {
-      const v = el("text", g, { class: "v-value", y: size * 0.36 - 9, "font-size": size, fill: tone });
+  /** What the window shows now: the pill when shut, the question, or the highlighted item or action. */
+  private face(): (g: SVGGElement) => void {
+    if (!this.open) return this.pill();
+    const it = this.opts.items[this.aim.item];
+    if (!it)
+      return (g) => {
+        const t = el("text", g, { class: "v-ask", y: 7 });
+        t.textContent = this.opts.t("question");
+      };
+    const p = this.aim.action < 0 ? it : it.actions[this.aim.action];
+    const size = Math.min(44, (44 * (HUB * 2 - 40)) / this.measure(p.value, 44, 620));
+    const note = clamp(12 * this.zoom, 13, 17);
+    const small = Math.min(note, (note * 126) / this.measure(p.note, note, 480));
+    return (g) => {
+      const v = el("text", g, { class: "v-value", y: size * 0.36 - 9, "font-size": size });
       v.textContent = p.value;
-      const t = el("text", g, { class: "v-note", y: 33 });
+      const t = el("text", g, { class: "v-note", y: 33, "font-size": small });
       t.textContent = p.note;
-    });
+    };
   }
-  private ask(dir: number) {
-    this.card(dir, (g) => {
-      const t = el("text", g, { class: "v-ask", y: 7 });
-      t.textContent = this.opts.t("question");
-    });
-  }
-  /** The closed pill: icon, where you are, and the key that opens it. All insets come from its height. */
-  private show_pill(still = false) {
+  /** The closed pill: icon, where you are, and, with a mouse, the key that opens it. All insets come from its height. */
+  private pill() {
     const it = this.opts.items[this.value];
     const name = this.measure(it.name, 16, 560);
-    const cap = this.measure(this.opts.t("space"), 12, 560) + 18;
+    const cap = this.opts.hover ? this.measure(this.opts.t("space"), 12, 560) + 18 : 0;
     const inset = PILL_H - ICON / 2 + 3;
-    const total = inset + ICON + 9 + name + 14 + cap + PILL_H - 13;
-    this.pillW = total / 2;
-    this.card(
-      -1,
-      (g) => {
-        const left = -total / 2 + inset;
-        const icon = el("g", g, {
-          transform: `translate(${left} ${-ICON / 2}) scale(${ICON / 24})`,
-          class: "v-pill-icon",
-        });
-        icon.style.setProperty("--tone", rgb(this.colours[this.value]));
-        this.stamp(icon, it.icon);
-        const t = el("text", g, { class: "v-name", x: left + ICON + 9, y: 5.6 });
-        t.textContent = it.name;
-
-        const x = total / 2 - (PILL_H - 13) - cap;
-        el("rect", g, { class: "v-key", x, y: -13, width: cap, height: 26, rx: 13 });
-        const k = el("text", g, { class: "v-key-text", x: x + cap / 2, y: 4.3 });
-        k.textContent = this.opts.t("space");
-      },
-      still,
-    );
+    const total = inset + ICON + 9 + name + (cap ? 14 + cap + PILL_H - 13 : PILL_H - 4);
+    this.pillW = (total / 2) * this.zoom;
+    return (card: SVGGElement) => {
+      const g = el("g", card, { transform: `scale(${this.zoom})` });
+      const left = -total / 2 + inset;
+      const icon = el("g", g, {
+        transform: `translate(${left} ${-ICON / 2}) scale(${ICON / 24})`,
+        class: "v-pill-icon",
+      });
+      this.stamp(icon, it.icon);
+      const t = el("text", g, { class: "v-name", x: left + ICON + 9, y: 5.6 });
+      t.textContent = it.name;
+      if (!cap) return;
+      const x = total / 2 - (PILL_H - 13) - cap;
+      el("rect", g, { class: "v-key", x, y: -13, width: cap, height: 26, rx: 13 });
+      const k = el("text", g, { class: "v-key-text", x: x + cap / 2, y: 4.3 });
+      k.textContent = this.opts.t("space");
+    };
+  }
+  private show_pill(still = false) {
+    this.card(-1, this.face(), still);
   }
 
   // ————— state —————
@@ -380,7 +482,7 @@ export class Wheel {
     s.fold.to(1, 0.46, 1);
     s.thick.to(1, 0.3, 0.86);
     s.round.to(1, 0.34, 0.84);
-    this.ask(1);
+    this.card(1, this.face());
     this.describe();
     if (keyboard) this.point({ item: this.value, action: -1 }, null);
     this.menu.focus({ preventScroll: true });
@@ -427,7 +529,6 @@ export class Wheel {
     const was = this.aim;
     const { s } = this;
     if (was.item !== next.item || was.action !== next.action) {
-      const items = this.opts.items;
       const sideways = was.item >= 0 && next.item >= 0 && was.item !== next.item;
       const dir = sideways
         ? Math.sign(wrap(((next.item - was.item) * TAU) / this.n)) || 1
@@ -455,9 +556,8 @@ export class Wheel {
           if (i === next.action) c.wash.in(along);
           else c.wash.out(along);
         });
-        const it = items[next.item];
-        this.peek(next.action < 0 ? it : it.actions[next.action], rgb(this.colours[next.item]), dir);
-      } else this.ask(-1);
+      }
+      this.card(next.item >= 0 ? dir : -1, this.face());
       s.power.to(next.item >= 0 ? 1 : 0, 0.34, 0.9);
       this.describe();
     }
@@ -548,7 +648,7 @@ export class Wheel {
       e.preventDefault();
       this.s.ring.to(0, 0.1);
       if (!this.open) {
-        this.held = { at: performance.now(), by: "pointer", moved: false };
+        this.held = { by: "pointer", moved: false, x: e.clientX, y: e.clientY };
         this.root.setPointerCapture(e.pointerId);
         this.s.press.set(1);
         this.s.press.to(0, 0.3);
@@ -557,19 +657,23 @@ export class Wheel {
       const { r } = this.locate(e);
       if (r > REACH) return this.hide(null);
       this.pointAt(e);
-      this.held = { at: performance.now(), by: "pointer", moved: true };
+      this.held = { by: "pointer", moved: true, x: e.clientX, y: e.clientY };
       this.root.setPointerCapture(e.pointerId);
       this.s.press.to(1, 0.12);
       this.wake();
     });
     on(this.root, "pointermove", (e) => {
-      if (this.open && e.isPrimary && this.pointAt(e) > HUB * 0.72) this.held.moved = true;
+      if (!this.open || !e.isPrimary) return;
+      // The pill is wider than the window's dead zone, so a press near its end needs some give.
+      const { by, moved, x, y } = this.held;
+      if (by === "pointer" && !moved && Math.hypot(e.clientX - x, e.clientY - y) < SLOP) return;
+      if (this.pointAt(e) > HUB * 0.72) this.held.moved = true;
     });
+    // A press that never left the pill is a click, however long it took, and leaves the wheel open.
     on(this.root, "pointerup", (e) => {
       if (this.held.by !== "pointer" || !e.isPrimary) return;
-      const quick = !this.held.moved && performance.now() - this.held.at < 300;
       this.held.by = "";
-      if (this.open && !quick) this.commit();
+      if (this.open && this.held.moved) this.commit();
     });
     on(this.root, "pointercancel", () => {
       if (this.held.by === "pointer") this.hide(null);
@@ -583,7 +687,7 @@ export class Wheel {
         if (space || e.key === "Enter") {
           e.preventDefault();
           if (e.repeat) return;
-          this.held = { at: performance.now(), by: e.code === "Space" ? "Space" : "", moved: false };
+          this.held = { by: space ? "Space" : "", moved: false, x: 0, y: 0 };
           this.show(true);
         }
         return;
@@ -624,9 +728,8 @@ export class Wheel {
     });
     on(this.root, "keyup", (e) => {
       if (e.code !== "Space" || this.held.by !== "Space") return;
-      const quick = !this.held.moved && performance.now() - this.held.at < 300;
       this.held.by = "";
-      if (this.open && !quick) this.commit();
+      if (this.open && this.held.moved) this.commit();
     });
     on(window, "blur", () => {
       if (this.held.by === "Space") this.hide(null); // a key let go in another window never reaches us
@@ -644,11 +747,8 @@ export class Wheel {
     this.button.setAttribute("aria-expanded", String(this.open));
     this.menu.hidden = !this.open;
     this.root.toggleAttribute("data-open", this.open);
-    const { item, action } = this.aim;
-    if (item >= 0) this.menu.setAttribute("aria-activedescendant", this.menu.children[item].id);
+    if (this.aim.item >= 0) this.menu.setAttribute("aria-activedescendant", this.optionId(this.aim));
     else this.menu.removeAttribute("aria-activedescendant");
-    const a = this.opts.items[item]?.actions[action];
-    this.status.textContent = a ? `${a.name}. ${a.value} ${a.note}` : "";
   }
 
   // ————— drawing —————
@@ -666,7 +766,7 @@ export class Wheel {
     const swell = power * (1 - 0.45 * Math.max(0, press));
     // From pill to window by its own width and height, so it is round at the ends all the way.
     const more = 2 * Math.max(0, -press);
-    const high = mix(PILL_H + more, HUB, round);
+    const high = mix(PILL_H * this.zoom + more, HUB, round);
     const shape = pill(Math.max(high, mix(get(s.width) + more, HUB, round)), high);
     const turn = (rest: number) =>
       focus +
@@ -731,7 +831,7 @@ export class Wheel {
       }
       const rad = r(mid);
       const a = mid + (way * (start + word.x[j] * spread)) / rad;
-      const [x, y] = at(r(a) + (under ? 1 : -1) * LABEL * 0.355, a);
+      const [x, y] = at(r(a) + (under ? 1 : -1) * this.label * 0.355, a);
       t.style.display = "";
       t.setAttribute(
         "transform",
@@ -773,7 +873,7 @@ export class Wheel {
     const view = this.view();
     const { hub, inner, outer, span } = view;
     const { s } = this;
-    const [ink, pale, dark] = ["var(--v-ring)", "var(--v-text)", "#141518"];
+    const [ink, pale, dark] = ["var(--v-ring)", "var(--v-text)", ON_TONE];
     const pushes: { mid: number; half: number; by: number }[] = [];
 
     this.pieces.forEach((p, i) => {
@@ -801,7 +901,7 @@ export class Wheel {
       p.icon.setAttribute("opacity", grow.toFixed(3));
       const over = p.wash.has((ia - a0) / (a1 - a0));
       p.icon.style.setProperty("--mark", over ? dark : pale);
-      p.icon.style.setProperty("--behind", over ? rgb(this.colours[i]) : ink);
+      p.icon.style.setProperty("--behind", over ? TONE : ink);
       if (Math.abs(p.posed - p.play.x) > 1e-3) {
         p.posed = p.play.x;
         this.opts.items[i].icon(clamp(p.play.x)).forEach(([, d], j) => {
@@ -886,11 +986,12 @@ export class Wheel {
 
     // The real button lies exactly on the pill.
     const w = s.width.x;
-    this.button.style.cssText = `width:${((w / REACH) * 100).toFixed(2)}%;height:${((PILL_H / REACH) * 100).toFixed(2)}%`;
+    this.button.style.cssText = `width:${((w / REACH) * 100).toFixed(2)}%;height:${(((PILL_H * this.zoom) / REACH) * 100).toFixed(2)}%`;
   }
 
   destroy() {
     this.off.abort();
+    this.sizes.disconnect();
     cancelAnimationFrame(this.raf);
     this.root.replaceChildren();
     this.root.removeAttribute("data-open");

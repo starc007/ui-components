@@ -1333,7 +1333,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "An editor groups related commands around a small set of tools.",
     ],
     accessibility:
-      "Focus the button and press Enter or Space to open the menu. Left and Right move between destinations. Down and Up browse actions. Enter selects and Escape cancels. The menu reports its active item and announces actions through a live region. Reduced motion skips the spring transitions.",
+      "Focus the button and press Enter or Space to open the menu. Left and Right move between destinations. Down and Up browse actions. Enter selects and Escape cancels. Every destination and action is a menu item, with actions grouped under their destination, so screen reader users can choose either one directly. Focus stays in the open menu when items update. Reduced motion skips the spring transitions.",
     faq: [
       {
         question: "How do I handle a selection?",

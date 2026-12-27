@@ -76,31 +76,30 @@ export function Volvelle({ items, value, defaultValue, onChoose, labels, classNa
   const hover = useHoverCapable();
   useDismiss(open, () => wheel.current?.hide(null), host, { focusOutside: true });
 
-  const settings = useRef({ index, onChoose, value, reduced, hover });
+  const settings = {
+    items,
+    t,
+    value: index,
+    controlled: value !== undefined,
+    reduced: !!reduced,
+    hover,
+  };
+  const latest = useRef({ settings, onChoose });
+  // The wheel outlives its props: new items or labels update it in place, open or not.
   useLayoutEffect(() => {
-    settings.current = { index, onChoose, value, reduced, hover };
-    if (wheel.current) {
-      wheel.current.opts.reduced = !!reduced;
-      wheel.current.opts.hover = hover;
-      wheel.current.opts.controlled = value !== undefined;
-      wheel.current.select(index);
-    }
-  }, [index, onChoose, value, reduced, hover]);
+    latest.current = { settings, onChoose };
+    if (items.length) wheel.current?.update(settings);
+  });
 
+  const empty = !items.length;
   useLayoutEffect(() => {
-    if (!host.current || !items.length) return;
-    const initial = settings.current;
+    if (!host.current || empty) return;
     const instance = new Wheel(host.current, {
-      items,
-      t,
-      value: initial.index,
-      controlled: initial.value !== undefined,
-      reduced: !!initial.reduced,
-      hover: initial.hover,
+      ...latest.current.settings,
       onOpen: setOpen,
       onChoose(item, action) {
-        if (settings.current.value === undefined) setSelected(item.id);
-        settings.current.onChoose?.(item, action);
+        if (!latest.current.settings.controlled) setSelected(item.id);
+        latest.current.onChoose?.(item, action);
       },
     });
     wheel.current = instance;
@@ -109,9 +108,9 @@ export function Volvelle({ items, value, defaultValue, onChoose, labels, classNa
       wheel.current = null;
       setOpen(false);
     };
-  }, [items, t]);
+  }, [empty]);
 
-  if (!items.length) return null;
+  if (empty) return null;
   return (
     <>
       <style>{styles}</style>
