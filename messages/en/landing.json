@@ -74,8 +74,8 @@
     "title": "Go further with Pro.",
     "titleMuted": "Premium blocks, full landing templates and React Native screens, for one lifetime price.",
     "features": {
-      "blocks": "366+ premium blocks",
-      "mobile": "70+ React Native screens",
+      "blocks": "{count}+ premium blocks",
+      "mobile": "{count}+ React Native screens",
       "templates": "Full landing templates",
       "illustrations": "Animated illustrations"
     },

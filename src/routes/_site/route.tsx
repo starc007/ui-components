@@ -6,7 +6,6 @@ import { IntlProvider } from "use-intl";
 import { GoogleAnalytics } from "@/components/app/analytics/google-analytics";
 import { JsonLd } from "@/components/app/analytics/json-ld";
 import { KeyboardShortcuts } from "@/components/app/chrome/keyboard-shortcuts";
-import { IconsLaunchPopup } from "@/components/app/chrome/icons-launch-popup";
 import { ProPopup } from "@/components/app/chrome/pro-popup";
 import { SaleStrip } from "@/components/app/chrome/sale-strip";
 import { SiteFrame } from "@/components/app/chrome/site-frame";
@@ -15,10 +14,12 @@ import { SiteSoundProvider } from "@/components/app/chrome/site-sound";
 import { ThemeProvider } from "@/components/app/chrome/theme-provider";
 import { WebMcpTools } from "@/components/app/chrome/webmcp-tools";
 import { LOCALE, type SiteMessages } from "@/i18n/messages";
+import { ProCountsProvider } from "@/components/app/pro-counts";
 import { clientMessages, getTranslations } from "@/i18n/server";
 import { type Metadata, metadataToHead } from "@/lib/head";
 import { LocaleProvider } from "@/lib/i18n";
 import { DEFAULT_OG_IMAGE } from "@/lib/og-paths";
+import { getProCounts } from "@/lib/pro-counts";
 import { AUTHOR, SITE_NAME, siteJsonLd } from "@/lib/seo";
 import { NotFoundPage, notFoundMeta } from "../-not-found";
 
@@ -66,7 +67,7 @@ const getLayout = createServerFn({ method: "GET" })
       twitter: { card: "summary_large_image", title, description, images: [DEFAULT_OG_IMAGE] },
       other: { author: AUTHOR, creator: AUTHOR, publisher: SITE_NAME, category: "technology" },
     };
-    return { messages: clientMessages(), metadata };
+    return { messages: clientMessages(), metadata, proCounts: await getProCounts() };
   });
 
 /** The site shell: messages, providers and chrome around every page. */
@@ -97,7 +98,7 @@ export const Route = createFileRoute("/_site")({
 const googleAnalyticsId = import.meta.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID as string | undefined;
 
 function SiteLayout({ children }: { children: ReactNode }) {
-  const { messages } = Route.useLoaderData();
+  const { messages, proCounts } = Route.useLoaderData();
   return (
     // The layout ships every namespace but `Pages`; each page merges its own
     // `Pages.<page>` in through `PageMessages`, so the full type holds there.
@@ -106,17 +107,18 @@ function SiteLayout({ children }: { children: ReactNode }) {
       <LocaleProvider locale={LOCALE}>
         <ThemeProvider>
           <SiteSoundProvider>
-            <JsonLd data={siteJsonLd()} />
-            <KeyboardShortcuts />
-            <WebMcpTools />
-            <SaleStrip />
-            <SiteHeader />
-            <main>
-              <SiteFrame>{children}</SiteFrame>
-            </main>
-            <ProPopup />
-            <IconsLaunchPopup />
-            <GoogleAnalytics measurementId={googleAnalyticsId} />
+            <ProCountsProvider counts={proCounts}>
+              <JsonLd data={siteJsonLd()} />
+              <KeyboardShortcuts />
+              <WebMcpTools />
+              <SaleStrip />
+              <SiteHeader />
+              <main>
+                <SiteFrame>{children}</SiteFrame>
+              </main>
+              <ProPopup />
+              <GoogleAnalytics measurementId={googleAnalyticsId} />
+            </ProCountsProvider>
           </SiteSoundProvider>
         </ThemeProvider>
       </LocaleProvider>
