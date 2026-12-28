@@ -187,3 +187,40 @@ test("switching to reduced motion keeps the current page filled and the tools ac
     fireEvent(window, new Event("resize"));
   }
 });
+
+test("reordering actions preserves focus by ID and removing one returns focus to Create", () => {
+  const chosen: string[] = [];
+  const props = { items, actions, onAction: (id: string) => chosen.push(id) };
+  const { getByRole, rerender } = render(<ArcDock {...props} />);
+  const trigger = getByRole("button", { name: "Create" });
+  fireEvent.click(trigger);
+  getByRole("button", { name: "Note" }).focus();
+  rerender(<ArcDock {...props} actions={[actions[1], actions[2], actions[0]]} />);
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("Note");
+  rerender(
+    <ArcDock
+      {...props}
+      actions={[actions[0], { ...actions[1], id: "archive", label: "Archive" }, actions[2]]}
+    />,
+  );
+  expect(document.activeElement === trigger).toBe(true);
+  expect(chosen).toEqual([]);
+});
+
+test("uncontrolled selection follows an item across reorders and forgets removed pages", () => {
+  const { getByRole, rerender } = render(<ArcDock items={items} />);
+  const current = () => getByRole("button", { current: "page" }).getAttribute("aria-label");
+  rerender(<ArcDock items={[...items].reverse()} />);
+  expect(current()).toBe("Home");
+  fireEvent.click(getByRole("button", { name: "Saved" }));
+  rerender(
+    <ArcDock
+      items={items.map((item) =>
+        item.id === "saved" ? { ...item, id: "calendar", label: "Calendar" } : item,
+      )}
+    />,
+  );
+  expect(current()).toBe("Home");
+  rerender(<ArcDock items={items} />);
+  expect(current()).toBe("Home");
+});

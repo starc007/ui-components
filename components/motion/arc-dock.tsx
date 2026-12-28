@@ -13,7 +13,7 @@ import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { BAR, ORBIT, TABS, third, TOOLS } from "./arc-dock/geometry";
+import { ORBIT, TABS, third, TOOLS } from "./arc-dock/geometry";
 import { Icon } from "./arc-dock/icons";
 import { machine } from "./arc-dock/motion";
 import { styles } from "./arc-dock/styles";
@@ -111,13 +111,17 @@ function Dock({
   labels,
   className,
 }: ArcDockProps) {
-  // Only native element changes require new animation bindings. Keep selection and focus.
-  const layout = (items?.map((item) => (item.href ? "a" : "b")).join("") ?? "preset") + Boolean(actions);
-  const [selected, setSelected] = useState(defaultValue);
-  const current = Math.max(
-    0,
-    (items ?? TABS).findIndex((item) => item.id === (value ?? selected)),
-  );
+  // Rebind the animation when nodes change or move, not when their labels change.
+  const layout = JSON.stringify([
+    items?.map((item) => [item.id, !!item.href]),
+    actions?.map((action) => action.id),
+  ]);
+  const pages = items ?? TABS;
+  const [selected, setSelected] = useState(defaultValue ?? pages[0].id);
+  const index = pages.findIndex((item) => item.id === (value ?? selected));
+  if (index < 0 && value === undefined) setSelected(pages[0].id);
+  const current = Math.max(0, index);
+  const focused = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLElement>(null);
   const plus = useRef<HTMLButtonElement>(null);
@@ -147,17 +151,7 @@ function Dock({
     return () => media.removeEventListener("change", update);
   }, []);
   useLayoutEffect(() => {
-    const bar = dock.current as HTMLElement;
-    const wrap = bar.parentElement as HTMLElement;
-    const fit = () => {
-      if (wrap.clientWidth)
-        bar.style.setProperty("--arc-scale", String(Math.min(1, wrap.clientWidth / BAR.w)));
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(wrap);
     return () => {
-      observer.disconnect();
       works.current?.free();
       works.current = null;
       previous.current = null;
@@ -168,7 +162,16 @@ function Dock({
     const rebind = layout !== last?.layout;
     if (rebind) {
       works.current?.free();
-      works.current = machine(dock.current as HTMLElement, open);
+      const bar = dock.current as HTMLElement;
+      works.current = machine(bar, open);
+      // A link can become a button, or a focused destination can disappear.
+      const target = focused.current;
+      if (target && document.activeElement === document.body) {
+        const replacement = Array.from(bar.querySelectorAll<HTMLElement>("[data-tab]")).find(
+          (page) => page.dataset.tab === target.dataset.tab,
+        );
+        (replacement ?? plus.current)?.focus({ preventScroll: true });
+      }
     }
     if (rebind || last.current !== current || last.reduced !== reduced)
       works.current?.choose(current, rebind || reduced);
@@ -182,7 +185,7 @@ function Dock({
     const Tag = item?.href ? "a" : "button";
     return (
       <Tag
-        key={preset}
+        key={id}
         {...(item?.href ? { href: item.href } : { type: "button" as const })}
         className="arc-tile"
         data-tab={id}
@@ -224,6 +227,12 @@ function Dock({
         className="arc-dock"
         ref={dock}
         aria-label={t("dock")}
+        onFocusCapture={(e) => {
+          focused.current = e.target;
+        }}
+        onBlurCapture={() => {
+          focused.current = null;
+        }}
         onPointerMove={(e) => {
           if (hover && e.pointerType === "mouse") works.current?.look({ x: e.clientX, y: e.clientY });
         }}
@@ -260,7 +269,7 @@ function Dock({
           className="arc-tools"
         >
           {TOOLS.map(({ id, at }, i) => (
-            <Fragment key={id}>
+            <Fragment key={actions?.[i].id ?? id}>
               <button
                 type="button"
                 className="arc-tool"

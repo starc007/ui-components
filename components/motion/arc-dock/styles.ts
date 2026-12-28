@@ -3,7 +3,7 @@ import { ARC, BAR, CORNER, DROP, GAP, HEIGHT, PAD, PLUS, TILE } from "./geometry
 export const styles = `
 @layer components {
 .arc {
-  pointer-events:none; position: relative;
+  container-type:inline-size; pointer-events:none; position: relative;
   overflow: clip; overflow-clip-margin: 10px;
   --arc-ink: var(--muted-foreground);
   --arc-ink-on: var(--foreground);
@@ -44,7 +44,10 @@ export const styles = `
   pointer-events:auto; position: relative; box-sizing: border-box; flex: none;
   width: ${BAR.w}px; height: ${BAR.h}px; padding: ${PAD}px;
   display: flex; justify-content: space-between;
-  transform:scale(var(--arc-scale,1));transform-origin:center bottom;
+  transform-origin:center bottom;
+  /* atan2 gives the same ratio in browsers without length division. */
+  transform:scale(min(1,tan(atan2(100cqi,${BAR.w}px))));
+  transform:scale(min(1,calc(100cqi / ${BAR.w}px)));
 }
 .arc-body {position:absolute;left:0;bottom:0;width:100%;height:${HEIGHT}px;pointer-events:none;filter:drop-shadow(0 3px 3px var(--arc-shadow));}
 .arc-side { display: flex; gap: ${GAP}px; }
@@ -82,11 +85,9 @@ export const styles = `
 .arc .arc-tile:focus-visible, .arc .arc-plus:focus-visible { outline: 2px solid var(--arc-focus); outline-offset: 2px; }
 
 /* Cut off along the bar's top edge, where the sheet goes under. */
-.arc-tools { padding:0; margin:0; border:0; min-width:0; position: absolute; left: calc(50% - ${ARC}px); top: -${ARC - DROP}px; width: ${2 * ARC}px; height: ${ARC - DROP}px; overflow: hidden; }
-.arc-tools {pointer-events:none}
+.arc-tools { pointer-events:none; padding:0; margin:0; border:0; min-width:0; position: absolute; left: calc(50% - ${ARC}px); top: -${ARC - DROP}px; width: ${2 * ARC}px; height: ${ARC - DROP}px; overflow: hidden; }
 .arc-tools[aria-hidden="false"] .arc-tool {pointer-events:auto}
 .arc-tools[aria-hidden="true"] [data-rider] {opacity:0; scale:.92; transition-duration:90ms}
-.arc-tools [data-rider] {display:grid;place-items:center;width:26px;height:26px;transition:opacity 140ms ${EASE_OUT_CSS},scale 140ms ${EASE_OUT_CSS}}
 .arc .arc-custom {position:relative;display:grid;place-items:center}
 .arc .arc-tile[aria-current] {color:var(--arc-ink-on)}
 .arc .arc-tool:focus-visible + [data-rider] {transition:none}
@@ -94,7 +95,8 @@ export const styles = `
 @media (hover: hover) and (pointer: fine) {
   .arc .arc-tile:hover { color: var(--arc-ink-on); }
 }
-.arc-tools [data-rider] { position: absolute; left: ${ARC - 13}px; top: ${ARC - 13}px; pointer-events: none; color: var(--arc-ink); }
+.arc-tools [data-rider] { display:grid;place-items:center;width:26px;height:26px;transition:opacity 140ms ${EASE_OUT_CSS}, scale 140ms ${EASE_OUT_CSS};
+  position: absolute; left: ${ARC - 13}px; top: ${ARC - 13}px; pointer-events: none; color: var(--arc-ink); }
 .arc-tool:focus-visible + [data-rider] { outline: 2px solid var(--arc-focus); outline-offset: 3px; border-radius: 50%; }
 
 @media (prefers-reduced-motion: reduce) {
