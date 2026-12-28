@@ -102,6 +102,16 @@ export const registry: CategoryEntry[] = [
       "Free, open-source animated React components built with Motion and Tailwind CSS, available as copy-paste source through the shadcn registry.",
     components: [
       {
+        slug: "arc-dock",
+        name: "Arc Dock",
+        description: "A four-button navigation bar with a raised center button that fans out three quick actions.",
+        file: "components/motion/arc-dock.tsx",
+        badge: "new",
+        launchedAt: "2026-12-28",
+        keywords: ["bottom navigation", "action menu", "radial dock"],
+        credit: contributors.shashank,
+      },
+      {
         slug: "volvelle",
         name: "Volvelle",
         description: "A radial menu that opens from a button. Drag to a destination or move past it to reveal its actions.",

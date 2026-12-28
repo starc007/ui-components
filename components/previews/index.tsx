@@ -770,6 +770,9 @@ export const previews: Record<string, ComponentType> = {
       (m) => m.PreviewRailPreview,
     ),
   ),
+  "motion/arc-dock": dynamic(() =>
+    import("./motion/arc-dock.preview").then((m) => m.ArcDockPreview),
+  ),
   "motion/volvelle": dynamic(() =>
     import("./motion/volvelle.preview").then((m) => m.VolvellePreview),
   ),
