@@ -87,21 +87,19 @@ export const styles = `
 /* Cut off along the bar's top edge, where the sheet goes under. */
 .arc-tools { pointer-events:none; padding:0; margin:0; border:0; min-width:0; position: absolute; left: calc(50% - ${ARC}px); top: -${ARC - DROP}px; width: ${2 * ARC}px; height: ${ARC - DROP}px; overflow: hidden; }
 .arc-tools[aria-hidden="false"] .arc-tool {pointer-events:auto}
-.arc-tools[aria-hidden="true"] [data-rider] {opacity:0; scale:.92; transition-duration:90ms}
 .arc .arc-custom {position:relative;display:grid;place-items:center}
 .arc .arc-tile[aria-current] {color:var(--arc-ink-on)}
-.arc .arc-tool:focus-visible + [data-rider] {transition:none}
 .arc .arc-tool { position: absolute; left: 0; top: 0; width: ${2 * ARC}px; height: ${ARC}px; }
 @media (hover: hover) and (pointer: fine) {
   .arc .arc-tile:hover { color: var(--arc-ink-on); }
 }
-.arc-tools [data-rider] { display:grid;place-items:center;width:26px;height:26px;transition:opacity 140ms ${EASE_OUT_CSS}, scale 140ms ${EASE_OUT_CSS};
+.arc-tools [data-rider] { display:grid;place-items:center;width:26px;height:26px;
   position: absolute; left: ${ARC - 13}px; top: ${ARC - 13}px; pointer-events: none; color: var(--arc-ink); }
 .arc-tool:focus-visible + [data-rider] { outline: 2px solid var(--arc-focus); outline-offset: 3px; border-radius: 50%; }
 
 @media (prefers-reduced-motion: reduce) {
  .arc .arc-plus::before {display:none}
- .arc .arc-tile, .arc .arc-tools [data-rider] {transition:none}
+ .arc .arc-tile {transition:none}
 }
 }
 `;

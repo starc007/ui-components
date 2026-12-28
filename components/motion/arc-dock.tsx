@@ -17,7 +17,7 @@ import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { ORBIT, TABS, third, TOOLS } from "./arc-dock/geometry";
+import { TABS, third, TOOLS } from "./arc-dock/geometry";
 import { Icon } from "./arc-dock/icons";
 import { machine } from "./arc-dock/motion";
 import { styles } from "./arc-dock/styles";
@@ -135,6 +135,8 @@ function Dock({
   const current = pages.findIndex((item) => item.id === (value ?? selected));
   if (current < 0 && value === undefined) setSelected(pages[0].id);
   const focused = useRef<HTMLElement | null>(null);
+  /** The tool a pointer went down on, which can move on before the click. */
+  const pressed = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLElement>(null);
   const plus = useRef<HTMLButtonElement>(null);
@@ -247,6 +249,10 @@ function Dock({
         onBlurCapture={() => {
           focused.current = null;
         }}
+        onKeyDownCapture={() => {
+          // A press dragged off its tool never clicks, so it ends here.
+          pressed.current = null;
+        }}
         onPointerMove={(e) => {
           if (hover && e.pointerType === "mouse") works.current?.look({ x: e.clientX, y: e.clientY });
         }}
@@ -298,27 +304,31 @@ function Dock({
                   works.current?.point(-1);
                   works.current?.press(false);
                 }}
-                onPointerDown={() => {
-                  works.current?.point(i);
+                onPointerDown={(e) => {
+                  const tool = works.current?.toolAt({ x: e.clientX, y: e.clientY }, i) ?? i;
+                  pressed.current = tool;
+                  works.current?.point(tool);
                   works.current?.press(true);
                 }}
                 onPointerCancel={() => {
+                  pressed.current = null;
                   works.current?.point(-1);
                   works.current?.press(false);
                 }}
-                onFocus={() => works.current?.point(i, true)}
+                onFocus={() => {
+                  // Focus from the keyboard lands the tools at once. A press leaves the sweep alone.
+                  if (pressed.current === null) works.current?.point(i, true);
+                }}
                 onBlur={() => works.current?.point(-1)}
                 onClick={() => {
+                  const tool = pressed.current ?? i;
+                  pressed.current = null;
                   close();
-                  onAction?.(actions?.[i].id ?? id);
+                  onAction?.(actions?.[tool].id ?? TOOLS[tool].id);
                 }}
                 onKeyDown={(e) => along(e, "[data-tool]")}
               />
-              <span
-                data-rider={at}
-                aria-hidden="true"
-                style={{ translate: `${ORBIT * Math.cos(at)}px ${-ORBIT * Math.sin(at)}px` }}
-              >
+              <span data-rider="" aria-hidden="true">
                 {actions ? <span className="arc-custom">{actions[i].icon}</span> : <Icon id={id} />}
               </span>
             </Fragment>
