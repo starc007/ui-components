@@ -345,12 +345,15 @@
 
 @media (prefers-reduced-motion: reduce) {
     /* Calm everything down.fewer + gentler, not zero. Keep opacity
-     and color transitions for comprehension; drop transform-based motion. */
+     and color transitions for comprehension; drop transform-based motion.
+     Restrict the properties so visibility is not transitioned and newly
+     opened panels can take focus immediately. */
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        transition-property: opacity, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
