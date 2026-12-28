@@ -16,9 +16,10 @@
       "title": "Play with it.",
       "titleMuted": "Every tile is the real component, running live.",
       "browseAll": "Browse all components",
-      "filterLabel": "Filter by interaction",
+      "filterLabel": "Filter components",
       "filters": {
         "all": "All",
+        "new": "New",
         "hover": "Hover",
         "press": "Press",
         "drag": "Drag",

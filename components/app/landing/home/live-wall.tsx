@@ -12,25 +12,31 @@ import { LiveTile } from "./live-tile";
 import { SectionHeading } from "./section-heading";
 import { WALL_TAGS, type WallTag, type WallTile } from "./wall-picks";
 
-type Filter = "all" | WallTag;
+type Filter = "all" | "new" | WallTag;
+
+function matches(tile: WallTile, filter: Filter) {
+  if (filter === "all") return !tile.newOnly;
+  if (filter === "new") return tile.isNew;
+  return tile.tags.includes(filter);
+}
 
 // Tiles reflow on a short tween, not a spring, so a filter change settles
 // without wobble.
 const REFLOW = { duration: 0.22, ease: EASE_OUT } as const;
 
 /**
- * The landing wall: live components in a dense grid, filtered by how you
- * play with them. The pills filter one grid rather than switching panels, so
+ * The landing wall: live components in a dense grid, filtered by the latest
+ * launches or by how you play with them. The pills filter one grid rather than switching panels, so
  * tiles that stay keep their state and slide to their new place.
  */
 export function LiveWall({ tiles, className }: { tiles: WallTile[]; className?: string }) {
   const t = useTranslations("Landing.home.wall");
   const reduce = useReducedMotion() ?? false;
   const [filter, setFilter] = useState<Filter>("all");
-  const filters = (["all", ...WALL_TAGS] as const).filter(
-    (tag) => tag === "all" || tiles.some((tile) => tile.tags.includes(tag)),
+  const filters = (["all", "new", ...WALL_TAGS] as const).filter((candidate) =>
+    tiles.some((tile) => matches(tile, candidate)),
   );
-  const shown = filter === "all" ? tiles : tiles.filter((tile) => tile.tags.includes(filter));
+  const shown = tiles.filter((tile) => matches(tile, filter));
 
   return (
     <section aria-labelledby="landing-wall" className={cn("mx-auto max-w-6xl px-4", className)}>
