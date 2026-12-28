@@ -1,11 +1,11 @@
 import { useId } from "react";
-import { ARC, BAR, COLLAR, CONE, CORNER, DROP, PLUS, ROUND } from "./geometry";
-import { n } from "./icons";
+import { ARC, BAR, COLLAR, CONE, CORNER, DROP, HEIGHT, PLUS, ROUND } from "./geometry";
+import { round as n } from "./math";
 
 // All paths share the center of the plus button. The two concave shoulders
 // are tangent to both the circular crown and the horizontal edge of the tray.
 function tray(radius: number) {
-  const shoulder = 40;
+  const shoulder = COLLAR;
   const dy = shoulder + DROP;
   const dx = Math.sqrt((radius + shoulder) ** 2 - dy ** 2);
   const x = n((dx * radius) / (radius + shoulder)),
@@ -13,7 +13,7 @@ function tray(radius: number) {
   const w = BAR.w / 2,
     h = BAR.h - DROP;
   const corner = `A${ROUND} ${ROUND} 0 0 1`;
-  return `M${-w + ROUND} -${DROP}H${-n(dx)}A40 40 0 0 0 ${-x} ${y}A${radius} ${radius} 0 0 1 ${x} ${y}A40 40 0 0 0 ${n(dx)} ${-DROP}H${w - ROUND}${corner} ${w} ${ROUND - DROP}V${h - ROUND}${corner} ${w - ROUND} ${h}H${-w + ROUND}${corner} ${-w} ${h - ROUND}V${ROUND - DROP}${corner} ${-w + ROUND} ${-DROP}Z`;
+  return `M${-w + ROUND} -${DROP}H${-n(dx)}A${shoulder} ${shoulder} 0 0 0 ${-x} ${y}A${radius} ${radius} 0 0 1 ${x} ${y}A${shoulder} ${shoulder} 0 0 0 ${n(dx)} ${-DROP}H${w - ROUND}${corner} ${w} ${ROUND - DROP}V${h - ROUND}${corner} ${w - ROUND} ${h}H${-w + ROUND}${corner} ${-w} ${h - ROUND}V${ROUND - DROP}${corner} ${-w + ROUND} ${-DROP}Z`;
 }
 const closedTray = tray(COLLAR);
 const expanded = tray(ARC);
@@ -33,9 +33,16 @@ export function Surface() {
   const id = useId();
   const url = (key: string) => `url(#${id}-${key})`;
   return (
-    <svg className="arc-body" aria-hidden="true" viewBox="-176 -85 352 160">
+    <svg className="arc-body" aria-hidden="true" viewBox={`${-BAR.w / 2} ${-ARC} ${BAR.w} ${HEIGHT}`}>
       <defs>
-        <linearGradient id={`${id}-tray`} gradientUnits="userSpaceOnUse" x1="0" y1="-85" x2="0" y2="75">
+        <linearGradient
+          id={`${id}-tray`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1={-ARC}
+          x2="0"
+          y2={BAR.h - DROP}
+        >
           <stop stopColor="var(--arc-rim)" />
           <stop offset=".125" stopColor="var(--arc-base)" />
           <stop offset="1" stopColor="var(--arc-base)" />
@@ -65,7 +72,7 @@ export function Surface() {
           <path data-sweep="" />
         </clipPath>
         <clipPath id={`${id}-top`}>
-          <path d="M-130 -5V-90H130V-5Z" />
+          <rect x={-BAR.w / 2} y={-ARC} width={BAR.w} height={ARC - DROP} />
         </clipPath>
         <clipPath id={`${id}-outline`}>
           <path d={expanded} />
@@ -85,7 +92,7 @@ export function Surface() {
           <path
             data-cone=""
             opacity="0"
-            d="M0 -7L-26 -52Q-36 -71 -13 -74A75 75 0 0 1 13 -74Q36 -71 26 -52Z"
+            d={`M0 -7L-26 -52Q-36 -71 -13 -74A${CONE} ${CONE} 0 0 1 13 -74Q36 -71 26 -52Z`}
             fill={url("ice")}
             stroke={url("lip")}
             strokeWidth="1.3"
@@ -102,15 +109,23 @@ export function surface(root: HTMLElement) {
   const cone = root.querySelector<SVGPathElement>("[data-cone]");
   const wave = root.querySelector("[data-wave]");
   const ice = root.querySelector("[data-ice]");
-  return (
-    turn: number[],
-    out: number[],
-    angle: number,
-    amount: number,
-    press: number,
-    lit: number,
-    power: number,
-  ) => {
+  return ({
+    turn,
+    out,
+    angle,
+    amount,
+    press,
+    lit,
+    power,
+  }: {
+    turn: number[];
+    out: number[];
+    angle: number;
+    amount: number;
+    press: number;
+    lit: number;
+    power: number;
+  }) => {
     sheets.forEach((path, i) => {
       path.setAttribute("d", sweep(turn[i], out[i]));
     });

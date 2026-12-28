@@ -1,11 +1,19 @@
 "use client";
 import { useReducedMotion } from "motion/react";
-import { Fragment, type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { BAR, TABS, third, TOOLS } from "./arc-dock/geometry";
+import { BAR, ORBIT, TABS, third, TOOLS } from "./arc-dock/geometry";
 import { Icon } from "./arc-dock/icons";
 import { machine } from "./arc-dock/motion";
 import { styles } from "./arc-dock/styles";
@@ -23,47 +31,100 @@ export const arcDockMessages = {
   capture: "Capture",
   voice: "Voice",
 };
-export type ArcDockTab = "discover" | "layers" | "messages" | "studio";
-export type ArcDockAction = "draft" | "capture" | "voice";
+export type ArcDockAction = {
+  /** Unique ID passed to onAction. */
+  id: string;
+  /** Accessible name of the tool. */
+  label: string;
+  /** Decorative icon for the tool. */
+  icon: ReactNode;
+};
+export type ArcDockItem = {
+  /** Unique destination ID used by value and onChange. */
+  id: string;
+  /** Accessible name of the destination. */
+  label: string;
+  /** Decorative icon for the page. */
+  icon: ReactNode;
+  /** Render a native link instead of a button. */
+  href?: string;
+};
+
 export type ArcDockProps = {
-  /** Current destination when controlled by the parent. */
-  value?: ArcDockTab;
-  /** Initial destination in uncontrolled mode. Default: discover. */
-  defaultValue?: ArcDockTab;
-  /** Called when a destination is selected. */
-  onChange?: (value: ArcDockTab) => void;
-  /** Called when a tool in the arc is activated. */
-  onAction?: (action: ArcDockAction) => void;
+  /** Four destinations from left to right, with distinct IDs. Omit for the built-in pages. */
+  items?: readonly ArcDockItem[];
+  /** Three tools from left to right, with distinct IDs. Omit for the built-in actions. */
+  actions?: readonly ArcDockAction[];
+  /** Controlled destination ID. */
+  value?: string;
+  /** Initial destination ID. Defaults to the first item. */
+  defaultValue?: string;
+  /** Called on a normal selection. Modified link clicks keep native browser behavior. */
+  onChange?: (value: string) => void;
+  /** Called with the selected action ID. */
+  onAction?: (action: string) => void;
   /** Accessible names for the navigation, buttons and tool group. */
   labels?: Partial<typeof arcDockMessages>;
   /** Classes for the responsive wrapper. */
   className?: string;
 };
 
-function along(e: KeyboardEvent<HTMLButtonElement>, row: string) {
+function along(e: KeyboardEvent<HTMLElement>, row: string) {
   const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
   if (!delta) return;
   const nav = e.currentTarget.closest("nav") as HTMLElement;
-  const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>(row));
+  const buttons = Array.from(nav.querySelectorAll<HTMLElement>(row));
   e.preventDefault();
   buttons[(buttons.indexOf(e.currentTarget) + delta + buttons.length) % buttons.length].focus();
 }
 
-export function ArcDock({
+function validSlots(slots: readonly ArcDockAction[] | undefined, size: number) {
+  if (slots === undefined) return true;
+  return (
+    Array.isArray(slots) &&
+    slots.length === size &&
+    Array.from(slots).every(
+      (slot) =>
+        typeof slot?.id === "string" &&
+        slot.id.trim() &&
+        typeof slot.label === "string" &&
+        slot.label.trim() &&
+        slot.icon != null,
+    ) &&
+    new Set(slots.map((slot) => slot.id)).size === size
+  );
+}
+
+export function ArcDock(props: ArcDockProps) {
+  const { items, actions } = props;
+  if (!validSlots(items, TABS.length) || !validSlots(actions, TOOLS.length)) return null;
+  return <Dock {...props} />;
+}
+
+function Dock({
+  items,
+  actions,
   value,
-  defaultValue = "discover",
+  defaultValue,
   onChange,
   onAction,
   labels,
   className,
 }: ArcDockProps) {
+  // Only native element changes require new animation bindings. Keep selection and focus.
+  const layout = (items?.map((item) => (item.href ? "a" : "b")).join("") ?? "preset") + Boolean(actions);
   const [selected, setSelected] = useState(defaultValue);
-  const current = value ?? selected;
+  const current = Math.max(
+    0,
+    (items ?? TABS).findIndex((item) => item.id === (value ?? selected)),
+  );
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLElement>(null);
   const plus = useRef<HTMLButtonElement>(null);
   const tools = useRef<HTMLFieldSetElement>(null);
-  const previous = useRef<ArcDockTab | null>(null);
+  const previous = useRef<{ layout: string; current: number; open: boolean; reduced: boolean } | null>(
+    null,
+  );
   const works = useRef<ReturnType<typeof machine> | null>(null);
   const preference = useReducedMotion();
   const [reduced, setReduced] = useState(!!preference);
@@ -95,51 +156,67 @@ export function ArcDock({
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(wrap);
-    const controller = machine(bar);
-    previous.current = null;
-    works.current = controller;
     return () => {
-      controller.free();
-      works.current = null;
       observer.disconnect();
+      works.current?.free();
+      works.current = null;
+      previous.current = null;
     };
   }, []);
   useLayoutEffect(() => {
-    works.current?.choose(current, previous.current === null || reduced);
-    previous.current = current;
-  }, [current, reduced]);
-  useLayoutEffect(() => {
-    works.current?.open(open, reduced);
-  }, [open, reduced]);
-  const tab = ({ id }: (typeof TABS)[number]) => (
-    <button
-      key={id}
-      type="button"
-      className="arc-tile"
-      data-tab={id}
-      aria-label={t(id)}
-      aria-current={id === current ? "page" : undefined}
-      onPointerDown={(e) => works.current?.hold(id, { x: e.clientX, y: e.clientY })}
-      onPointerUp={() => works.current?.hold(id)}
-      onPointerLeave={() => works.current?.hold(id)}
-      onPointerCancel={() => works.current?.hold(id)}
-      onKeyDown={(e) => along(e, "[data-tab]")}
-      onClick={(e) => {
-        if (open) close();
-        if (value === undefined) setSelected(id);
-        if (e.detail && !reduced) works.current?.touch(id);
-        onChange?.(id);
-      }}
-    >
-      <span className="arc-drop" aria-hidden="true" />
-      <span className="arc-light" aria-hidden="true">
-        <i />
-        <b className="arc-dent" />
-      </span>
-      <span className="arc-sunk" aria-hidden="true" />
-      <Icon id={id} />
-    </button>
-  );
+    const last = previous.current;
+    const rebind = layout !== last?.layout;
+    if (rebind) {
+      works.current?.free();
+      works.current = machine(dock.current as HTMLElement, open);
+    }
+    if (rebind || last.current !== current || last.reduced !== reduced)
+      works.current?.choose(current, rebind || reduced);
+    if (rebind || last.open !== open || last.reduced !== reduced) works.current?.open(open, reduced);
+    previous.current = { layout, current, open, reduced };
+  }, [layout, current, open, reduced]);
+  function tab(index: number) {
+    const preset = TABS[index].id;
+    const item = items?.[index];
+    const id = item?.id ?? preset;
+    const Tag = item?.href ? "a" : "button";
+    return (
+      <Tag
+        key={preset}
+        {...(item?.href ? { href: item.href } : { type: "button" as const })}
+        className="arc-tile"
+        data-tab={id}
+        aria-label={item?.label ?? t(preset)}
+        aria-current={index === current ? "page" : undefined}
+        onPointerDown={(e) => works.current?.hold(index, { x: e.clientX, y: e.clientY })}
+        onPointerUp={() => works.current?.hold(index)}
+        onPointerLeave={() => works.current?.hold(index)}
+        onPointerCancel={() => works.current?.hold(index)}
+        onKeyDown={(e) => along(e, "[data-tab]")}
+        onClick={(e) => {
+          if (item?.href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+          if (open) close();
+          if (value === undefined) setSelected(id);
+          if (e.detail && !reduced) works.current?.touch(index);
+          onChange?.(id);
+        }}
+      >
+        <span className="arc-drop" aria-hidden="true" />
+        <span className="arc-light" aria-hidden="true">
+          <i />
+          <b className="arc-dent" />
+        </span>
+        <span className="arc-sunk" aria-hidden="true" />
+        {item ? (
+          <span className="arc-custom" aria-hidden="true">
+            {item.icon}
+          </span>
+        ) : (
+          <Icon id={preset} selected={index === current} />
+        )}
+      </Tag>
+    );
+  }
   return (
     <div className={cn("arc", className)}>
       <style>{styles}</style>
@@ -153,7 +230,7 @@ export function ArcDock({
         onPointerLeave={() => works.current?.look(null)}
       >
         <Surface />
-        <div className="arc-side">{TABS.slice(0, 2).map(tab)}</div>
+        <div className="arc-side">{[0, 1].map(tab)}</div>
         <button
           type="button"
           ref={plus}
@@ -187,8 +264,8 @@ export function ArcDock({
               <button
                 type="button"
                 className="arc-tool"
-                data-tool={id}
-                aria-label={t(id)}
+                data-tool={actions?.[i].id ?? id}
+                aria-label={actions?.[i].label ?? t(id)}
                 style={{ clipPath: third(at) }}
                 disabled={!open}
                 onPointerEnter={(e) => {
@@ -210,17 +287,21 @@ export function ArcDock({
                 onBlur={() => works.current?.point(-1)}
                 onClick={() => {
                   close();
-                  onAction?.(id);
+                  onAction?.(actions?.[i].id ?? id);
                 }}
                 onKeyDown={(e) => along(e, "[data-tool]")}
               />
-              <span data-rider={at}>
-                <Icon id={id} />
+              <span
+                data-rider={at}
+                aria-hidden="true"
+                style={{ translate: `${ORBIT * Math.cos(at)}px ${-ORBIT * Math.sin(at)}px` }}
+              >
+                {actions ? <span className="arc-custom">{actions[i].icon}</span> : <Icon id={id} />}
               </span>
             </Fragment>
           ))}
         </fieldset>
-        <div className="arc-side">{TABS.slice(2).map(tab)}</div>
+        <div className="arc-side">{[2, 3].map(tab)}</div>
       </nav>
     </div>
   );

@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
+import { clamp, mix, round as n } from "./math";
 /**
  * `shape` is an outline that fills with ink from the bottom when the icon is chosen.
  * `line` and `mark` lie on it, and turn to paper where the ink has reached. `bare` is
@@ -16,12 +17,9 @@ type Drawing = {
   bare?: [d: string, alpha: number][];
 };
 
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const part = (c: number) => c - Math.floor(c);
 const there = (c: number) => Math.abs(Math.sin(Math.PI * c)); // and back
 type Look = { x: number; y: number; near: number };
-export const n = (v: number) => +v.toFixed(2);
 const box = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}h${n(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n(h - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(2 * r - w)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(2 * r - h)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 const disc = (x: number, y: number, r: number) =>
@@ -116,7 +114,10 @@ const AWAY: Look = { x: 0, y: 0, near: 0 };
 /** The ink's front goes from under the icon to clear of its top. */
 const front = (fill: number) => n(mix(25, -13, fill));
 
-export function Icon({ id }: { id: IconId }) {
+export function Icon({ id, selected = false }: { id: IconId; selected?: boolean }) {
+  // Render the first ink position on the server. The spring owns subsequent changes.
+  const initial = useRef(selected).current;
+  const position = `translate(0 ${front(initial ? 1 : 0)})`;
   const d: Drawing = ICONS[id](0, AWAY);
   const k = useId();
   const ink = `url(#${k}-ink)`;
@@ -143,7 +144,7 @@ export function Icon({ id }: { id: IconId }) {
         y1="0"
         x2="0"
         y2="15"
-        gradientTransform="translate(0 25)"
+        gradientTransform={position}
       >
         <stop style={{ stopColor: "var(--arc-lit)" }} />
         <stop offset="1" style={{ stopColor: "var(--arc-ink-on)" }} />
@@ -160,7 +161,7 @@ export function Icon({ id }: { id: IconId }) {
           height="44"
           stroke="none"
           fill={`url(#${k}-soft)`}
-          transform="translate(0 25)"
+          transform={position}
         />
       </mask>
       {d.bare?.map(([line], i) => <path key={line} data-p={`bare${i}`} d={line} />)}

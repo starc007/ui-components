@@ -1,3 +1,4 @@
+import { Spring } from "@/lib/spring";
 import {
   at,
   bell,
@@ -8,7 +9,6 @@ import {
   piece,
   pill,
   smooth,
-  Spring,
   TAU,
   wrap,
   type Fn,

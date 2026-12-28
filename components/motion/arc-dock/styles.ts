@@ -1,8 +1,9 @@
 import { EASE_OUT_CSS } from "@/lib/ease";
-import { ARC, BAR, CORNER, DROP, GAP, PAD, PLUS, TILE } from "./geometry";
+import { ARC, BAR, CORNER, DROP, GAP, HEIGHT, PAD, PLUS, TILE } from "./geometry";
 export const styles = `
+@layer components {
 .arc {
-  position: relative;
+  pointer-events:none; position: relative;
   overflow: clip; overflow-clip-margin: 10px;
   --arc-ink: var(--muted-foreground);
   --arc-ink-on: var(--foreground);
@@ -22,7 +23,7 @@ export const styles = `
   --arc-tile-edge: inset 0 0 5px 2px var(--arc-glint);
   --arc-drop: 0 5px 8px -2px var(--arc-shadow), 0 1px 2px var(--arc-shadow);
   --arc-plus-drop: 0 6px 10px -2px var(--arc-shadow), 0 1px 2px var(--arc-shadow);
-  min-width: 0; width: 100%; max-width: ${BAR.w}px; aspect-ratio: 352/160;
+  min-width: 0; width: 100%; max-width: ${BAR.w}px; aspect-ratio: ${BAR.w}/${HEIGHT};
   display:grid;grid-template-columns:100%;align-items:end;justify-items:center;
   user-select:none;-webkit-tap-highlight-color:transparent;
 }
@@ -36,16 +37,16 @@ export const styles = `
   --arc-tile: linear-gradient(var(--arc-rim),var(--arc-base) 70%);
   --arc-tile-edge: inset 0 1px 0 var(--arc-glint), inset 0 0 5px 1px var(--border);
 }
-.arc button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; outline: none; touch-action: manipulation; }
+.arc button, .arc .arc-tile { text-decoration:none; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; outline: none; touch-action: manipulation; }
 .arc svg { display: block; overflow: visible; }
 
 .arc-dock {
-  position: relative; box-sizing: border-box; flex: none;
+  pointer-events:auto; position: relative; box-sizing: border-box; flex: none;
   width: ${BAR.w}px; height: ${BAR.h}px; padding: ${PAD}px;
   display: flex; justify-content: space-between;
   transform:scale(var(--arc-scale,1));transform-origin:center bottom;
 }
-.arc-body {position:absolute;left:0;bottom:0;width:100%;height:160px;pointer-events:none;filter:drop-shadow(0 3px 3px var(--arc-shadow));}
+.arc-body {position:absolute;left:0;bottom:0;width:100%;height:${HEIGHT}px;pointer-events:none;filter:drop-shadow(0 3px 3px var(--arc-shadow));}
 .arc-side { display: flex; gap: ${GAP}px; }
 
 .arc .arc-tile {
@@ -82,7 +83,13 @@ export const styles = `
 
 /* Cut off along the bar's top edge, where the sheet goes under. */
 .arc-tools { padding:0; margin:0; border:0; min-width:0; position: absolute; left: calc(50% - ${ARC}px); top: -${ARC - DROP}px; width: ${2 * ARC}px; height: ${ARC - DROP}px; overflow: hidden; }
-.arc-dock:not([data-ready]) .arc-tools, .arc-tools[aria-hidden="true"] {pointer-events:none}
+.arc-tools {pointer-events:none}
+.arc-tools[aria-hidden="false"] .arc-tool {pointer-events:auto}
+.arc-tools[aria-hidden="true"] [data-rider] {opacity:0; scale:.92; transition-duration:90ms}
+.arc-tools [data-rider] {display:grid;place-items:center;width:26px;height:26px;transition:opacity 140ms ${EASE_OUT_CSS},scale 140ms ${EASE_OUT_CSS}}
+.arc .arc-custom {position:relative;display:grid;place-items:center}
+.arc .arc-tile[aria-current] {color:var(--arc-ink-on)}
+.arc .arc-tool:focus-visible + [data-rider] {transition:none}
 .arc .arc-tool { position: absolute; left: 0; top: 0; width: ${2 * ARC}px; height: ${ARC}px; }
 @media (hover: hover) and (pointer: fine) {
   .arc .arc-tile:hover { color: var(--arc-ink-on); }
@@ -92,6 +99,7 @@ export const styles = `
 
 @media (prefers-reduced-motion: reduce) {
  .arc .arc-plus::before {display:none}
- .arc .arc-tile {transition:none}
+ .arc .arc-tile, .arc .arc-tools [data-rider] {transition:none}
+}
 }
 `;

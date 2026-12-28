@@ -99,3 +99,91 @@ test("the preview announces the chosen action and clears it on page selection", 
   expect(live?.textContent).toBe("");
   expect(getByRole("button", { current: "page" })).toBe(page);
 });
+
+const items = ["Home", "Inbox", "Saved", "Profile"].map((label, index) => ({
+  id: label.toLowerCase(),
+  label,
+  icon: <span>{index}</span>,
+  href: index === 1 ? "#inbox" : undefined,
+}));
+const actions = ["Photo", "Note", "Audio"].map((label) => ({
+  id: label.toLowerCase(),
+  label,
+  icon: <span>{label}</span>,
+}));
+
+test("custom links keep native navigation and share focus with page buttons", async () => {
+  const changes: string[] = [];
+  const { container, getByRole } = render(
+    <ArcDock items={items} actions={actions} defaultValue="inbox" onChange={(id) => changes.push(id)} />,
+  );
+  const link = getByRole("link", { name: "Inbox", current: "page" });
+  expect(link.getAttribute("href")).toBe("#inbox");
+  fireEvent.click(link, { ctrlKey: true });
+  expect(changes).toEqual([]);
+  fireEvent.keyDown(link, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(getByRole("button", { name: "Saved" }));
+  fireEvent.click(getByRole("button", { name: "Saved" }));
+  expect(changes).toEqual(["saved"]);
+  expect(getByRole("button", { current: "page" }).getAttribute("aria-label")).toBe("Saved");
+  expect((await axe(container)).violations).toEqual([]);
+});
+
+test("an open custom action keeps focus when its label or current destination changes", () => {
+  const chosen: string[] = [];
+  const props = { items, actions, onAction: (id: string) => chosen.push(id) };
+  const { getByRole, rerender } = render(<ArcDock {...props} value="missing" />);
+  expect(getByRole("button", { current: "page" }).getAttribute("aria-label")).toBe("Home");
+  const trigger = getByRole("button", { name: "Create" });
+  fireEvent.click(trigger);
+  const note = getByRole("button", { name: "Note" });
+  note.focus();
+  rerender(
+    <ArcDock {...props} value="inbox" actions={actions.map((a) => ({ ...a, label: `${a.label}!` }))} />,
+  );
+  expect(document.activeElement).toBe(getByRole("button", { name: "Note!" }));
+  rerender(
+    <ArcDock {...props} items={items.map((item) => ({ ...item, href: undefined }))} value="inbox" />,
+  );
+  expect(document.activeElement === note).toBe(true);
+  expect(getByRole("button", { name: "Inbox" }).getAttribute("aria-current")).toBe("page");
+  fireEvent.click(note);
+  expect(chosen).toEqual(["note"]);
+  expect(document.activeElement).toBe(trigger);
+  expect(getByRole("button", { current: "page" }).getAttribute("aria-label")).toBe("Inbox");
+});
+
+test("incomplete or duplicate slots never expose misleading navigation", () => {
+  const { queryByRole, rerender } = render(<ArcDock items={[]} />);
+  expect(!!queryByRole("navigation")).toBe(false);
+  rerender(<ArcDock actions={[actions[0], actions[0], actions[1]]} />);
+  expect(!!queryByRole("navigation")).toBe(false);
+  rerender(<ArcDock items={items} actions={actions} />);
+  expect(queryByRole("navigation")).toBeTruthy();
+});
+
+test("switching to reduced motion keeps the current page filled and the tools accessible", () => {
+  const { getByRole } = render(<ArcDock />);
+  const page = getByRole("button", { name: "Layers" });
+  fireEvent.pointerMove(page, { pointerType: "mouse", clientX: 1, clientY: 1 });
+  fireEvent.click(page);
+  const trigger = getByRole("button", { name: "Create" });
+  fireEvent.click(trigger);
+  const { device } = (
+    window as typeof window & { happyDOM: { settings: { device: { prefersReducedMotion: string } } } }
+  ).happyDOM.settings;
+  const previous = device.prefersReducedMotion;
+  try {
+    device.prefersReducedMotion = "reduce";
+    fireEvent(window, new Event("resize"));
+    expect(page.getAttribute("aria-current")).toBe("page");
+    expect(page.querySelector("mask rect")?.getAttribute("transform")).toBe("translate(0 -13)");
+    const tool = getByRole("button", { name: "Voice" });
+    tool.focus();
+    fireEvent.keyDown(tool, { key: "Escape" });
+    expect(document.activeElement === trigger).toBe(true);
+  } finally {
+    device.prefersReducedMotion = previous;
+    fireEvent(window, new Event("resize"));
+  }
+});

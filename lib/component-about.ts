@@ -1333,15 +1333,15 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A dashboard has four main views and a separate set of creation tools.",
     ],
     accessibility:
-      "The navigation marks the current page with aria-current. The center button reports whether the actions are expanded. Tab reaches each visible button. Left and Right move focus within a row. Enter and Space activate a button. Escape closes the arc and returns focus from a tool to the center button. Reduced motion skips the sweep and ripple.",
+      "The navigation marks the current page with aria-current. The center button reports whether the actions are expanded. Tab reaches each control. Left and Right move focus within a row. Enter activates links and buttons. Space also activates buttons. Escape closes the arc and returns focus from a tool to the center button. Reduced motion skips the sweep and ripple.",
     faq: [
       {
         question: "How do I connect Arc Dock to a router?",
-        answer: "Pass the current destination ID as value and navigate from onChange. Use defaultValue for local selection instead.",
+        answer: "Give a page an href to render a native link. For controlled navigation, pass the current ID as value and update it from onChange. Use defaultValue for local selection.",
       },
       {
-        question: "Which actions can I handle?",
-        answer: "onAction receives draft, capture or voice. Each action has a built-in animated icon. Use labels to translate the button names.",
+        question: "How do I use my own pages and actions?",
+        answer: "Pass four items and three actions. Each needs a unique id within its row, a label and a React icon. Omit either list to keep its built-in icons. An incomplete list or duplicate IDs in a row hide the dock. onAction receives the selected action ID.",
       },
     ],
   },
