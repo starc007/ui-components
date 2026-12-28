@@ -16,10 +16,10 @@ const SIDEBAR_SPONSORS = [
     icon: "illos-icon",
   },
   {
-    name: "Reaction Stock",
-    tagline: "reactionstock",
-    domain: "reactionstock.com",
-    icon: "reactionstock-icon",
+    name: "Airtime",
+    tagline: "airtime",
+    domain: "useairtime.app",
+    icon: "airtime-icon",
   },
 ] as const;
 
