@@ -672,9 +672,11 @@ export function SelectContent({ className, children }: SelectContentProps) {
       // viewport, so no option is left off screen or clipped by an ancestor.
       // Width and max height stay overridable through className; the viewport
       // cap sits on the list, so a custom max height can't undo it.
+      // z-[10000] sits above popovers and tooltips (z-[9999]), so a Select
+      // inside a Popover opens on top of it.
       className={cn(
         // The same soft shadow as the menus, so floating lists read as one family.
-        "fixed z-[100] flex w-(--select-trigger-width) max-w-[calc(100vw-16px)] flex-col overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
+        "fixed z-[10000] flex w-(--select-trigger-width) max-w-[calc(100vw-16px)] flex-col overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
         className,
       )}
     >
