@@ -1,8 +1,12 @@
 "use client";
 import { useReducedMotion } from "motion/react";
 import {
+  type ComponentPropsWithRef,
   Fragment,
   type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactElement,
   type ReactNode,
   useId,
   useLayoutEffect,
@@ -46,21 +50,28 @@ export type ArcDockItem = {
   label: string;
   /** Decorative icon for the page. */
   icon: ReactNode;
-  /** Render a native link instead of a button. */
+  /** Render a link instead of a button. */
   href?: string;
 };
 
+/** Exactly four destinations, from left to right. */
+export type ArcDockItems = readonly [ArcDockItem, ArcDockItem, ArcDockItem, ArcDockItem];
+/** Exactly three tools, from left to right. */
+export type ArcDockActions = readonly [ArcDockAction, ArcDockAction, ArcDockAction];
+
 export type ArcDockProps = {
   /** Four destinations from left to right, with distinct IDs. Omit for the built-in pages. */
-  items?: readonly ArcDockItem[];
+  items?: ArcDockItems;
   /** Three tools from left to right, with distinct IDs. Omit for the built-in actions. */
-  actions?: readonly ArcDockAction[];
-  /** Controlled destination ID. */
+  actions?: ArcDockActions;
+  /** Controlled destination ID. An ID that is not in the dock selects nothing. */
   value?: string;
   /** Initial destination ID. Defaults to the first item. */
   defaultValue?: string;
   /** Called on a normal selection. Modified link clicks keep native browser behavior. */
   onChange?: (value: string) => void;
+  /** Render your router's Link for items with an href, spreading these props onto it. Default: a native link. */
+  renderLink?: (props: ComponentPropsWithRef<"a">) => ReactElement;
   /** Called with the selected action ID. */
   onAction?: (action: string) => void;
   /** Accessible names for the navigation, buttons and tool group. */
@@ -107,20 +118,22 @@ function Dock({
   value,
   defaultValue,
   onChange,
+  renderLink,
   onAction,
   labels,
   className,
 }: ArcDockProps) {
   // Rebind the animation when nodes change or move, not when their labels change.
   const layout = JSON.stringify([
+    !!renderLink,
     items?.map((item) => [item.id, !!item.href]),
     actions?.map((action) => action.id),
   ]);
   const pages = items ?? TABS;
   const [selected, setSelected] = useState(defaultValue ?? pages[0].id);
-  const index = pages.findIndex((item) => item.id === (value ?? selected));
-  if (index < 0 && value === undefined) setSelected(pages[0].id);
-  const current = Math.max(0, index);
+  // -1 when the controlled page is not in the dock, so nothing reads as selected.
+  const current = pages.findIndex((item) => item.id === (value ?? selected));
+  if (current < 0 && value === undefined) setSelected(pages[0].id);
   const focused = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLElement>(null);
@@ -182,43 +195,44 @@ function Dock({
     const preset = TABS[index].id;
     const item = items?.[index];
     const id = item?.id ?? preset;
-    const Tag = item?.href ? "a" : "button";
-    return (
-      <Tag
-        key={id}
-        {...(item?.href ? { href: item.href } : { type: "button" as const })}
-        className="arc-tile"
-        data-tab={id}
-        aria-label={item?.label ?? t(preset)}
-        aria-current={index === current ? "page" : undefined}
-        onPointerDown={(e) => works.current?.hold(index, { x: e.clientX, y: e.clientY })}
-        onPointerUp={() => works.current?.hold(index)}
-        onPointerLeave={() => works.current?.hold(index)}
-        onPointerCancel={() => works.current?.hold(index)}
-        onKeyDown={(e) => along(e, "[data-tab]")}
-        onClick={(e) => {
-          if (item?.href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
-          if (open) close();
-          if (value === undefined) setSelected(id);
-          if (e.detail && !reduced) works.current?.touch(index);
-          onChange?.(id);
-        }}
-      >
-        <span className="arc-drop" aria-hidden="true" />
-        <span className="arc-light" aria-hidden="true">
-          <i />
-          <b className="arc-dent" />
-        </span>
-        <span className="arc-sunk" aria-hidden="true" />
-        {item ? (
-          <span className="arc-custom" aria-hidden="true">
-            {item.icon}
+    const shared = {
+      className: "arc-tile",
+      "data-tab": id,
+      "aria-label": item?.label ?? t(preset),
+      "aria-current": index === current ? ("page" as const) : undefined,
+      onPointerDown: (e: PointerEvent) => works.current?.hold(index, { x: e.clientX, y: e.clientY }),
+      onPointerUp: () => works.current?.hold(index),
+      onPointerLeave: () => works.current?.hold(index),
+      onPointerCancel: () => works.current?.hold(index),
+      onKeyDown: (e: KeyboardEvent<HTMLElement>) => along(e, "[data-tab]"),
+      onClick: (e: MouseEvent) => {
+        if (item?.href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+        if (open) close();
+        if (value === undefined) setSelected(id);
+        if (e.detail && !reduced) works.current?.touch(index);
+        onChange?.(id);
+      },
+      children: (
+        <>
+          <span className="arc-drop" aria-hidden="true" />
+          <span className="arc-light" aria-hidden="true">
+            <i />
+            <b className="arc-dent" />
           </span>
-        ) : (
-          <Icon id={preset} selected={index === current} />
-        )}
-      </Tag>
-    );
+          <span className="arc-sunk" aria-hidden="true" />
+          {item ? (
+            <span className="arc-custom" aria-hidden="true">
+              {item.icon}
+            </span>
+          ) : (
+            <Icon id={preset} selected={index === current} />
+          )}
+        </>
+      ),
+    };
+    if (!item?.href) return <button key={id} type="button" {...shared} />;
+    const link = { ...shared, href: item.href };
+    return <Fragment key={id}>{renderLink ? renderLink(link) : <a {...link} />}</Fragment>;
   }
   return (
     <div className={cn("arc", className)}>

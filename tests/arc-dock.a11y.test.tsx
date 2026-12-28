@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { ArcDock } from "@/components/motion/arc-dock";
+import { ArcDock, type ArcDockActions, type ArcDockItems } from "@/components/motion/arc-dock";
 import { ArcDockPreview } from "@/components/previews/motion/arc-dock.preview";
 
 afterEach(cleanup);
@@ -105,12 +105,12 @@ const items = ["Home", "Inbox", "Saved", "Profile"].map((label, index) => ({
   label,
   icon: <span>{index}</span>,
   href: index === 1 ? "#inbox" : undefined,
-}));
+})) as unknown as ArcDockItems;
 const actions = ["Photo", "Note", "Audio"].map((label) => ({
   id: label.toLowerCase(),
   label,
   icon: <span>{label}</span>,
-}));
+})) as unknown as ArcDockActions;
 
 test("custom links keep native navigation and share focus with page buttons", async () => {
   const changes: string[] = [];
@@ -129,21 +129,41 @@ test("custom links keep native navigation and share focus with page buttons", as
   expect((await axe(container)).violations).toEqual([]);
 });
 
+test("a router link keeps its name, current state and arrow keys", async () => {
+  const { container, getByRole } = render(
+    <ArcDock
+      items={items}
+      defaultValue="inbox"
+      renderLink={({ children, ...props }) => (
+        <a data-router="" {...props}>
+          {children}
+        </a>
+      )}
+    />,
+  );
+  const link = getByRole("link", { name: "Inbox", current: "page" });
+  expect(link.hasAttribute("data-router")).toBe(true);
+  fireEvent.keyDown(link, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(getByRole("button", { name: "Saved" }));
+  expect((await axe(container)).violations).toEqual([]);
+});
+
 test("an open custom action keeps focus when its label or current destination changes", () => {
   const chosen: string[] = [];
   const props = { items, actions, onAction: (id: string) => chosen.push(id) };
-  const { getByRole, rerender } = render(<ArcDock {...props} value="missing" />);
-  expect(getByRole("button", { current: "page" }).getAttribute("aria-label")).toBe("Home");
+  const { getByRole, queryByRole, rerender } = render(<ArcDock {...props} value="missing" />);
+  expect(queryByRole("button", { current: "page" })).toBeNull();
+  expect(queryByRole("link", { current: "page" })).toBeNull();
   const trigger = getByRole("button", { name: "Create" });
   fireEvent.click(trigger);
   const note = getByRole("button", { name: "Note" });
   note.focus();
   rerender(
-    <ArcDock {...props} value="inbox" actions={actions.map((a) => ({ ...a, label: `${a.label}!` }))} />,
+    <ArcDock {...props} value="inbox" actions={actions.map((a) => ({ ...a, label: `${a.label}!` })) as unknown as ArcDockActions} />,
   );
   expect(document.activeElement).toBe(getByRole("button", { name: "Note!" }));
   rerender(
-    <ArcDock {...props} items={items.map((item) => ({ ...item, href: undefined }))} value="inbox" />,
+    <ArcDock {...props} items={items.map((item) => ({ ...item, href: undefined })) as unknown as ArcDockItems} value="inbox" />,
   );
   expect(document.activeElement === note).toBe(true);
   expect(getByRole("button", { name: "Inbox" }).getAttribute("aria-current")).toBe("page");
@@ -154,7 +174,7 @@ test("an open custom action keeps focus when its label or current destination ch
 });
 
 test("incomplete or duplicate slots never expose misleading navigation", () => {
-  const { queryByRole, rerender } = render(<ArcDock items={[]} />);
+  const { queryByRole, rerender } = render(<ArcDock items={[] as unknown as ArcDockItems} />);
   expect(!!queryByRole("navigation")).toBe(false);
   rerender(<ArcDock actions={[actions[0], actions[0], actions[1]]} />);
   expect(!!queryByRole("navigation")).toBe(false);
@@ -210,14 +230,12 @@ test("reordering actions preserves focus by ID and removing one returns focus to
 test("uncontrolled selection follows an item across reorders and forgets removed pages", () => {
   const { getByRole, rerender } = render(<ArcDock items={items} />);
   const current = () => getByRole("button", { current: "page" }).getAttribute("aria-label");
-  rerender(<ArcDock items={[...items].reverse()} />);
+  rerender(<ArcDock items={[...items].reverse() as unknown as ArcDockItems} />);
   expect(current()).toBe("Home");
   fireEvent.click(getByRole("button", { name: "Saved" }));
   rerender(
     <ArcDock
-      items={items.map((item) =>
-        item.id === "saved" ? { ...item, id: "calendar", label: "Calendar" } : item,
-      )}
+      items={[items[0], items[1], { ...items[2], id: "calendar", label: "Calendar" }, items[3]]}
     />,
   );
   expect(current()).toBe("Home");

@@ -107,7 +107,7 @@ export const registry: CategoryEntry[] = [
         description: "A four-button navigation bar with a raised center button that fans out three quick actions.",
         file: "components/motion/arc-dock.tsx",
         badge: "new",
-        launchedAt: "2026-12-27",
+        launchedAt: "2026-12-28",
         keywords: ["bottom navigation", "action menu", "radial dock"],
         credit: contributors.shashank,
       },

@@ -1337,7 +1337,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     faq: [
       {
         question: "How do I connect Arc Dock to a router?",
-        answer: "Give a page an href to render a native link. For controlled navigation, pass the current ID as value and update it from onChange. Use defaultValue for local selection.",
+        answer: "Give each page an href and pass renderLink to render it through your router's Link, such as the Next.js Link component. Without renderLink, a page with an href is a native link. Pass the current page's ID as value. When that page is not in the dock, nothing is selected.",
       },
       {
         question: "How do I use my own pages and actions?",
