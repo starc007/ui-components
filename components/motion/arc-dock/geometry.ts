@@ -17,6 +17,8 @@ export const ORBIT =
   ((2 / 3) * (CONE ** 3 - PLUS ** 3) * Math.sin(THIRD / 2)) / ((CONE ** 2 - PLUS ** 2) * (THIRD / 2));
 /** The sheets turn this far past level, so the last degrees are not a crawl. */
 export const PAST = 0.3;
+/** How far through its turn a sheet meets the bar on the far side. */
+export const EDGE = Math.PI / (Math.PI + PAST);
 export const TABS = [
   { id: "discover" },
   { id: "layers" },

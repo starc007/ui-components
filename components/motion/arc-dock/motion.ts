@@ -1,22 +1,34 @@
 import { Spring } from "@/lib/spring";
-import { ARC, COLLAR, PAST, PLUS, TILE, TOOLS } from "./geometry";
+import { ARC, BAR, COLLAR, DROP, EDGE, ORBIT, PAST, PLUS, THIRD, TILE, TOOLS } from "./geometry";
 import { puppet } from "./icons";
 import { clamp, mix, round } from "./math";
 import { surface } from "./surface";
 
 type Point = { x: number; y: number };
-// The trailing sheets follow the preceding sheet's live position. Short individual
-// responses keep the whole sweep below 300ms and allow reversals at any time.
-const OPEN = 0.075;
-const CLOSE = 0.05;
-const RIPPLE = 0.24;
+
+/** A spring's period in seconds, as the time `Spring.to` takes. */
+const period = (seconds: number) => (seconds * 5.2) / (2 * Math.PI);
+
+// The sweep is slower than a plain menu on purpose: three sheets unfold one after
+// another, and at a menu's speed they blur into one. Tools take taps throughout.
+const OPEN = period(0.56);
+const CLOSE = period(0.32);
+const RIPPLE = 0.7;
+const FILL = period(0.5);
+const DRAIN = period(0.34);
+const FOLLOW = period(0.3);
+const SPIN = { time: period(0.7), damp: 0.58 };
+const NEEDLE = period(0.45);
 
 function bindIcon(element: HTMLElement) {
   const svg = element.querySelector<SVGSVGElement>(":scope > svg[data-icon]");
   return {
+    element,
     pose: svg ? puppet(svg) : null,
     fill: new Spring(0),
     turns: new Spring(0),
+    /** Swinging from a touch, and not only following the cursor. */
+    spinning: false,
     x: new Spring(0),
     y: new Spring(0),
     near: new Spring(0),
@@ -44,6 +56,15 @@ function paintIcon(icon: IconState) {
   drop.style.opacity = (1 - depth).toFixed(3);
 }
 
+/** A tool lies on the last sheet: it turns with it, and is upright when it lands. */
+function ride({ element }: IconState, at: number, radius: number, lag: number) {
+  const angle = at - lag;
+  const x = radius * Math.cos(angle);
+  const y = -radius * Math.sin(angle);
+  element.style.visibility = angle < Math.PI + 0.5 ? "" : "hidden"; // still under the bar
+  element.style.transform = `translate(${round(x)}px, ${round(y)}px) rotate(${lag.toFixed(4)}rad)`;
+}
+
 function aim(icon: IconState, pointer: Point | null, compass: boolean) {
   const rect = pointer && icon.drop?.getBoundingClientRect();
   const unit = rect ? (Math.max(1, rect.width) / TILE) * (30 / 24) : 1;
@@ -51,17 +72,22 @@ function aim(icon: IconState, pointer: Point | null, compass: boolean) {
   const y = rect && pointer ? (pointer.y - rect.top - rect.height / 2) / unit : 0;
   const distance = Math.hypot(x, y);
   const proximity = rect ? clamp(1.5 - distance / 74) : 0;
-  icon.near.to(proximity, 0.14);
+  icon.near.to(proximity, FOLLOW);
   if (proximity) {
-    icon.x.to(x, 0.14);
-    icon.y.to(y, 0.14);
+    icon.x.to(x, FOLLOW);
+    icon.y.to(y, FOLLOW);
   }
   if (!compass) return;
+  const { turns } = icon;
+  if (turns.x === turns.goal && turns.v === 0) icon.spinning = false;
+  // A spin from a touch keeps its bounce while the cursor moves on.
+  const turnTo = (goal: number) =>
+    icon.spinning ? turns.to(goal, SPIN.time, SPIN.damp) : turns.to(goal, NEEDLE);
   // The needle is symmetric. Take the shorter turn and keep still over its center.
-  if (proximity < 0.15) icon.turns.to(Math.round(icon.turns.goal), 0.15);
+  if (proximity < 0.15) turnTo(Math.round(turns.goal));
   else if (distance > 3.5) {
-    const delta = Math.atan2(x, -y) / Math.PI - 0.25 - icon.turns.goal;
-    icon.turns.to(icon.turns.goal + delta - Math.round(delta), 0.15);
+    const delta = Math.atan2(x, -y) / Math.PI - 0.25 - turns.goal;
+    turnTo(turns.goal + delta - Math.round(delta));
   }
 }
 
@@ -88,7 +114,13 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
   let frame = 0;
   let before = 0;
 
+  const turned = (sheet: Spring) => sheet.x * (Math.PI + PAST);
+  /** How far the last sheet still has to turn. Zero once the tools have landed. */
+  const behind = () => turned(sheets[2]) - (Math.PI + PAST);
+
+  /** Opening, each sheet is pulled by the one before it. Closing, the order turns round. */
   function sweep(dt: number) {
+    const was = sheets[2].x;
     let busy = false;
     let target = open ? 1 : 0;
     for (const index of open ? [0, 1, 2] : [2, 1, 0]) {
@@ -98,30 +130,41 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
       target = sheet.x;
     }
     ripple = Math.min(1, ripple + dt / RIPPLE);
-    const turn = sheets.map((sheet) => sheet.x * (Math.PI + PAST));
+    // The last sheet meets the bar, and that sets off the light.
+    if (open && !reduced && was < EDGE && sheets[2].x >= EDGE) ripple = 0;
+    // The highlight waits until the sheet it lies on is there.
+    const covered = hot >= 0 && open && turned(sheets[2]) > Math.PI - TOOLS[hot].at + THIRD / 2;
+    highlight.to(covered ? 1 : 0, period(covered ? 0.34 : 0.26));
+    return busy || ripple < 1;
+  }
+  function paint() {
+    const lag = behind();
     const out = sheets.map((sheet, index) =>
       mix(COLLAR - 8, ARC - 5 * (2 - index), 1 - (1 - clamp(sheet.x / 0.5)) ** 3),
     );
+    for (const icon of icons) paintIcon(icon);
+    tools.forEach((tool, index) => {
+      ride(tool, TOOLS[index].at, (ORBIT * out[2]) / ARC, lag);
+    });
     plus?.setAttribute("transform", `rotate(${round(sheets[1].x * 135)} 12 12)`);
     draw({
-      turn,
+      turn: sheets.map(turned),
       out,
-      angle: angle.x,
+      angle: angle.x - lag,
       amount: highlight.x,
       press: press.x,
       lit: mix(PLUS - 6, ARC + 60, 1 - (1 - ripple) ** 2),
       power: Math.min(1, ripple * 9) * (1 - ripple) ** 0.7,
     });
-    return busy || ripple < 1;
   }
   function tick(now: number) {
     frame = 0;
-    const dt = clamp((now - before) / 1000, 0, 0.05);
+    const dt = clamp((now - before) / 1000, 0, 0.034);
     before = now;
-    let busy = false;
+    let busy = sweep(dt);
     for (const spring of springs) if (spring.step(dt, reduced)) busy = true;
-    for (const icon of icons) paintIcon(icon);
-    if (sweep(dt) || busy) frame = requestAnimationFrame(tick);
+    paint();
+    if (busy) frame = requestAnimationFrame(tick);
   }
   function start() {
     if (frame) return;
@@ -133,12 +176,13 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
     tick(performance.now());
   }
   function touch(icon: IconState) {
-    icon.turns.to(icon.turns.goal + (icon === tabs[0] ? 2 : 1), 0.2, 0.68);
+    icon.spinning = true;
+    icon.turns.to(icon.turns.goal + (icon === tabs[0] ? 2 : 1), SPIN.time, SPIN.damp);
     start();
   }
   return {
     open(to: boolean, calm: boolean) {
-      ripple = to && !open && !calm ? 0 : 1;
+      ripple = 1;
       open = to;
       reduced = calm;
       if (reduced) {
@@ -148,21 +192,33 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
         flush();
       } else start();
     },
+    /**
+     * The tool under a press. While the arc opens, a tool passes over its
+     * neighbors' places, so go by where it is drawn. Where the last sheet has not
+     * reached yet, the press means the tool that will land there.
+     */
+    toolAt(pointer: Point, landing: number) {
+      const rect = dock.getBoundingClientRect();
+      const unit = Math.max(1, rect.width) / BAR.w;
+      const x = (pointer.x - rect.left) / unit - BAR.w / 2;
+      const y = DROP - (pointer.y - rect.top) / unit;
+      const at = Math.atan2(y, x) + behind();
+      return at < 0 ? landing : clamp(2 - Math.floor(at / THIRD), 0, 2);
+    },
     point(index: number, keys = false) {
       if (index >= 0) {
         if (index !== hot && !keys && !reduced) touch(tools[index]);
         const target = TOOLS[index].at;
         if (highlight.x < 0.02) angle.set(target);
-        angle.to(target, 0.13);
+        angle.to(target, FOLLOW);
       }
       hot = index;
-      highlight.to(index < 0 ? 0 : 1, 0.12);
       tools.forEach((tool, i) => {
-        tool.fill.to(i === index ? 1 : 0, 0.16);
+        tool.fill.to(i === index ? 1 : 0, i === index ? FILL : DRAIN);
       });
+      // Tab can reach a tool before the opening sweep has finished.
       if (keys && sheets[2].x < 1) {
         for (const sheet of sheets) sheet.set(1);
-        ripple = 1;
         flush();
       } else start();
     },
@@ -174,7 +230,7 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
       start();
     },
     press(on: boolean) {
-      press.to(on ? 1 : 0, 0.12);
+      press.to(on ? 1 : 0, period(on ? 0.3 : 0.4));
       start();
     },
     hold(index: number, pointer?: Point) {
@@ -187,7 +243,7 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
           y: (pointer.y - rect.top) / scale - TILE / 2,
         };
       }
-      tab.held.to(pointer ? 1 : 0, pointer ? 0.08 : 0.15);
+      tab.held.to(pointer ? 1 : 0, period(pointer ? 0.12 : 0.5));
       start();
     },
     touch(index: number) {
@@ -197,7 +253,7 @@ export function machine(dock: HTMLElement, initiallyOpen: boolean) {
       tabs.forEach((tab, i) => {
         const fill = i === index ? 1 : 0;
         if (now) tab.fill.set(fill);
-        else tab.fill.to(fill, 0.17);
+        else tab.fill.to(fill, fill ? FILL : DRAIN);
       });
       if (now) flush();
       else start();
