@@ -255,9 +255,11 @@ export function MenuPanel({
         maxHeight: placement?.maxHeight,
         visibility: placement ? undefined : "hidden",
       }}
+      // Above popovers (z-[9999]), so a menu inside one opens on top of it, with
+      // submenus one layer higher.
       className={cn(
-        "fixed z-[100] min-w-48 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-2 text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)] outline-none",
-        parent && "z-[101]",
+        "fixed z-[10000] min-w-48 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background p-2 text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)] outline-none",
+        parent && "z-[10001]",
         className,
       )}
     >
