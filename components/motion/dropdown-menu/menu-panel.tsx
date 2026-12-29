@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import { enabledItems, useMenuNavigation } from "@/components/motion/menu/use-menu-navigation";
 import { usePopoverPortalPosition } from "@/components/motion/popover-position";
 import { EASE_OUT } from "@/lib/ease";
+import { focusWhenVisible } from "@/lib/focus-when-visible";
 import { cn } from "@/lib/utils";
 import { type FocusTarget, LevelContext, type LevelContextValue, useRoot } from "./context";
 import { type Align, type Placement, type Point, place, type Side } from "./placement";
@@ -108,16 +109,15 @@ export function MenuPanel({
     const panel = panelRef.current;
     // `present` too: reopening during the exit brings this same panel back.
     if (!placed || !present || !panel || focus === "none") return;
-    if (focus === "panel") {
-      panel.focus({ preventScroll: true });
-      return;
-    }
+    if (focus === "panel") return focusWhenVisible(panel, { preventScroll: true });
     const items = enabledItems(panel);
     const item = focus === "last" ? items[items.length - 1] : items[0];
-    item?.focus({ preventScroll: true });
+    if (!item) return;
+    const stop = focusWhenVisible(item, { preventScroll: true });
     // preventScroll keeps the page still while the panel animates in; scroll
     // only the panel so a last row below its fold is in view.
-    item?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    item.scrollIntoView({ block: "nearest", inline: "nearest" });
+    return stop;
   }, [placed, present, focus, panelRef]);
 
   // A row that keeps the menu open can unmount while focused (a "load more"
