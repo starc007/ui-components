@@ -26,6 +26,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { usePopoverPortalPosition } from "@/components/motion/popover-position";
+import { focusWhenVisible } from "@/lib/focus-when-visible";
+import { focusablesIn } from "@/lib/focusable";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import {
   type HoverGesture,
@@ -229,8 +231,11 @@ interface PopoverContextValue {
   reduce: boolean;
   gooId: string;
   contentId: string;
+  triggerId: string;
   progress: MotionValue<number>;
   fade: MotionValue<number>;
+  /** Whether the last click on the trigger was a keyboard press to open. */
+  keyboardClickRef: React.MutableRefObject<boolean>;
   triggerRef: React.MutableRefObject<HTMLElement | null>;
   contentRef: React.MutableRefObject<HTMLDivElement | null>;
 }
@@ -283,6 +288,8 @@ export function Popover({
   const reduce = useReducedMotion() ?? false;
   const gooId = useId().replace(/:/g, "");
   const contentId = useId();
+  const triggerId = useId();
+  const keyboardClickRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -412,8 +419,10 @@ export function Popover({
       reduce,
       gooId,
       contentId,
+      triggerId,
       progress,
       fade,
+      keyboardClickRef,
       triggerRef,
       contentRef,
     }),
@@ -433,6 +442,7 @@ export function Popover({
       reduce,
       gooId,
       contentId,
+      triggerId,
       progress,
       fade,
     ],
@@ -520,10 +530,17 @@ export function PopoverTrigger({ children }: PopoverTriggerProps) {
             ctx.setOpen(!gesture.state);
           }),
         }
-      : { onClick: compose("onClick", ctx.toggle) };
+      : {
+          onClick: compose<React.MouseEvent>("onClick", (event) => {
+            // Enter and Space arrive as a click with `detail` 0.
+            ctx.keyboardClickRef.current = !ctx.open && event.detail === 0;
+            ctx.toggle();
+          }),
+        };
 
   return cloneElement(child, {
     ...handlers,
+    id: childProps.id ?? ctx.triggerId,
     ref: mergeRefs(childRef, (node: HTMLElement | null) => {
       ctx.triggerRef.current = node;
     }),
@@ -560,7 +577,9 @@ export function PopoverContent({ children, className }: PopoverContentProps) {
     reduce,
     gooId,
     contentId,
+    triggerId,
     progress,
+    keyboardClickRef,
     triggerRef,
     contentRef,
     open,
@@ -635,6 +654,21 @@ export function PopoverContent({ children, className }: PopoverContentProps) {
     if (!open && progress.get() === 0) setClosedAtRest(true);
   }, [open, progress]);
   useMotionValueEvent(progress, "animationComplete", handleAnimationComplete);
+
+  // The panel is portalled to the end of the page, so Tab from the trigger
+  // would skip it. A keyboard open moves focus in: to the first control, or to
+  // the panel when it has none. Focus that has left the trigger stays put.
+  useLayoutEffect(() => {
+    if (!open || !keyboardClickRef.current) return;
+    keyboardClickRef.current = false;
+    const panel = contentRef.current;
+    if (!panel || !triggerRef.current?.contains(document.activeElement)) return;
+    const target = focusablesIn(panel).find(
+      // Skips controls under `display: none`, which can't take focus.
+      (element) => element.checkVisibility?.() ?? true,
+    );
+    return focusWhenVisible(target ?? panel, { preventScroll: true });
+  }, [open, keyboardClickRef, contentRef, triggerRef]);
 
   const hoverHandlers =
     triggerMode === "hover"
@@ -734,15 +768,18 @@ export function PopoverContent({ children, className }: PopoverContentProps) {
             ref={measureRef}
             id={contentId}
             role="dialog"
+            aria-labelledby={triggerId}
+            tabIndex={triggerMode === "click" ? -1 : undefined}
             {...hoverHandlers}
             style={{
               position: "absolute",
               left: geo.panel.x,
               top: geo.panel.y,
+              borderRadius: panelRadius,
               transformOrigin: `${ALIGN_ORIGIN[align]} ${side === "bottom" ? "top" : "bottom"}`,
             }}
             className={cn(
-              "w-max max-w-[min(92vw,20rem)] p-4 text-popover-foreground outline-none",
+              "w-max max-w-[min(92vw,20rem)] p-4 text-popover-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               className,
             )}
           >
