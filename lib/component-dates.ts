@@ -154,7 +154,7 @@ const COMPONENT_DATES = {
   "motion/volvelle": { publishedAt: "2026-12-26", updatedAt: "2026-12-26" },
   "motion/dock": { publishedAt: "2026-05-17", updatedAt: "2026-10-18" },
   "motion/tooltip": { publishedAt: "2026-05-17", updatedAt: "2026-12-29" },
-  "motion/context-menu": { publishedAt: "2026-07-27", updatedAt: "2026-11-30" },
+  "motion/context-menu": { publishedAt: "2026-07-27", updatedAt: "2026-12-29" },
   "motion/popover": { publishedAt: "2026-07-07", updatedAt: "2026-12-24" },
   "motion/morphing-modal": { publishedAt: "2026-05-17", updatedAt: "2026-11-30" },
   "motion/center-morph-modal": {
