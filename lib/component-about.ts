@@ -1461,7 +1461,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A popover must open from inside a scroll container or card with overflow hidden without being cut off.",
     ],
     accessibility:
-      "The trigger receives aria-haspopup, aria-expanded and aria-controls, and the panel has the dialog role. Escape and a pointer press outside close it, and if focus was inside the panel when it closes, focus returns to the trigger. The closed Gooey panel is inert, and with the hover trigger it also opens on keyboard focus and toggles on tap. With reduced motion enabled, the Gooey variant drops its goo morph for a short fade, and the Morph variant replaces its clip reveal with a short fade.",
+      "The trigger receives aria-haspopup, aria-expanded and aria-controls, and the panel has the dialog role, named by the trigger. Opening a click popover with Enter or Space moves focus into the panel; a pointer open leaves it on the trigger. Escape and a pointer press outside close it, and if focus was inside the panel when it closes, focus returns to the trigger. The closed Gooey panel is inert, and with the hover trigger it also opens on keyboard focus and toggles on tap. With reduced motion enabled, the Gooey variant drops its goo morph for a short fade, and the Morph variant replaces its clip reveal with a short fade.",
     faq: [
       {
         question: "How do I make an animated popover in React?",
