@@ -205,6 +205,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Compact React navigation rail whose ticks form a pyramid around the hovered item and reveal a floating preview card. Vertical or horizontal, free source.",
   },
+  "arc-dock": {
+    title: "Arc Dock Bottom Navigation for React",
+    description:
+      "A React bottom navigation bar with four destinations, animated SVG icons and a center button that opens three quick actions. Includes keyboard controls.",
+  },
   volvelle: {
     title: "Volvelle Radial Menu for React",
     description:

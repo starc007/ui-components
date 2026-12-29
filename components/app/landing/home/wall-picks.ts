@@ -2,7 +2,7 @@ import { componentPath } from "@/lib/component-paths";
 import type { CategoryEntry } from "@/lib/registry";
 import { variantCopy } from "@/lib/variant-copy";
 import { variantPath } from "@/lib/variant-pages";
-import { newEntries } from "./landing-data";
+import { latestLaunches } from "./landing-data";
 
 /** How a tile is played with; the wall's filter chips. */
 export const WALL_TAGS = ["hover", "press", "drag", "type", "loading", "sound"] as const;
@@ -45,12 +45,20 @@ const PICKS: WallPick[] = [
   { category: "motion", slug: "bookshelf", tags: ["press", "sound"], rows: 3 },
 ];
 
+/** Launches that lead the wall: one full row on a wide screen. */
+const LEAD_COUNT = 3;
+/** Launches under the New filter. */
+const NEW_COUNT = 9;
+
 export type WallTile = {
   key: string;
   name: string;
   href: string;
   previewKey: string;
+  /** Among the latest launches, so the New filter shows it. */
   isNew: boolean;
+  /** Shown under the New filter only, not in the full wall. */
+  newOnly: boolean;
   launchedAt: string | null;
   tags: WallTag[];
   rows: 2 | 3;
@@ -58,32 +66,31 @@ export type WallTile = {
 };
 
 /**
- * The wall's tiles: the newest launches first, so a just-shipped component
- * leads, then the picks.
+ * The wall's tiles: a first row of the newest launches, so a just-shipped
+ * component leads, then the picks, then the launches only the New filter shows.
  */
 export function wallTiles(source: CategoryEntry[]): WallTile[] {
-  const tiles: WallTile[] = [];
-  const seen = new Set<string>();
-
-  for (const entry of newEntries(source).slice(0, 2)) {
+  const launches = latestLaunches(source, NEW_COUNT).map((launch, index): WallTile => {
     const pick = PICKS.find(
-      (candidate) => candidate.category === entry.category && candidate.slug === entry.component.slug,
+      (candidate) => candidate.category === launch.category && candidate.slug === launch.slug,
     );
-    const key = `${entry.category}/${entry.component.slug}`;
-    seen.add(key);
-    tiles.push({
-      key,
-      name: entry.component.name,
-      href: componentPath(entry.category, entry.component.slug),
-      previewKey:
-        entry.previewKey ?? entry.component.examples?.[0]?.previewKey ?? `${entry.category}/${entry.component.slug}`,
+    const lead = index < LEAD_COUNT;
+    return {
+      key: `${launch.category}/${launch.slug}`,
+      name: launch.name,
+      href: componentPath(launch.category, launch.slug),
+      previewKey: launch.previewKey,
       isNew: true,
-      launchedAt: entry.component.launchedAt ?? null,
+      newOnly: !lead && !pick,
+      launchedAt: launch.launchedAt,
       tags: pick?.tags ?? [],
-      rows: pick?.rows ?? 3,
-      small: pick?.small ?? false,
-    });
-  }
+      // One height, so the first row and the New filter keep even rows.
+      rows: lead || !pick ? 3 : pick.rows,
+      small: pick?.small ?? launch.category === "micro-interactions",
+    };
+  });
+  const tiles = launches.filter((tile) => !tile.newOnly);
+  const seen = new Set(tiles.map((tile) => tile.key));
 
   for (const pick of PICKS) {
     const key = `${pick.category}/${pick.slug}`;
@@ -104,6 +111,7 @@ export function wallTiles(source: CategoryEntry[]): WallTile[] {
         : componentPath(pick.category, component.slug),
       previewKey: example?.previewKey ?? `${pick.category}/${component.slug}`,
       isNew: false,
+      newOnly: false,
       launchedAt: null,
       tags: pick.tags,
       rows: pick.rows,
@@ -111,5 +119,5 @@ export function wallTiles(source: CategoryEntry[]): WallTile[] {
     });
   }
 
-  return tiles;
+  return [...tiles, ...launches.filter((tile) => tile.newOnly)];
 }

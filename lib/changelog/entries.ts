@@ -36,7 +36,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         "type": "new",
-        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck, a Liquid Action Menu, a Split-Flap board, a Particle Morph for words and icons, a drag-to-filter Dot Histogram and Volvelle, a radial menu with a second ring of actions, plus slash commands in Prompt Input.",
+        "text": "Voice Note, Context Meter, Wave Reveal, an animated QR Code, a Flight Seat Map, a Swipe Deck, a Liquid Action Menu, a Split-Flap board, a Particle Morph for words and icons, a drag-to-filter Dot Histogram, Arc Dock for bottom navigation and Volvelle, a radial menu with a second ring of actions, plus slash commands in Prompt Input.",
         "component": "voice-note"
       },
       {
