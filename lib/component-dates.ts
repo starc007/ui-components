@@ -276,7 +276,7 @@ const COMPONENT_DATES = {
   "blocks/file-upload": { publishedAt: "2026-06-18", updatedAt: "2026-12-29" },
   "blocks/prediction-market": { publishedAt: "2026-06-18", updatedAt: "2026-12-29" },
   "blocks/wallet-card": { publishedAt: "2026-07-03", updatedAt: "2026-12-24" },
-  "blocks/otp-input": { publishedAt: "2026-06-13", updatedAt: "2026-11-24" },
+  "blocks/otp-input": { publishedAt: "2026-06-13", updatedAt: "2026-12-30" },
   "blocks/signup-form": { publishedAt: "2026-08-08", updatedAt: "2026-12-24" },
   "blocks/bloom-menu": { publishedAt: "2026-06-26", updatedAt: "2026-11-30" },
   "blocks/liquid-action-menu": { publishedAt: "2026-12-17", updatedAt: "2026-12-24" },

@@ -3624,7 +3624,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A payment or account change needs a confirmation code before it continues.",
     ],
     accessibility:
-      "One real input with inputMode numeric and autoComplete one-time-code sits over the slots, so mobile keyboards show digits and SMS codes can autofill. It has an aria-label (\"One-time passcode\" by default) and sets aria-invalid when status is error. Digits fill the active slot, Backspace and Delete clear, Arrow Left, Arrow Right, Home and End move between slots, and each change is announced through a polite live region (masked codes say \"Filled\" instead of the digit), along with hint, error and success messages. With reduced motion enabled, the shake is skipped and states change with fades only.",
+      "One real input with inputMode numeric and autoComplete one-time-code sits over the slots, so mobile keyboards show digits and SMS codes can autofill. It has an aria-label (\"One-time passcode\" by default) and sets aria-invalid when status is error. Digits fill the active slot, Backspace and Delete clear, Arrow Left, Arrow Right, Home and End move between slots, and each change is announced through a polite live region (masked codes say \"Filled\" instead of the digit), along with hint, error and success messages. With reduced motion enabled, the shake is skipped and states change with fades only. In forced colors mode, such as Windows High Contrast, the caret in the active slot uses the system text color, so the active slot stays visible.",
     faq: [
       {
         question: "How do I make an OTP input in React?",
