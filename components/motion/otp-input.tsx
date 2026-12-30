@@ -306,8 +306,13 @@ export function OTPInput({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           // Transparent overlay owns focus, the soft keyboard, paste and autofill;
-          // the slots below are purely presentational.
-          className="absolute inset-0 z-20 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none disabled:cursor-not-allowed"
+          // the slots below are purely presentational. It stays at full opacity:
+          // iOS shows no paste menu on an input under 1% opacity. Browsers paint
+          // their own background on an autofilled input, so only then it fades
+          // to 2%, still above that limit. Forced colors would paint its caret,
+          // so it opts out of them. No border or ring, so form styles in the
+          // app (such as @tailwindcss/forms) do not show over the slots.
+          className="absolute inset-0 z-20 h-full w-full cursor-text bg-transparent text-transparent caret-transparent border-0 outline-none ring-0 forced-color-adjust-none autofill:opacity-2 disabled:cursor-not-allowed"
         />
 
         <div ref={slotsRef} className="flex items-center gap-2">
