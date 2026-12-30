@@ -116,11 +116,15 @@ export function OTPInput({
   }, [joined]);
 
   // Pull in external value changes; skip when the parent is just echoing our own
-  // onChange, so internal holes survive the controlled round-trip.
+  // onChange, so internal holes survive the controlled round-trip. A parent that
+  // clears the code (say, after a rejected one) also sends the cursor back to the
+  // first slot, so the next paste fills from the start.
   useEffect(() => {
     if (!controlled) return;
     const incoming = sanitize(controlledValue, length);
-    if (incoming !== joinedRef.current) setSlots(toSlots(incoming, length));
+    if (incoming === joinedRef.current) return;
+    setSlots(toSlots(incoming, length));
+    if (!incoming) setActive(0);
   }, [controlled, controlledValue, length]);
 
   const commit = (next: string[]) => {
