@@ -383,6 +383,46 @@ describe("form field names", () => {
     );
     expect((await audit(container)).violations).toEqual([]);
   });
+
+  test("OTP input keeps focus when disabled while focused", async () => {
+    const onComplete = mock(() => {});
+    const { container, getByRole, rerender } = render(
+      <OTPInput length={4} onComplete={onComplete} />,
+    );
+    const input = getByRole("textbox", {
+      name: "One-time passcode",
+    }) as HTMLInputElement;
+    act(() => input.focus());
+    rerender(<OTPInput length={4} onComplete={onComplete} disabled />);
+    // Natively disabling a focused input would drop focus to the page.
+    expect(input.disabled).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute("aria-disabled")).toBe("true");
+    expect(container.querySelector('[data-active="true"]')).toBeNull();
+    fireEvent.keyDown(input, { key: "7" });
+    // Enter must not submit a form around a field that is announced disabled.
+    expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
+    fireEvent.change(input, { target: { value: "1234" } });
+    expect(container.textContent).not.toContain("1 of 4 digits entered");
+    expect(onComplete).not.toHaveBeenCalled();
+    expect((await audit(container)).violations).toEqual([]);
+    act(() => input.blur());
+    expect(input.disabled).toBe(true);
+  });
+
+  test("OTP input gives up focus when it stays disabled after success", async () => {
+    const { container, getByRole, rerender } = render(<OTPInput length={4} />);
+    const input = getByRole("textbox", {
+      name: "One-time passcode",
+    }) as HTMLInputElement;
+    act(() => input.focus());
+    rerender(<OTPInput length={4} disabled />);
+    expect(input.disabled).toBe(false);
+    // The code was accepted: nothing left to type, so the phone keyboard can close.
+    rerender(<OTPInput length={4} disabled status="success" />);
+    expect(input.disabled).toBe(true);
+    expect((await audit(container)).violations).toEqual([]);
+  });
 });
 
 describe("tabs keyboard", () => {

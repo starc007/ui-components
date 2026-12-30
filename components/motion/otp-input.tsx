@@ -51,7 +51,7 @@ export interface OTPInputProps {
   status?: OTPStatus;
   /** Render dots instead of the typed digits. */
   mask?: boolean;
-  /** Block typing and dim the slots. Default: false */
+  /** Block typing and dim the slots. A field that has focus keeps it, ignoring input, until focus moves away or status is "success". Default: false */
   disabled?: boolean;
   /** Focus the input on mount. Default: false */
   autoFocus?: boolean;
@@ -186,7 +186,12 @@ export function OTPInput({
   // reliably blocks native insertion (unlike beforeinput in React), so the hidden
   // input never accumulates a competing string and slot holes survive.
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (disabled || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (disabled) {
+      // A field disabled while focused keeps focus; stop Enter submitting its form mid-check.
+      if (e.key === "Enter") e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (/^[0-9]$/.test(k)) {
       e.preventDefault();
@@ -240,6 +245,8 @@ export function OTPInput({
   // Keystrokes go through onKeyDown and paste through onPaste, so only autofill
   // reaches here - spread it across the slots from the start.
   const onChangeNative = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // A disabled field that still holds focus drops typed or pasted text here.
+    if (disabled) return;
     const digits = sanitize(e.target.value, length);
     if (!digits) return;
     commit(toSlots(digits, length));
@@ -257,7 +264,7 @@ export function OTPInput({
   }, [status, reduce]);
 
   const showSuccess = status === "success";
-  const activeIndex = focused ? active : -1;
+  const activeIndex = focused && !disabled ? active : -1;
   const message = showSuccess
     ? successMessage
     : status === "error"
@@ -294,7 +301,12 @@ export function OTPInput({
           autoComplete="one-time-code"
           // biome-ignore lint/a11y/noAutofocus: opt-in via prop for OTP-first screens.
           autoFocus={autoFocus}
-          disabled={disabled}
+          // Turning disabled on while the field is focused would drop focus to
+          // the page (and close the iOS keyboard). It stays focused but ignores
+          // input, and becomes natively disabled once it loses focus. Success
+          // ends the hold, so the keyboard does not cover the success state.
+          disabled={disabled && (!focused || showSuccess)}
+          aria-disabled={disabled || undefined}
           aria-label={ariaLabel}
           aria-invalid={status === "error"}
           // Kept empty on purpose - our state owns the digits, native holds none.
@@ -307,7 +319,7 @@ export function OTPInput({
           onBlur={() => setFocused(false)}
           // Transparent overlay owns focus, the soft keyboard, paste and autofill;
           // the slots below are purely presentational.
-          className="absolute inset-0 z-20 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none disabled:cursor-not-allowed"
+          className="absolute inset-0 z-20 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
         />
 
         <div ref={slotsRef} className="flex items-center gap-2">
