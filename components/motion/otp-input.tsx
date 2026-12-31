@@ -335,7 +335,9 @@ export function OTPInput({
                 )}
               >
                 {/* Blinking caret marks the active slot - centered when empty,
-                    trailing the digit when the slot is already filled. */}
+                    trailing the digit when the slot is already filled. Forced
+                    colors repaint author backgrounds in the page color, so the
+                    caret takes the system text color there to stay visible. */}
                 {isActive && !showSuccess ? (
                   <motion.span
                     aria-hidden
@@ -346,7 +348,7 @@ export function OTPInput({
                         : { duration: 1, repeat: Number.POSITIVE_INFINITY, ease: "linear" }
                     }
                     className={cn(
-                      "pointer-events-none absolute top-1/2 h-6 w-px -translate-y-1/2 bg-foreground",
+                      "pointer-events-none absolute top-1/2 h-6 w-px -translate-y-1/2 bg-foreground forced-colors:bg-[CanvasText]",
                       char ? "right-3" : "left-1/2 -translate-x-1/2",
                     )}
                   />
