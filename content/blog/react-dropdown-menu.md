@@ -5,6 +5,8 @@ publishedAt: 2026-12-31
 tags: react, framermotion, accessibility, tailwindcss
 product: beui
 draft: false
+devto: https://dev.to/saurra3h/react-dropdown-menu-with-animation-and-keyboard-support-3lm
+medium: https://saurra3h.medium.com/react-dropdown-menu-with-animation-and-keyboard-support-21f569e7c221
 ---
 
 A react dropdown menu looks like ten lines of code. A button, a box, some links.
