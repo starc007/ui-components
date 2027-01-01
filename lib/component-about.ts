@@ -3871,7 +3871,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "receipt-printer": {
     overview:
-      "Receipt Printer is a React component for the moment after a payment. Set printed and a receipt feeds down out of the slot and hangs there. The paper is a chain of thin slices with weight, stiffness and a curl at the end, so it bends and sways, and a pointer passing over it stirs it. Pull it and it goes taut, then rips from one side to the other. Stop halfway and it dangles from the last corner. Once it is loose it follows your hand, and it flutters down when you let go. Its space is always reserved, so the page does not move.",
+      "Receipt Printer is a React component for the moment after a payment. Set printed and the roll turns, a light sweeps the slot and a receipt feeds down and hangs there. Give it a stamp, such as Paid, and it thumps onto the paper at the end. The paper is a chain of thin slices with weight, stiffness and a curl at the end, so it bends and sways, and a pointer passing over it stirs it. Pull it and it goes taut and tugs the printer, then rips from one side to the other and throws off bits of paper. Stop halfway and it dangles from the last corner. Once it is loose it follows your hand, and it flutters down when you let go. Its space is always reserved, so the page does not move. An empty printer rests near the middle of that space and rises as the paper comes out.",
     useWhen: [
       "A checkout or booking ends and the confirmation should feel like something you receive.",
       "An agent or a job finishes and its run summary should come out as a printout.",
@@ -3888,12 +3888,12 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       {
         question: "What can go on the receipt?",
         answer:
-          "Any static content: text, rules, a logo or a QR code. It is drawn once per slice so it can bend, so links, inputs and animations do not belong on it. ReceiptRow sets a label and a value on one line, and ReceiptRule draws a dashed rule. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
+          "Any static content: text, rules, a logo or a QR code. It is drawn once per slice so it can bend, so links, inputs and animations do not belong on it. ReceiptRow sets a label and a value on one line, ReceiptRule draws a dashed rule, and ReceiptBarcode draws decorative bars that do not scan. stamp takes a short word. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
       },
       {
         question: "Can I change the speed and sound?",
         answer:
-          "duration sets about how many seconds printing takes, 2.2 by default. sound adds a soft feed noise and a rip, off by default, and SoundProvider sets the volume or mutes it.",
+          "duration sets about how many seconds printing takes, 2.2 by default. sound adds a soft feed noise, a stamp thump and a rip, off by default, and SoundProvider sets the volume or mutes it.",
       },
     ],
   },

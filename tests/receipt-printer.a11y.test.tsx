@@ -1,16 +1,17 @@
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { axe } from "jest-axe";
-import { ReceiptPrinter, ReceiptRow, ReceiptRule } from "@/components/motion/receipt-printer";
+import { ReceiptBarcode, ReceiptPrinter,ReceiptRow, ReceiptRule } from "@/components/motion/receipt-printer";
 
 afterEach(cleanup);
 
 test("receipt printer names the receipt and offers a button to tear it off", async () => {
   const { container, getByRole } = render(
-    <ReceiptPrinter printed>
+    <ReceiptPrinter printed stamp="Paid">
       <ReceiptRow label="Flat white" value="$4.50" />
       <ReceiptRule />
       <ReceiptRow label="Total" value="$4.50" />
+      <ReceiptBarcode value="0142" />
     </ReceiptPrinter>,
   );
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   type CSSProperties,
   memo,
@@ -11,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { EASE_OUT, SPRING_SWAP } from "@/lib/ease";
 import { useHydratedReducedMotion } from "@/lib/hooks/use-hydrated";
 import { useMessages } from "@/lib/i18n";
 import { PaperStrip, SLICE, TAIL } from "@/lib/paper-strip";
@@ -42,9 +44,11 @@ export interface ReceiptPrinterProps {
   onPrinted?: () => void;
   /** The receipt, as static content. It is drawn in slices so it can bend, so links and inputs inside it do not work. */
   children: ReactNode;
+  /** A short word stamped across the receipt once it is out, such as "Paid". Leave it out for no stamp. */
+  stamp?: ReactNode;
   /** About how long printing takes, in seconds. Default: 2.2 */
   duration?: number;
-  /** Plays a soft feed sound while printing and a rip on tearing. Default: false */
+  /** Plays a soft feed sound while printing, a thump for the stamp and a rip on tearing. Default: false */
   sound?: boolean;
   /** Translated strings, merged over the English defaults. */
   labels?: Partial<ReceiptPrinterMessages>;
@@ -63,10 +67,19 @@ export interface ReceiptRowProps {
   className?: string;
 }
 
+export interface ReceiptBarcodeProps {
+  /** Printed under the bars, which are drawn from it. Decorative, so it does not scan. */
+  value: string;
+  /** Classes merged onto the barcode. */
+  className?: string;
+}
+
 type Phase = "idle" | "printing" | "ready" | "retracting" | "torn";
 
 /** Feeding back in, in seconds. */
 const RETRACT = 0.55;
+/** Blank paper left showing while the printer is empty, in px. */
+const TIP = 13;
 /** The feed eases in and out once per this much paper, like a printer laying down lines. */
 const LINE = 26;
 /** How deep that rhythm goes, 0 to 1. */
@@ -75,12 +88,25 @@ const RHYTHM = 0.6;
 const REDUCED = 200;
 /** Seconds the button's own pull takes before it lets go. */
 const AUTO_PULL = 0.46;
+/** Seconds after printing that the stamp comes down, and that it takes to land. */
+const STAMP_AT = 0.3;
+const STAMP_FALL = 0.14;
+/** An empty printer sits this far down its space, in percent of it, and rises as the paper comes out, so the whole stays centered. */
+const REST_LOW = 35;
+/** The body on its feet: a stiff spring that lets jolts and tugs show. */
+const BODY_SPRING = 420;
+const BODY_DAMPING = 17;
 /** Viewer distance, in px. Close enough that the curl reads as depth. */
 const DEPTH = 900;
 /** How far each slice runs on under the next, in px. Covers the widest gap a sideways bend opens. */
 const OVERLAP = 5;
 const TEETH = 30;
 const TOOTH = 4;
+const BARS = 12;
+const BAR_OFF = 0.2;
+/** Lines on the paper roll, in px apart. They show it turning. */
+const ROLL_LINE = 7;
+const SCRAPS = 18;
 
 const feedSound = defineSound({
   name: "Receipt feed",
@@ -100,6 +126,17 @@ const ripSound = defineSound({
   build: (v) => {
     v.noise({ freq: 2600, to: 4800, q: 0.7, attack: 0.006, decay: 0.09, gain: 0.45 });
     for (let i = 0; i < 4; i++) v.click({ freq: 3200 + i * 420, q: 1.5, at: i * 0.014, decay: 0.006, gain: 0.3 });
+  },
+});
+
+const stampSound = defineSound({
+  name: "Receipt stamp",
+  duration: 0.16,
+  vary: 0.04,
+  room: 0.1,
+  build: (v) => {
+    v.tone({ freq: 170, to: 75, decay: 0.11, gain: 0.7 });
+    v.noise({ freq: 700, to: 300, q: 0.8, decay: 0.04, gain: 0.4 });
   },
 });
 
@@ -141,17 +178,55 @@ export function ReceiptRule({ className }: { className?: string }) {
   return <div aria-hidden="true" className={cn("border-border border-t border-dashed", className)} />;
 }
 
+/** Bars and the number under them, for the foot of a receipt. */
+export function ReceiptBarcode({ value, className }: ReceiptBarcodeProps) {
+  // One gradient rather than an element per bar, since the receipt is drawn once per slice.
+  const stops: string[] = [];
+  let at = 0;
+  for (const [i, char] of Array.from(value.repeat(Math.ceil(26 / Math.max(1, value.length)))).slice(0, 26).entries()) {
+    const code = char.charCodeAt(0) * 7 + i * 13;
+    const bar = 1 + (code % 3);
+    const gap = 1 + ((code >> 2) % 3);
+    stops.push(`currentColor ${at}px ${at + bar}px`, `transparent ${at + bar}px ${at + bar + gap}px`);
+    at += bar + gap;
+  }
+  return (
+    <div className={cn("flex flex-col items-center gap-1", className)}>
+      <div aria-hidden="true" className="h-9" style={{ width: at, background: `linear-gradient(90deg, ${stops.join(", ")})` }} />
+      <span className="text-[10px] text-muted-foreground leading-4 tracking-[0.2em]">{value}</span>
+    </div>
+  );
+}
+
 const sheetClass = (className?: string) =>
-  cn("flex flex-col gap-1.5 px-5 pt-9 pb-7 font-mono text-xs leading-5", className);
+  cn("flex flex-col gap-1.5 px-5 pt-8 pb-6 font-mono text-xs leading-5", className);
+
+/** Lands when an ancestor `group/paper` gets `data-stamped`. Every slice holds a copy, and they all land together. */
+function Stamp({ children }: { children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "absolute top-[40%] left-1/2 -ml-12 w-28 -rotate-12 rounded-lg border-[3px] border-current p-[3px] text-center font-bold font-sans text-xl uppercase leading-none tracking-widest",
+        "scale-[2.4] opacity-0 group-data-[stamped]/paper:scale-100 group-data-[stamped]/paper:opacity-80",
+        "motion-safe:group-data-[stamped]/paper:transition-[scale,opacity] motion-reduce:scale-100",
+      )}
+      style={{ color: "#c43d2b", transitionDuration: `${STAMP_FALL * 1000}ms`, transitionTimingFunction: "ease-in" }}
+    >
+      <span className="block rounded-[4px] border border-current py-1.5 pl-[0.1em]">{children}</span>
+    </span>
+  );
+}
 
 /** The same receipt once per slice, each showing its own 12px. Memoized, so printing never re-renders it. */
 const Slices = memo(function Slices({
   count,
   className,
+  stamp,
   children,
 }: {
   count: number;
   className?: string;
+  stamp?: ReactNode;
   children: ReactNode;
 }) {
   return Array.from({ length: count }, (_, i) => (
@@ -170,6 +245,7 @@ const Slices = memo(function Slices({
         style={{ ...PAPER_INK, top: -i * SLICE, height: count * SLICE }}
       >
         {children}
+        {stamp ? <Stamp>{stamp}</Stamp> : null}
       </div>
       {/* Shade at the slice's two edges, blended between them, so the bend looks round. */}
       <div className="absolute inset-0 opacity-0" style={{ background: `linear-gradient(#000, transparent ${SLICE}px)` }} />
@@ -181,11 +257,37 @@ const Slices = memo(function Slices({
 /** Shade for a tilt, lit from slightly below the viewer. */
 const shade = (tilt: number) => Math.max(0.03, Math.min(0.5, 0.035 + 0.13 * tilt + 0.3 * (1 - Math.cos(tilt))));
 
+/** A bit of paper knocked loose by the rip. */
+interface Scrap {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  turn: number;
+  spin: number;
+  age: number;
+}
+
+/** A value on a spring, stepped by hand. */
+interface Sprung {
+  at: number;
+  speed: number;
+}
+
+const settle = (value: Sprung, to: number, stiff: number, damp: number, delta: number) => {
+  // Halved, so a slow frame cannot throw the spring off.
+  for (let i = 0; i < 4; i++) {
+    value.speed += (stiff * (to - value.at) - damp * value.speed) * (delta / 4);
+    value.at += value.speed * (delta / 4);
+  }
+  return Math.abs(to - value.at) > 0.02 || Math.abs(value.speed) > 0.05;
+};
+
 /**
  * A small printer with a receipt that behaves like paper. It feeds out and
  * hangs from the slot, curls at the end and sways. Pull it and it goes taut,
- * rips from one side to the other, and flutters down when you let go. Its
- * space is always reserved, so nothing around it moves.
+ * tugs the printer, rips from one side to the other, and flutters down when
+ * you let go. Its space is always reserved, so nothing around it moves.
  */
 export function ReceiptPrinter({
   printed,
@@ -193,6 +295,7 @@ export function ReceiptPrinter({
   onTear,
   onPrinted,
   children,
+  stamp,
   duration = 2.2,
   sound = false,
   labels,
@@ -200,9 +303,11 @@ export function ReceiptPrinter({
   paperClassName,
 }: ReceiptPrinterProps) {
   const t = useMessages("ReceiptPrinter", receiptPrinterMessages, labels);
+  const reduce = useReducedMotion() ?? false;
   const still = useHydratedReducedMotion();
   const playFeed = useSound(feedSound, { enabled: sound, volume: 0.5 });
   const playRip = useSound(ripSound, { enabled: sound });
+  const playStamp = useSound(stampSound, { enabled: sound });
 
   const [phase, setPhase] = useState<Phase>(printed ? "ready" : "idle");
   const phaseRef = useRef(phase);
@@ -210,27 +315,39 @@ export function ReceiptPrinter({
     phaseRef.current = next;
     setPhase(next);
   }, []);
+  const [stamped, setStamped] = useState(printed);
   const [count, setCount] = useState(0);
+  const [startsLow] = useState(!printed);
   const bends = count > 0 && !still;
 
+  const groupRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const scrapsRef = useRef<HTMLDivElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
+  const rollRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+
   const paper = useRef<PaperStrip | null>(null);
+  const body = useRef({ y: { at: 0, speed: 0 }, lean: { at: 0, speed: 0 }, low: { at: printed ? 0 : 1, speed: 0 } });
+  const scraps = useRef<Scrap[]>([]);
   const frame = useRef(0);
   const last = useRef(0);
   const clock = useRef(0);
   const from = useRef(0);
   const heard = useRef(0);
+  /** 0 waiting, 1 coming down, 2 landed. */
+  const stamping = useRef(printed ? 2 : 0);
   const auto = useRef<number | null>(null);
   /** Asked to print while the last receipt was still falling. */
   const again = useRef(false);
 
-  const live = useRef({ onTear, onPrinted, duration });
+  const live = useRef({ onTear, onPrinted, duration, hasStamp: Boolean(stamp) });
   useLayoutEffect(() => {
-    live.current = { onTear, onPrinted, duration };
+    live.current = { onTear, onPrinted, duration, hasStamp: Boolean(stamp) };
   });
 
   const draw = useCallback(() => {
@@ -267,6 +384,33 @@ export function ReceiptPrinter({
     const lift = 4 + p.freed * 6;
     shadow.style.opacity = String(p.opacity * (1 - p.freed * 0.35));
     shadow.style.transform = `translate(${p.offsetX + p.x[0] + lift * 0.5}px, ${p.offsetY + top + lift}px) rotate(${p.turn[end] * 0.8 + p.hinge}rad) scaleY(${reach / (p.count * SLICE)})`;
+
+    const { y, lean, low } = body.current;
+    if (groupRef.current) {
+      groupRef.current.style.translate = `0 ${low.at * REST_LOW}%`;
+      groupRef.current.style.transform = `translateY(${y.at}px) rotate(${lean.at}deg)`;
+    }
+    if (rollRef.current) rollRef.current.style.transform = `translateY(${held ? p.out % ROLL_LINE : 0}px)`;
+    const done = held ? (p.out - TIP) / (p.length - TIP) : 0;
+    const bars = barsRef.current;
+    for (let i = 0; bars && i < BARS; i++) {
+      const lit = Math.max(0, Math.min(1, done * BARS - i));
+      (bars.children[i] as HTMLElement).style.opacity = String(BAR_OFF + (1 - BAR_OFF) * lit);
+    }
+    // The print head crosses the paper once per line, there and back.
+    const head = `translateX(${(0.5 - 0.5 * Math.cos((p.out / LINE) * Math.PI)) * 200}%)`;
+    if (headRef.current) headRef.current.style.transform = head;
+    if (glowRef.current) glowRef.current.style.transform = head;
+
+    const bits = scrapsRef.current;
+    for (let i = 0; bits && i < SCRAPS; i++) {
+      const bit = bits.children[i] as HTMLElement;
+      const scrap = scraps.current[i];
+      bit.style.opacity = scrap ? String(Math.max(0, Math.min(1, (0.75 - scrap.age) * 4))) : "0";
+      if (scrap) {
+        bit.style.transform = `translate(${scrap.x}px, ${scrap.y}px) rotate(${scrap.turn}rad) rotateX(${scrap.turn * 1.7}rad)`;
+      }
+    }
   }, []);
 
   const start = useRef<() => void>(() => {});
@@ -281,19 +425,20 @@ export function ReceiptPrinter({
       again.current = true;
       return;
     }
-    const old = paper.current;
-    if (old && phaseRef.current !== "retracting") paper.current = new PaperStrip(old.count, old.width);
     clock.current = 0;
-    heard.current = 0;
+    heard.current = Math.floor((paper.current?.out ?? 0) / LINE);
+    stamping.current = 0;
+    setStamped(false);
     auto.current = null;
     go("printing");
     wake();
   }, [go, wake]);
 
-  const finish = () => {
+  /** Back to an empty printer, with a fresh end of paper on its way out. */
+  const empty = () => {
     const old = paper.current;
     if (old) paper.current = new PaperStrip(old.count, old.width);
-    draw();
+    setStamped(false);
     go("idle");
     if (!again.current) return;
     again.current = false;
@@ -310,11 +455,12 @@ export function ReceiptPrinter({
       last.current = now;
       clock.current += delta;
       let busy = false;
+      const { y, lean, low } = body.current;
 
       if (phaseRef.current === "printing") {
         busy = true;
         // Mean speed of the rhythm below is this times sqrt(1 - RHYTHM²), and the soft start and stop cost a bit more.
-        const pace = p.length / Math.max(0.2, live.current.duration) / Math.sqrt(1 - RHYTHM * RHYTHM) * 1.15;
+        const pace = (p.length / Math.max(0.2, live.current.duration) / Math.sqrt(1 - RHYTHM * RHYTHM)) * 1.15;
         const ease = Math.min(1, 0.25 + clock.current * 5, 0.1 + (p.length - p.out) / 26);
         const speed = pace * ease * (1 - RHYTHM * Math.sin((p.out / LINE) * Math.PI * 2));
         p.out = Math.min(p.length, p.out + speed * delta);
@@ -322,21 +468,40 @@ export function ReceiptPrinter({
         if (line > heard.current) {
           heard.current = line;
           playFeed();
-          // Each line nudges the sheet, which is what keeps it alive while it prints.
+          // Each line nudges the sheet and the printer, which is what keeps both alive.
           p.puff(p.count - 1 - Math.floor(p.out / SLICE / 2), line % 2 ? 0.5 : -0.35);
+          y.speed += 26;
+          lean.speed += line % 2 ? 5 : -5;
         }
         if (p.length - p.out < 0.3) {
           p.out = p.length;
+          clock.current = 0;
           go("ready");
           live.current.onPrinted?.();
         }
       } else if (phaseRef.current === "retracting") {
         busy = true;
         const k = Math.min(1, clock.current / RETRACT);
-        p.out = from.current * (1 - k * k * (3 - 2 * k));
+        p.out = TIP + (from.current - TIP) * (1 - k * k * (3 - 2 * k));
         if (k === 1) {
-          finish();
-          return;
+          stamping.current = 0;
+          setStamped(false);
+          go("idle");
+        }
+      } else if (phaseRef.current === "idle" && p.out < TIP) {
+        busy = true;
+        p.out = Math.min(TIP, p.out + 70 * delta);
+      } else if (phaseRef.current === "ready" && live.current.hasStamp && stamping.current < 2) {
+        busy = true;
+        if (stamping.current === 0 && clock.current > STAMP_AT) {
+          stamping.current = 1;
+          setStamped(true);
+        } else if (stamping.current === 1 && clock.current > STAMP_AT + STAMP_FALL) {
+          stamping.current = 2;
+          playStamp();
+          // The blow bends the paper back and knocks the printer down.
+          p.puff(Math.floor(p.count * 0.46), -5);
+          y.speed += 110;
         }
       }
 
@@ -354,28 +519,70 @@ export function ReceiptPrinter({
       rippedFrom(before);
 
       const moving = p.advance(delta);
-      if (bodyRef.current) {
-        // The printer gives a little with the feed and with the pull.
-        const shake = phaseRef.current === "printing" ? 0.5 * Math.sin((p.out / LINE) * Math.PI * 2) : 0;
-        bodyRef.current.style.transform = `translateY(${shake}px)`;
+
+      // A held sheet drags the printer after the hand, until it rips and the printer springs back.
+      const tug = p.mode === "held" ? p.pulling : null;
+      const tugY = tug ? Math.max(-3, Math.min(7, tug.dy * 0.07)) : 0;
+      const tugLean = tug ? Math.max(-2.2, Math.min(2.2, tug.dx * -0.035)) : 0;
+      const showing = (p.out - TIP) / (p.length - TIP);
+      const phaseNow = phaseRef.current;
+      const lowTo = phaseNow === "idle" ? 1 : phaseNow === "printing" || phaseNow === "retracting" ? 1 - showing : 0;
+      const springs = [
+        settle(y, tugY, BODY_SPRING, BODY_DAMPING, delta),
+        settle(lean, tugLean, BODY_SPRING, BODY_DAMPING, delta),
+      ];
+      settle(low, lowTo, 90, 19, delta);
+      const rising = Math.abs(low.at - lowTo) > 0.0005;
+
+      scraps.current = scraps.current.filter((scrap) => scrap.age < 0.75);
+      for (const scrap of scraps.current) {
+        scrap.age += delta;
+        scrap.vy += 620 * delta;
+        scrap.vx *= 1 - 1.6 * delta;
+        scrap.x += scrap.vx * delta;
+        scrap.y += scrap.vy * delta;
+        scrap.turn += scrap.spin * delta;
+      }
+
+      if (p.mode === "falling" && p.opacity <= 0) {
+        busy = true;
+        empty();
       }
       draw();
-      if (p.mode === "falling" && p.opacity <= 0) {
-        finish();
-        return;
+      if (busy || moving || rising || scraps.current.length > 0 || springs.some(Boolean)) {
+        frame.current = requestAnimationFrame(() => start.current());
       }
-      if (busy || moving) frame.current = requestAnimationFrame(() => start.current());
     };
   });
 
-  /** Plays the rip as it crosses the paper, and notices when it is through. */
+  /** Plays the rip as it crosses the paper, throws bits off it, and notices when it is through. */
   const rippedFrom = (before: number) => {
     const p = paper.current;
     if (!p || p.ripped === before) return;
-    if (Math.floor(p.ripped * 7) > Math.floor(before * 7) || p.ripped === 1) {
+    const steps = Math.floor(p.ripped * 7) - Math.floor(before * 7);
+    if (steps > 0 || p.ripped === 1) {
       playRip({ volume: p.ripped === 1 ? 1 : 0.55, pitch: 0.9 + p.ripped * 0.25 });
+      // Random only here, in an event, so it never reaches a render.
+      for (let i = 0; i < steps * 2 + (p.ripped === 1 ? 4 : 0) && scraps.current.length < SCRAPS; i++) {
+        const along = before + (p.ripped - before) * Math.random();
+        scraps.current.push({
+          x: p.ripSide * (p.width / 2 - along * p.width),
+          y: 2,
+          vx: (Math.random() - 0.5) * 190,
+          vy: -30 - Math.random() * 110,
+          turn: Math.random() * 6,
+          spin: (Math.random() - 0.5) * 22,
+          age: Math.random() * 0.15,
+        });
+      }
+      body.current.y.speed -= 24;
     }
-    if (p.mode === "loose" && phaseRef.current === "ready") go("torn");
+    if (p.mode === "loose" && phaseRef.current === "ready") {
+      // The last fibre goes and the printer recoils.
+      body.current.y.speed -= 150;
+      body.current.lean.speed += p.ripSide * 40;
+      go("torn");
+    }
   };
 
   const letGo = () => {
@@ -396,7 +603,7 @@ export function ReceiptPrinter({
       const old = paper.current;
       if (!next || (old?.count === next && old.width === width)) return;
       const strip = new PaperStrip(next, width);
-      if (phaseRef.current === "ready" || phaseRef.current === "printing") strip.rest(strip.length);
+      strip.rest(phaseRef.current === "ready" || phaseRef.current === "printing" ? strip.length : TIP);
       paper.current = strip;
       setCount(next);
     };
@@ -424,6 +631,7 @@ export function ReceiptPrinter({
     was.current = printed;
     if (still) {
       go(printed ? "ready" : "idle");
+      setStamped(printed);
       if (printed) live.current.onPrinted?.();
       return;
     }
@@ -498,83 +706,180 @@ export function ReceiptPrinter({
   };
 
   const ready = phase === "ready";
-  const out = ready || phase === "printing";
-  const status = phase === "printing" ? t("printing") : ready ? t("printed") : t("idle");
+  const printing = phase === "printing";
+  const out = ready || printing;
+  const status = printing ? t("printing") : ready ? t("printed") : t("idle");
   const canPrint = onPrint !== undefined && !printed && (phase === "idle" || phase === "torn");
   const active = canPrint || ready;
+  const action = canPrint ? t("print") : t("tear");
+  const swap = {
+    initial: { opacity: 0, y: reduce ? 0 : 12 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: reduce ? 0 : -12 },
+    transition: reduce ? { duration: 0.15 } : SPRING_SWAP,
+  };
 
   return (
-    <div className={cn("relative flex w-72 max-w-full flex-col items-center", className)}>
-      <div ref={bodyRef} className="w-full rounded-2xl border border-border bg-card px-3 pt-3 pb-2.5">
-        <div className="flex items-center justify-between gap-3 pl-1">
-          <span role="status" className="flex items-center gap-2 text-muted-foreground text-xs">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-1.5 rounded-full transition-colors duration-150",
-                phase === "printing" ? "bg-primary motion-safe:animate-pulse" : ready ? "bg-primary" : "bg-muted-foreground/40",
-              )}
+    <div className={cn("w-76 max-w-full", className)}>
+      <div
+        ref={groupRef}
+        className="relative flex origin-top flex-col items-center motion-reduce:translate-none!"
+        style={{ translate: startsLow ? `0 ${REST_LOW}%` : "0 0" }}
+      >
+        {/* The paper roll, behind the body. Its lines pass by as it turns. */}
+        <div aria-hidden="true" className="relative -mb-2.5 flex h-8 w-[66%] items-stretch">
+          <div className="my-0.5 w-2 rounded-l-md border border-border bg-muted" />
+          <div className="relative flex-1 overflow-hidden bg-[#f4f4f0]">
+            <div
+              ref={rollRef}
+              className="absolute inset-x-0 -top-2 -bottom-2"
+              style={{ background: `repeating-linear-gradient(#0000 0 ${ROLL_LINE - 1}px, #0000001f ${ROLL_LINE - 1}px ${ROLL_LINE}px)` }}
             />
-            {status}
-          </span>
-          {/* One button for both jobs, and aria-disabled, not disabled, so keyboard focus stays put. */}
-          <button
-            type="button"
-            aria-disabled={!active}
-            onClick={canPrint ? onPrint : tear}
-            className={cn(
-              "h-7 rounded-full border border-border px-3 font-medium text-xs outline-none transition-[opacity,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-ring",
-              active ? "text-foreground hover:bg-muted" : "cursor-default text-muted-foreground opacity-50",
-            )}
-          >
-            {canPrint ? t("print") : t("tear")}
-          </button>
+            <div className="absolute inset-0 bg-linear-to-b from-black/35 via-45% via-transparent to-black/45" />
+          </div>
+          <div className="my-0.5 w-2 rounded-r-md border border-border bg-muted" />
         </div>
-        <div aria-hidden="true" className="mt-3 h-1.5 rounded-full bg-black/85 ring-1 ring-border" />
-      </div>
 
-      <div className="relative z-10 -mt-3.5 w-[calc(100%-2.75rem)]" style={count ? { height: count * SLICE - TAIL } : undefined}>
-        {/* The receipt itself: read by screen readers, measured for the slices, and shown flat under reduced motion. */}
-        <figure
-          ref={sheetRef}
-          aria-label={t("receipt")}
-          className={cn(
-            sheetClass(paperClassName),
-            "pointer-events-none transition-[opacity,visibility]",
-            !out && "invisible",
-            (bends || !out) && "opacity-0",
-          )}
-          style={{ ...PAPER_INK, marginTop: -TAIL, clipPath: CUT_BOTTOM, transitionDuration: still ? `${REDUCED}ms` : "0ms" }}
-        >
-          {children}
-        </figure>
-        {bends ? (
-          <div ref={clipRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div
-              ref={shadowRef}
-              className="absolute inset-x-1 top-0 origin-top bg-black/20 blur-[7px] will-change-transform"
-              style={{ height: count * SLICE }}
-            />
-            <div
-              ref={stripRef}
-              onPointerDown={grab}
-              onPointerMove={move}
-              onPointerUp={drop}
-              onPointerCancel={drop}
+        <div className="relative w-full rounded-[26px] border border-border bg-linear-to-b from-card to-[color-mix(in_oklab,var(--muted)_92%,black)] p-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.14)]">
+          <div className="flex items-center gap-2.5">
+            {/* A small lit screen, dark in both themes. */}
+            <div className="relative flex h-10 min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden rounded-[14px] bg-[#0c0f0d] px-3 font-medium font-mono text-[11px] text-success uppercase tracking-wider ring-1 ring-black/50 ring-inset">
+              <span role="status" className="sr-only">
+                {status}
+              </span>
+              <span aria-hidden="true" className="relative flex min-w-0 items-center">
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.span key={status} {...swap} className="block truncate">
+                    {status}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              <span aria-hidden="true" className="relative flex h-4 items-center">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {ready ? (
+                    <motion.svg key="done" {...swap} viewBox="0 0 16 16" fill="none" className="size-4">
+                      <motion.path
+                        d="M3 8.5l3.4 3.4L13 4.8"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        initial={{ pathLength: reduce ? 1 : 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.28, delay: 0.08, ease: EASE_OUT }}
+                      />
+                    </motion.svg>
+                  ) : (
+                    <motion.span key="bars" {...swap} className="block">
+                      <span ref={barsRef} className="flex h-3.5 items-stretch gap-[2px]">
+                        {Array.from({ length: BARS }, (_, i) => (
+                          // biome-ignore lint/suspicious/noArrayIndexKey: a bar is its position
+                          <span key={i} className="w-[3px] rounded-full bg-success" style={{ opacity: BAR_OFF }} />
+                        ))}
+                      </span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </span>
+            </div>
+            {/* One key for both jobs, and aria-disabled, not disabled, so keyboard focus stays put. */}
+            <button
+              type="button"
+              aria-disabled={!active}
+              aria-label={action}
+              onClick={canPrint ? onPrint : tear}
               className={cn(
-                "absolute inset-0",
-                TOUCH_GESTURE_CLASS,
-                // On touch, pulling down tears. Swiping up still scrolls the page where the browser can tell them apart.
-                (ready || phase === "torn") &&
-                  "pointer-events-auto cursor-grab touch-none active:cursor-grabbing supports-[touch-action:pan-down]:touch-pan-down",
+                "relative -top-px h-9 min-w-22 overflow-visible rounded-full bg-primary px-4 font-medium text-primary-foreground text-xs outline-none",
+                "shadow-[0_3px_0_0_color-mix(in_oklab,var(--primary)_55%,var(--muted))] transition-[translate,box-shadow,opacity] duration-100",
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card",
+                active
+                  ? "active:translate-y-[3px] active:shadow-[0_0_0_0_transparent]"
+                  : "translate-y-[2px] cursor-default opacity-45 shadow-[0_1px_0_0_color-mix(in_oklab,var(--primary)_55%,var(--muted))]",
               )}
             >
-              <Slices count={count} className={paperClassName}>
-                {children}
-              </Slices>
+              <span aria-hidden="true" className="relative flex justify-center">
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.span key={action} {...swap} className="block whitespace-nowrap">
+                    {action}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </button>
+          </div>
+
+          <div aria-hidden="true" className="relative mt-3.5 h-2.5 overflow-hidden rounded-full bg-black ring-1 ring-border">
+            <div className={cn("absolute inset-x-6 inset-y-0 transition-opacity duration-200", printing && !still ? "opacity-100" : "opacity-0")}>
+              <div ref={headRef} className="h-full w-1/3 bg-linear-to-r from-transparent via-success to-transparent" />
             </div>
           </div>
-        ) : null}
+        </div>
+
+        <div
+          data-stamped={stamped ? "" : undefined}
+          className="group/paper relative z-10 -mt-[18px] w-[calc(100%-3.5rem)]"
+          style={count ? { height: count * SLICE - TAIL } : undefined}
+        >
+          {/* The receipt itself: read by screen readers, measured for the slices, and shown flat under reduced motion. */}
+          <figure
+            ref={sheetRef}
+            aria-label={t("receipt")}
+            className={cn(
+              sheetClass(paperClassName),
+              "pointer-events-none relative transition-[opacity,visibility]",
+              !out && "invisible",
+              (bends || !out) && "opacity-0",
+            )}
+            style={{ ...PAPER_INK, marginTop: -TAIL, clipPath: CUT_BOTTOM, transitionDuration: still ? `${REDUCED}ms` : "0ms" }}
+          >
+            {children}
+            {stamp ? <Stamp>{stamp}</Stamp> : null}
+          </figure>
+          {bends ? (
+            <div ref={clipRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div
+                ref={shadowRef}
+                className="absolute inset-x-1 top-0 origin-top bg-black/20 blur-[7px] will-change-transform"
+                style={{ height: count * SLICE }}
+              />
+              <div
+                ref={stripRef}
+                onPointerDown={grab}
+                onPointerMove={move}
+                onPointerUp={drop}
+                onPointerCancel={drop}
+                className={cn(
+                  "absolute inset-0",
+                  TOUCH_GESTURE_CLASS,
+                  // On touch, pulling down tears. Swiping up still scrolls the page where the browser can tell them apart.
+                  (ready || phase === "torn") &&
+                    "pointer-events-auto cursor-grab touch-none active:cursor-grabbing supports-[touch-action:pan-down]:touch-pan-down",
+                )}
+              >
+                <Slices count={count} className={paperClassName} stamp={stamp}>
+                  {children}
+                </Slices>
+              </div>
+              {/* Light from the print head, on the line it is printing. */}
+              <div className={cn("absolute inset-x-0 top-0 transition-opacity duration-200", printing ? "opacity-100" : "opacity-0")}>
+                <div
+                  ref={glowRef}
+                  className="h-7 w-1/3"
+                  style={{ background: "radial-gradient(ellipse at top, color-mix(in oklab, var(--success) 60%, transparent), transparent 70%)" }}
+                />
+              </div>
+              <div ref={scrapsRef} className="absolute top-0 left-1/2">
+                {Array.from({ length: SCRAPS }, (_, i) => (
+                  <span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a scrap is its position
+                    key={i}
+                    className="absolute bg-[#f6f6f2] opacity-0 ring-[0.5px] ring-black/15"
+                    style={{ width: 3 + (i % 4) * 1.5, height: 2.5 + (i % 3) * 1.5 }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   );

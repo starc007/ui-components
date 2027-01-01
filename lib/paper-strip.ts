@@ -108,8 +108,9 @@ export class PaperStrip {
     return this.count * SLICE - TAIL;
   }
 
-  get pulled() {
-    return this.grab !== null;
+  /** How far the held point has been moved, or null when nobody holds it. */
+  get pulling(): { dx: number; dy: number } | null {
+    return this.grab;
   }
 
   /** Puts it straight to its resting shape, with `out` px showing. */

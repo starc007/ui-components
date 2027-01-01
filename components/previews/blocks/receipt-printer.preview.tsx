@@ -1,12 +1,18 @@
 "use client";
 
+import { Coffee } from "lucide-react";
 import { useState } from "react";
-import { ReceiptPrinter, ReceiptRow, ReceiptRule } from "@/components/motion/receipt-printer";
+import {
+  ReceiptBarcode,
+  ReceiptPrinter,
+  ReceiptRow,
+  ReceiptRule,
+} from "@/components/motion/receipt-printer";
 
 const ITEMS = [
-  { name: "Flat white", price: "$4.50" },
-  { name: "Almond croissant", price: "$5.25" },
-  { name: "Cold brew, large", price: "$5.75" },
+  { name: "1x Flat white", price: "$4.50" },
+  { name: "2x Almond croissant", price: "$10.50" },
+  { name: "1x Cold brew", price: "$5.75" },
 ];
 
 export function ReceiptPrinterPreview() {
@@ -17,19 +23,20 @@ export function ReceiptPrinterPreview() {
       printed={printed}
       onPrint={() => setPrinted(true)}
       onTear={() => setPrinted(false)}
+      stamp="Paid"
       sound
     >
+      <Coffee aria-hidden="true" className="size-6 self-center" strokeWidth={1.75} />
       <p className="text-center font-semibold text-sm">Corner Coffee</p>
-      <p className="text-center text-muted-foreground">Order 0142</p>
+      <ReceiptRow label="Order 0142" value="Table 6" className="text-muted-foreground" />
       <ReceiptRule className="my-1" />
       {ITEMS.map((item) => (
         <ReceiptRow key={item.name} label={item.name} value={item.price} />
       ))}
       <ReceiptRule className="my-1" />
-      <ReceiptRow label="Subtotal" value="$15.50" className="text-muted-foreground" />
-      <ReceiptRow label="Tax" value="$1.24" className="text-muted-foreground" />
-      <ReceiptRow label="Total" value="$16.74" className="font-semibold text-sm" />
-      <p className="pt-2 text-center text-muted-foreground">Thank you</p>
+      <ReceiptRow label="Tax" value="$1.66" className="text-muted-foreground" />
+      <ReceiptRow label="Total" value="$22.41" className="font-semibold text-base" />
+      <ReceiptBarcode value="0142 8836 20" className="pt-3" />
     </ReceiptPrinter>
   );
 }
