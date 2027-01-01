@@ -146,7 +146,7 @@
       "description": "Terms for using beui.dev and the free beUI library, plus beUI Pro licenses, teams, registry tokens, payments and refunds."
     },
     "heading": "Terms of Service",
-    "updated": "Last updated November 15, 2026",
+    "updated": "Last updated January 1, 2027",
     "intro": "These terms cover beui.dev, beUI Pro at pro.beui.dev and the services around them: the component registries, the API and the MCP server. beUI is built and run by an individual developer based in India (\"we\" on this page). By using them or buying a license, you agree to these terms.",
     "sections": [
       {
@@ -182,7 +182,8 @@
       {
         "heading": "What you can't do with Pro",
         "paragraphs": [
-          "You can ship Pro components inside the products you build for yourself or your clients. You can't redistribute, resell or sublicense the Pro source on its own, or as part of a component library, UI kit, template or theme, and you can't publish it in a public or open-source repository."
+          "You can ship Pro components inside the products you build for yourself or your clients. You can't redistribute, resell or sublicense the Pro source on its own, or as part of a component library, UI kit, template or theme, and you can't publish it in a public or open-source repository.",
+          "You can use Pro components in a SaaS product or web app, including one your customers pay for. You can't use them in a website builder, store builder, page builder, theme generator or similar tool that lets other people create their own sites or pages, unless we agree in writing first. Email hi@beui.dev to ask."
         ]
       },
       {
