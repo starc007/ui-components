@@ -3869,6 +3869,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "receipt-printer": {
+    overview:
+      "Receipt Printer is a React component for the moment after a payment. Set printed and the roll turns, the slot lights up and a receipt feeds down and hangs there. Give it a stamp, such as Paid, and it thumps onto the paper at the end. The paper is a chain of thin slices with weight, stiffness and a curl at the end, so it bends and sways, and a pointer passing over it stirs it. Pull it and it goes taut and tugs the printer, then rips from one side to the other and throws off bits of paper. Stop halfway and it dangles from the last corner. Once it is loose it follows your hand, and it flutters down when you let go. Its space is always reserved, so the page does not move. An empty printer rests near the middle of that space and rises as the paper comes out.",
+    useWhen: [
+      "A checkout or booking ends and the confirmation should feel like something you receive.",
+      "An agent or a job finishes and its run summary should come out as a printout.",
+      "A point of sale or expense demo needs a receipt people want to play with.",
+    ],
+    accessibility:
+      "The receipt is a labelled figure of real text, hidden from assistive technology until it prints, and a status line announces printing and printed. The button on the printer does what the drag does, so nothing needs a pointer, and it keeps keyboard focus as it changes between Print and Tear off. On touch, pulling down tears the paper. Swiping up from it still scrolls the page in browsers that support it; elsewhere, scroll from beside the paper. With reduced motion the receipt fades in and out flat, and the button tears it.",
+    faq: [
+      {
+        question: "How do I control when it prints?",
+        answer:
+          "With printed. Turning it on prints, and turning it off feeds the paper back in. Set it to false in onTear so the next receipt can print. Pass onPrint to show a Print button on the printer, or leave it out and start it from your own checkout. onPrinted runs when the whole receipt is out.",
+      },
+      {
+        question: "What can go on the receipt?",
+        answer:
+          "Any static content: text, rules, a logo or a QR code. It is drawn once per slice so it can bend, so links, inputs and animations do not belong on it. ReceiptRow sets a label and a value on one line, ReceiptRule draws a dashed rule, and ReceiptBarcode draws decorative bars that do not scan. stamp takes a short word. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
+      },
+      {
+        question: "Can I change the speed and sound?",
+        answer:
+          "duration sets about how many seconds printing takes, 2.2 by default. sound adds a soft feed noise, a stamp thump and a rip, off by default, and SoundProvider sets the volume or mutes it.",
+      },
+    ],
+  },
   "liquid-action-menu": {
     overview:
       "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop pinches off the button through an SVG goo filter, rises straight up, stretching as it speeds, bounces a little past its row, then spreads into a pill that wobbles like jelly as its icon and label come out of a light blur; pressing a pill squashes it the same way; the farthest one leaves first. Closing pulls the drops back into the button, nearest first, and an action you pick goes back last. Turning it around mid-flight carries on from where each drop is. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",
