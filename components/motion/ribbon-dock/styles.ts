@@ -11,8 +11,12 @@ export const styles = `
   --ink: var(--primary);
   --pool: var(--primary-foreground);
   --core: var(--pool);
+  --hint: var(--pool);
+  --rim-light: color-mix(in srgb, var(--pool) 65%, var(--surface));
+  --beam: var(--pool);
+  --accent: color-mix(in srgb, var(--pool) 80%, var(--surface));
   --hover-edge: linear-gradient(125deg, var(--rim-light), transparent 60%, var(--accent));
-  --slide: 280ms ${EASE_OUT_CSS};
+  --slide: 245ms ${EASE_OUT_CSS};
   -webkit-tap-highlight-color: transparent;
 }
 .beui-ribbon[data-tone=surface] {
@@ -21,12 +25,6 @@ export const styles = `
   --ink: var(--background);
   --pool: var(--foreground);
 }
-.beui-ribbon {
-  --hint: var(--pool);
-  --rim-light: color-mix(in srgb, var(--pool) 65%, var(--surface));
-  --beam: var(--pool);
-  --accent: color-mix(in srgb, var(--pool) 80%, var(--surface));
-}
 .beui-rd-underglow {
   fill: var(--hint);
   opacity: .055;
@@ -34,7 +32,7 @@ export const styles = `
 .beui-rd-root { stroke: var(--beam); stroke-width: 0; }
 .beui-rd-root:nth-child(even) { stroke: var(--rim-light); }
 @media (prefers-reduced-motion: no-preference) {
-  .beui-ribbon[data-open=true] .beui-rd-root { animation: beui-ribbon-root 360ms ease-out both; }
+  .beui-ribbon[data-open=true] .beui-rd-root { animation: beui-ribbon-root 230ms ease-out both; }
 }
 @keyframes beui-ribbon-root {
   0%, 100% { stroke-width: 0; }
@@ -47,7 +45,7 @@ export const styles = `
 .beui-ribbon[data-open=false] .beui-rd-bloom { transition-delay: 0ms !important; }
 .beui-ribbon[data-open=true] .beui-rd-bloom {
   stroke-width: 4;
-  transition-duration: 185ms;
+  transition-duration: 120ms;
   transition-timing-function: ${EASE_OUT_CSS};
 }
 @starting-style {
@@ -76,17 +74,23 @@ export const styles = `
 .beui-rd-shell {
   filter: drop-shadow(0 6px 9px #0002);
 }
-.beui-rd-bar { height: 18cqw; }
+.beui-rd-bar { height: 18cqw; pointer-events: auto; }
+/* Bridge the gap while moving from a trigger to its filters. */
+.beui-ribbon[data-open=true] { pointer-events: auto; }
 .beui-ribbon button { cursor: pointer; touch-action: manipulation; }
-.beui-ribbon button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.beui-ribbon button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .beui-rd-bar button {
   left: 0;
   padding-left: 7.2cqw;
   transition: transform var(--slide);
 }
+.beui-rd-options button:focus-visible {
+  outline-offset: 1px;
+}
+.beui-rd-options button[aria-pressed=true]:focus-visible { outline-color: var(--pool); }
 .beui-rd-bar button:focus-visible { border-radius: 999px; }
 .beui-rd-bar svg { width: 6.6cqw; flex: none; overflow: visible; pointer-events: none; }
-.beui-rd-bar span {
+.beui-rd-bar .beui-rd-name {
   margin-left: 2.5cqw;
   font-size: 4.1cqw;
   font-weight: 500;
@@ -96,7 +100,7 @@ export const styles = `
   transform: translateY(30%);
   transition: opacity 140ms ease, transform 220ms ease;
 }
-.beui-rd-bar [data-open=true] span {
+.beui-rd-bar [data-open=true] .beui-rd-name {
   opacity: 1;
   transform: none;
   transition: opacity 220ms ease 50ms, transform var(--slide) 40ms;
@@ -117,14 +121,8 @@ export const styles = `
   height: 11cqw;
   padding: 1.2cqw;
 }
-.beui-rd-bubble::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 6.1cqw;
-}
 .beui-rd-options {
-  font-size: 3.55cqw;
+  font-size: max(11px, 3.55cqw);
   font-weight: 500;
   letter-spacing: -.015em;
 }
@@ -139,13 +137,13 @@ export const styles = `
   opacity: 0;
   transform: translateX(.12em);
 }
-.beui-rd-options[data-ready=true] .beui-rd-line > span {
+.beui-ribbon[data-open=true] .beui-rd-options .beui-rd-line > span {
   opacity: 1;
   transform: none;
-  transition: transform 280ms ${EASE_OUT_CSS}, opacity 210ms ease;
+  transition: transform 160ms ${EASE_OUT_CSS}, opacity 140ms ease;
 }
 @starting-style {
-  .beui-rd-options[data-ready=true] .beui-rd-line > span {
+  .beui-ribbon[data-open=true] .beui-rd-options .beui-rd-line > span {
     opacity: 0;
     transform: translateX(.12em);
   }
@@ -154,9 +152,9 @@ export const styles = `
   opacity: 0;
   transition: opacity 120ms ease-out;
 }
-.beui-rd-options[data-ready=true] .beui-rd-highlight {
+.beui-ribbon[data-open=true] .beui-rd-options .beui-rd-highlight {
   opacity: 1;
-  transition: opacity 290ms ease;
+  transition: opacity 150ms ease;
 }
 .beui-rd-selection { color: var(--ink); }
 .beui-rd-lens {
@@ -209,13 +207,13 @@ export const styles = `
 .beui-ribbon[data-vertical=true] .beui-rd-bar button { padding: 0; justify-content: center; }
 .beui-ribbon[data-vertical=true] .beui-rd-bar svg { transform: rotate(-90deg); }
 .beui-ribbon[data-vertical=true] .beui-rd-bar [data-open=true] svg { transform: translateX(-2.65cqw) rotate(-90deg); }
-.beui-ribbon[data-vertical=true] .beui-rd-bar span {
+.beui-ribbon[data-vertical=true] .beui-rd-bar .beui-rd-name {
   position: absolute;
   margin: 0;
-  font-size: 3.6cqw;
+  font-size: max(11px, 3.6cqw);
   transform: translateX(5.5cqw) rotate(-90deg);
 }
-.beui-ribbon[data-vertical=true] .beui-rd-bar [data-open=true] span {
+.beui-ribbon[data-vertical=true] .beui-rd-bar [data-open=true] .beui-rd-name {
   transform: translateX(3.8cqw) rotate(-90deg);
 }
 .beui-ribbon[data-vertical=true] .beui-rd-bubble {

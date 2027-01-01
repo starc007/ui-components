@@ -3421,12 +3421,12 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "A dashboard uses a bottom bar on phones and a side rail on wider screens.",
     ],
     accessibility:
-      "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Reduced motion skips spring travel and shimmer.",
+      "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Updating labels preserves focus. Reduced motion skips spring travel and shimmer.",
     faq: [
       {
         question: "How do I use my own sections?",
         answer:
-          "Pass four items with a short name, three options and an optional icon each. Use onSelect to receive the section and filter names.",
+          "Pass four items with a short name, three options and an optional icon each. Use onSelect to receive the section and filter names. The four positions keep their filter choices when labels change.",
       },
       {
         question: "How can I keep filter choices across pages?",

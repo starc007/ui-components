@@ -1,20 +1,14 @@
 "use client";
-import {
-  AnimatePresence,
-  motion as m,
-  useMotionValueEvent,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion as m, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { filterOffset, smooth } from "./ribbon-dock/geometry";
 import { styles } from "./ribbon-dock/styles";
-import { clamp, Surface, smooth } from "./ribbon-dock/surface";
+import { Surface } from "./ribbon-dock/surface";
 
 export const ribbonDockMessages = {
   dock: "Navigation",
@@ -54,7 +48,7 @@ export type RibbonDockProps = {
   value?: RibbonDockValue;
   /** Initial filter indices when uncontrolled. Default: [0, 0, 1, 0]. */
   defaultValue?: RibbonDockValue;
-  /** Receives all four filter indices after a selection. */
+  /** Receives all four indices when a filter changes. */
   onChange?: (value: RibbonDockValue) => void;
   /** Receives the section and filter names on activation. */
   onSelect?: (section: string, filter: string) => void;
@@ -108,48 +102,40 @@ function Glyph({ index }: { index: number }) {
 }
 
 // The two edges of the lens and the bridge travel at different speeds to stretch on direction changes.
-function useTravel(target: number, duration: number, bounce: number, instant = false, delay = 0) {
+function useTravel(target: number, duration: number, bounce: number, instant = false) {
   const reduced = useReducedMotion();
   const value = useSpring(target, { duration, bounce });
   useEffect(() => {
     if (instant || reduced) value.jump(target);
-    else if (delay && value.get() < 0.02) {
-      const timer = window.setTimeout(() => value.set(target), delay);
-      return () => window.clearTimeout(timer);
-    } else value.set(target);
-  }, [target, instant, reduced, value, delay]);
+    else value.set(target);
+  }, [target, instant, reduced, value]);
   return value;
 }
 
 function Letters({ label, column }: { label: string; column: number }) {
-  const reduced = useReducedMotion();
   return (
     <span className="beui-rd-word" aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <m.span
-          className="beui-rd-line"
-          key={label}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduced ? 0 : 0.12, ease: "easeOut" }}
-        >
-          {Array.from(label, (letter, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: The parent is keyed by the entire word, so its letters never reorder.
-              key={i}
-              style={{ transitionDelay: `${40 + column * 20 + i * 11}ms` }}
-            >
-              {letter}
-            </span>
-          ))}
-        </m.span>
-      </AnimatePresence>
+      <span className="beui-rd-line" key={label}>
+        {Array.from(label, (letter, i) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: The parent is keyed by the entire word, so its letters never reorder.
+            key={i}
+            style={{ transitionDelay: `${column * 10 + i * 5}ms` }}
+          >
+            {letter}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
 
+// These are positional controls. Renaming a section or a filter must not remount a focused button.
+const sectionSlots = ["first", "second", "third", "fourth"];
+const slots = ["start", "middle", "end"];
+
 // Coordinates are percentages of the lens. Each light has its own path
 // and settling time so the colors continue to mix as the lens settles.
-const slots = ["start", "middle", "end"];
 const lights = [
   [
     [9, 84],
@@ -170,23 +156,22 @@ const lights = [
 
 function ColorLight({ order, index }: { order: number; index: number }) {
   const [left, top] = lights[order][index];
-  const x = useTravel(left, 590 + order * 85, 0.16);
-  const y = useTravel(top, 760 - order * 75, 0.2);
+  const x = useTravel(left, 245 + order * 25, 0.16);
+  const y = useTravel(top, 290 - order * 25, 0.2);
   const transform = useTransform(() => `translate(${x.get()}%, ${y.get()}%)`);
   return <m.div className="beui-rd-light absolute inset-0" style={{ transform }} />;
 }
 
 // The leading edge pulls the trailing edge. Their separation controls
-// both the length of the highlight and the blur during travel.
+// the stretch of the highlight during travel.
 function Selection({ index, labels }: { index: number; labels: readonly string[] }) {
-  const lead = useTravel(index, 330, 0.18);
-  const tail = useTravel(index, 470, 0.12);
+  const lead = useTravel(index, 195, 0.14);
+  const tail = useTravel(index, 280, 0.1);
   const clipPath = useTransform(() => {
     const left = Math.min(lead.get(), tail.get());
     const right = Math.max(lead.get(), tail.get());
     return `inset(0 calc(${((2 - right) * 100) / 3}% + var(--lens-inset, 0px)) 0 calc(${(left * 100) / 3}% + var(--lens-inset, 0px)) round 99px)`;
   });
-  const filter = useTransform(() => `blur(${Math.abs(lead.get() - tail.get()) * 2.5}px)`);
   const transform = useTransform(() => {
     const distance = Math.abs(lead.get() - tail.get());
     return `translateX(${Math.min(lead.get(), tail.get()) * 100}%) scale(${1 + distance}, ${1 - distance * 0.18})`;
@@ -195,11 +180,11 @@ function Selection({ index, labels }: { index: number; labels: readonly string[]
     <div aria-hidden="true" className="beui-rd-highlight pointer-events-none absolute inset-0">
       <m.div
         className="beui-rd-lens absolute inset-y-0 left-0 w-1/3 origin-left rounded-full"
-        style={{ transform, filter }}
+        style={{ transform }}
       >
         <div className="beui-rd-color absolute inset-0 overflow-hidden rounded-full">
           {lights.map((_, order) => (
-            <ColorLight key={lights[order][0][0]} order={order} index={index} />
+            <ColorLight key={slots[order]} order={order} index={index} />
           ))}
         </div>
       </m.div>
@@ -243,33 +228,21 @@ export function RibbonDock({
   const index = active ?? last;
   const section = sections[index];
   const open = active !== null;
-  const rise = useTravel(
-    open ? 1 : 0,
-    510,
-    0.12,
-    false,
-    preview !== null && pinned === null ? 100 : 0,
-  );
+  const rise = useTravel(open ? 1 : 0, open ? 250 : 180, 0.06);
   const target = vertical ? 125 + 250 * index : 185 + 210 * index;
-  const center = useTravel(target, 340, 0.08, rise.get() < 0.02);
-  const lag = useTravel(target, 410, 0.1, rise.get() < 0.02);
-  const optionClip = useTransform(() => {
-    const lift = clamp(rise.get()) ** 2;
-    if (lift === 1) return "none";
-    const inset = (1 - smooth((lift - 0.32) / 0.68)) * 68;
-    return `inset(${(1 - lift) * 155}% ${inset}% 0 round 100px)`;
-  });
-  const bubble = useTransform(() => {
-    const tip = center.get() + clamp(lag.get() - center.get(), -38, 38);
-    const half = vertical ? 170 : 300;
-    return `translateX(${(clamp(tip, half, 1000 - half) - half) / 10}cqw)`;
-  });
-  const reveal = useTransform(() => smooth((rise.get() - 0.84) / 0.16));
-  const [unfolded, setUnfolded] = useState(false);
-  useMotionValueEvent(rise, "change", (value) => {
-    const ready = value >= 0.91;
-    if (ready !== unfolded) setUnfolded(ready);
-  });
+  const center = useTravel(target, 220, 0.08, rise.get() < 0.02);
+  const lag = useTravel(target, 275, 0.1, rise.get() < 0.02);
+  // Keep the buttons hittable throughout the reveal. Clipping this layer
+  // also clips its touch targets, even when the buttons have focus.
+  const bubble = useTransform(
+    () => `translateX(${filterOffset(center.get(), lag.get(), vertical) / 10}cqw)`,
+  );
+  const reveal = useTransform(() => smooth((rise.get() - 0.76) / 0.24));
+  // Changing the filter group under keyboard focus would change the action of Enter.
+  const previewWithMouse = (pointerType: string, sectionIndex: number | null) => {
+    if (canHover && pointerType === "mouse" && !options.current?.querySelector(":focus-visible"))
+      show(sectionIndex);
+  };
   const show = (i: number | null) => {
     setPreview(i);
     if (i !== null) setLast(i);
@@ -294,17 +267,19 @@ export function RibbonDock({
     setPinned(i);
     setLast(i);
     setPreview(null);
-    const next: [FilterIndex, FilterIndex, FilterIndex, FilterIndex] = [...filters];
-    next[i] = filter;
-    if (value === undefined) setFilters(next);
-    onChange?.(next);
+    if (filter !== filters[i]) {
+      const next: [FilterIndex, FilterIndex, FilterIndex, FilterIndex] = [...filters];
+      next[i] = filter;
+      if (value === undefined) setFilters(next);
+      onChange?.(next);
+    }
     onSelect?.(sections[i].name, sections[i].options[filter]);
   };
 
   return (
     <div
       className={cn(
-        "relative w-full max-w-[460px] [container-type:inline-size]",
+        "pointer-events-none relative w-full max-w-[460px] [container-type:inline-size]",
         vertical && "aspect-square max-w-[420px] grid place-items-center",
         className,
       )}
@@ -317,9 +292,7 @@ export function RibbonDock({
         data-vertical={vertical}
         data-open={active !== null}
         aria-label={t("dock")}
-        onPointerLeave={(e) => {
-          if (canHover && e.pointerType === "mouse") show(null);
-        }}
+        onPointerLeave={(e) => previewWithMouse(e.pointerType, null)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) show(null);
         }}
@@ -329,7 +302,7 @@ export function RibbonDock({
           {sections.map(({ name }, i) => (
             <button
               type="button"
-              key={name}
+              key={sectionSlots[i]}
               aria-label={name}
               aria-controls={groupId}
               aria-expanded={i === active}
@@ -339,9 +312,7 @@ export function RibbonDock({
                 transform: `translateX(${vertical || active === null ? 25 * i : 21 * i + (i > active ? 16 : 0)}cqw)`,
                 width: vertical || active === null ? "25%" : i === active ? "37%" : "21%",
               }}
-              onPointerEnter={(e) => {
-                if (canHover && e.pointerType === "mouse") show(i);
-              }}
+              onPointerEnter={(e) => previewWithMouse(e.pointerType, i)}
               onFocus={(e) => {
                 if (e.currentTarget.matches(":focus-visible")) show(i);
               }}
@@ -354,7 +325,9 @@ export function RibbonDock({
               }}
             >
               {sections[i].icon ?? <Glyph index={i} />}
-              <span aria-hidden="true">{name}</span>
+              <span className="beui-rd-name" aria-hidden="true">
+                {name}
+              </span>
             </button>
           ))}
         </div>
@@ -364,13 +337,9 @@ export function RibbonDock({
           id={groupId}
           aria-label={t("filters", { section: section.name })}
           inert={active === null}
-          style={{ transform: bubble, opacity: reveal, clipPath: optionClip }}
+          style={{ transform: bubble, opacity: reveal }}
         >
-          <div
-            ref={options}
-            data-ready={unfolded}
-            className="beui-rd-options relative grid h-full grid-cols-3"
-          >
+          <div ref={options} className="beui-rd-options relative grid h-full grid-cols-3">
             {section.options.map((option, i) => (
               <button
                 type="button"

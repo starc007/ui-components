@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { RibbonDock } from "@/components/motion/ribbon-dock";
 
@@ -20,4 +20,17 @@ test("Ribbon Dock exposes the selected filter and returns focus on Escape", asyn
   fireEvent.keyDown(feed, { key: "Escape" });
   expect(document.activeElement).toBe(home);
   expect(filters.hasAttribute("inert")).toBe(true);
+});
+
+test("Ribbon Dock keeps focus when section and filter names change", async () => {
+  const { container, getByRole, rerender } = render(<RibbonDock vertical />);
+  const home = getByRole("button", { name: "Home" });
+  act(() => home.focus());
+  rerender(<RibbonDock vertical labels={{ home: "Start" }} />);
+  expect(document.activeElement).toBe(getByRole("button", { name: "Start" }));
+  fireEvent.click(home);
+  rerender(<RibbonDock vertical labels={{ home: "Start", feed: "News" }} />);
+  expect(document.activeElement).toBe(getByRole("button", { name: "News" }));
+  expect(getByRole("group", { name: "Start filters" }).contains(document.activeElement)).toBe(true);
+  expect((await axe(container)).violations).toEqual([]);
 });
