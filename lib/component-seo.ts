@@ -601,6 +601,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "Connected React pill rail for primary actions that springs open to reveal more controls. Framer Motion and Tailwind, free source, shadcn install.",
   },
+  "ribbon-dock": {
+    title: "Ribbon Dock Navigation for React",
+    description:
+      "Add a horizontal or vertical React dock with animated icons, a filter menu for each section and keyboard controls. Install with shadcn or copy the source.",
+  },
   "expandable-tabs": {
     title: "Expandable Icon Tabs for React",
     description:

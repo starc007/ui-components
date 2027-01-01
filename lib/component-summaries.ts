@@ -235,6 +235,7 @@ export const componentSummaries: Record<string, string> = {
     "Icon actions that expand into labeled controls on hover or focus.",
   "overflow-actions":
     "A pill rail of main actions that springs open to show more.",
+  "ribbon-dock": "An icon dock that unfolds three filters for each section.",
   "expandable-tabs":
     "Icon tabs where the active one widens into a labeled pill.",
   "morphing-tabs":

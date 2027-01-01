@@ -515,6 +515,9 @@ export const previews: Record<string, ComponentType> = {
   "blocks/overflow-actions": dynamic(() =>
     import("./blocks/overflow-actions.preview").then((m) => m.OverflowActionsPreview),
   ),
+  "blocks/ribbon-dock": dynamic(() =>
+    import("./blocks/ribbon-dock.preview").then((m) => m.RibbonDockPreview),
+  ),
   "blocks/expandable-tabs": dynamic(() =>
     import("./blocks/expandable-tabs.preview").then((m) => m.ExpandableTabsPreview),
   ),

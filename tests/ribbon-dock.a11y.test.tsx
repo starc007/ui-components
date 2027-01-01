@@ -1,0 +1,23 @@
+import { afterEach, expect, test } from "bun:test";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { axe } from "jest-axe";
+import { RibbonDock } from "@/components/motion/ribbon-dock";
+
+afterEach(cleanup);
+
+test("Ribbon Dock exposes the selected filter and returns focus on Escape", async () => {
+  const { container, getByRole } = render(<RibbonDock />);
+  const home = getByRole("button", { name: "Home" });
+  expect(home.getAttribute("aria-expanded")).toBe("false");
+  expect((await axe(container)).violations).toEqual([]);
+  fireEvent.click(home);
+  const filters = getByRole("group", { name: "Home filters" });
+  expect(filters.id).toBe(home.getAttribute("aria-controls") ?? "");
+  const feed = getByRole("button", { name: "Feed" });
+  expect(feed.getAttribute("aria-pressed")).toBe("true");
+  expect(document.activeElement).toBe(feed);
+  expect((await axe(container)).violations).toEqual([]);
+  fireEvent.keyDown(feed, { key: "Escape" });
+  expect(document.activeElement).toBe(home);
+  expect(filters.hasAttribute("inert")).toBe(true);
+});
