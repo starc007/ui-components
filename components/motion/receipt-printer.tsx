@@ -107,6 +107,9 @@ const BAR_OFF = 0.2;
 /** Lines on the paper roll, in px apart. They show it turning. */
 const ROLL_LINE = 7;
 const SCRAPS = 18;
+/** How far the print head's light reaches down the paper, in px. */
+const GLOW = 30;
+const HEAD_FADE = "linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)";
 
 const feedSound = defineSound({
   name: "Receipt feed",
@@ -397,10 +400,14 @@ export function ReceiptPrinter({
       const lit = Math.max(0, Math.min(1, done * BARS - i));
       (bars.children[i] as HTMLElement).style.opacity = String(BAR_OFF + (1 - BAR_OFF) * lit);
     }
-    // The print head crosses the paper once per line, there and back.
-    const head = `translateX(${(0.5 - 0.5 * Math.cos((p.out / LINE) * Math.PI)) * 200}%)`;
-    if (headRef.current) headRef.current.style.transform = head;
-    if (glowRef.current) glowRef.current.style.transform = head;
+    // The print head heats the whole line at once: brightest as the paper moves, dimmer as it rests.
+    const heat = 0.5 - 0.5 * Math.sin((p.out / LINE) * Math.PI * 2);
+    if (headRef.current) headRef.current.style.opacity = String(0.45 + 0.55 * heat);
+    if (glowRef.current) {
+      glowRef.current.style.opacity = String(0.35 + 0.65 * heat);
+      // Never longer than the paper it falls on.
+      glowRef.current.style.transform = `scaleY(${Math.min(1, Math.max(0, p.out - TOOTH) / GLOW)})`;
+    }
 
     const bits = scrapsRef.current;
     for (let i = 0; bits && i < SCRAPS; i++) {
@@ -808,8 +815,13 @@ export function ReceiptPrinter({
           </div>
 
           <div aria-hidden="true" className="relative mt-3.5 h-2.5 overflow-hidden rounded-full bg-black ring-1 ring-border">
-            <div className={cn("absolute inset-x-6 inset-y-0 transition-opacity duration-200", printing && !still ? "opacity-100" : "opacity-0")}>
-              <div ref={headRef} className="h-full w-1/3 bg-linear-to-r from-transparent via-success to-transparent" />
+            {/* The lit edge inside the slot, just above the paper. */}
+            <div className={cn("absolute inset-x-4 top-0 h-1/2 transition-opacity duration-300", printing && !still ? "opacity-100" : "opacity-0")}>
+              <div
+                ref={headRef}
+                className="h-full"
+                style={{ background: "linear-gradient(transparent, color-mix(in oklab, var(--success) 75%, transparent))", maskImage: HEAD_FADE }}
+              />
             </div>
           </div>
         </div>
@@ -859,12 +871,20 @@ export function ReceiptPrinter({
                   {children}
                 </Slices>
               </div>
-              {/* Light from the print head, on the line it is printing. */}
-              <div className={cn("absolute inset-x-0 top-0 transition-opacity duration-200", printing ? "opacity-100" : "opacity-0")}>
+              {/* A hot line where the paper leaves the slot, and its light fading down the fresh print. */}
+              <div className={cn("absolute inset-x-0 top-0 transition-opacity duration-300", printing ? "opacity-100" : "opacity-0")}>
                 <div
                   ref={glowRef}
-                  className="h-7 w-1/3"
-                  style={{ background: "radial-gradient(ellipse at top, color-mix(in oklab, var(--success) 60%, transparent), transparent 70%)" }}
+                  className="origin-top"
+                  style={{
+                    height: GLOW,
+                    background:
+                      "linear-gradient(color-mix(in oklab, var(--success) 42%, transparent), color-mix(in oklab, var(--success) 14%, transparent) 35%, transparent)",
+                  }}
+                />
+                <div
+                  className="absolute inset-x-0 top-0 h-[1.5px]"
+                  style={{ background: "color-mix(in oklab, var(--success) 70%, white)", maskImage: HEAD_FADE }}
                 />
               </div>
               <div ref={scrapsRef} className="absolute top-0 left-1/2">
