@@ -279,6 +279,7 @@ const COMPONENT_DATES = {
   "blocks/otp-input": { publishedAt: "2026-06-13", updatedAt: "2026-12-30" },
   "blocks/signup-form": { publishedAt: "2026-08-08", updatedAt: "2026-12-24" },
   "blocks/bloom-menu": { publishedAt: "2026-06-26", updatedAt: "2026-11-30" },
+  "blocks/receipt-printer": { publishedAt: "2027-01-01", updatedAt: "2027-01-01" },
   "blocks/liquid-action-menu": { publishedAt: "2026-12-17", updatedAt: "2026-12-24" },
   "blocks/feedback-widget": { publishedAt: "2026-06-29", updatedAt: "2026-12-24" },
   "blocks/not-found": { publishedAt: "2026-06-21", updatedAt: "2026-12-24" },

@@ -3452,6 +3452,15 @@ export const registry: CategoryEntry[] = [
         keywords: ["liquid action menu", "gooey menu", "floating action button", "fab menu", "speed dial", "goo filter menu"],
       },
       {
+        slug: "receipt-printer",
+        name: "Receipt Printer",
+        description: "A small printer that feeds a receipt out of its slot one line at a time. Pull the paper until it rips, or press the button, and it falls away. Optional feed and rip sounds.",
+        file: "components/motion/receipt-printer.tsx",
+        badge: "new",
+        launchedAt: "2027-01-01",
+        keywords: ["receipt animation react", "receipt printer component", "checkout confirmation", "order receipt ui", "tear off receipt"],
+      },
+      {
         slug: "feedback-widget",
         name: "Feedback Widget",
         description: "Corner trigger that morphs open into a feedback popup with message entry and animated sending, success and retry states.",

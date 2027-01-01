@@ -3869,6 +3869,34 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "receipt-printer": {
+    overview:
+      "Receipt Printer is a React component for the moment after a payment. Set printed and a receipt feeds up out of the slot one line at a time, top line first, and the paper nods as each line stops. Once it is out, pull it in any direction: the slot holds on for a little, then the paper rips, follows the pointer and falls away when you let go. Every direct child is one line, so a receipt can hold rows, rules, a QR code or anything else. The space for the paper is always reserved, so the page does not move.",
+    useWhen: [
+      "A checkout or booking ends and the confirmation should feel like something you receive.",
+      "An agent or a job finishes and its run summary should arrive line by line.",
+      "A point of sale or expense demo needs a receipt people want to play with.",
+    ],
+    accessibility:
+      "The receipt is a labelled group of real text, hidden from assistive technology until it prints, and a status line announces printing and printed. The Tear off button does what the drag does, so nothing needs a pointer, and it keeps keyboard focus after the receipt is gone. On touch, a sideways drag pulls the paper and a vertical one still scrolls the page. With reduced motion the receipt fades in and out whole, and only the button tears it.",
+    faq: [
+      {
+        question: "How do I control when it prints?",
+        answer:
+          "With printed. Turning it on prints, and turning it off feeds the paper back in. Set it to false in onTear so the next receipt can print. onPrinted runs when the last line is out.",
+      },
+      {
+        question: "What can go on the receipt?",
+        answer:
+          "Any elements. Each direct child counts as one line and the paper stops after it. ReceiptRow sets a label and a value on one line, and ReceiptRule draws a dashed rule. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
+      },
+      {
+        question: "Can I change the speed and sound?",
+        answer:
+          "lineDuration sets the seconds per line, 0.15 by default. sound adds a soft feed noise per line and a rip, off by default, and SoundProvider sets the volume or mutes it.",
+      },
+    ],
+  },
   "liquid-action-menu": {
     overview:
       "Liquid Action Menu is a floating action button for React whose actions bud off it as drops of liquid. Each drop pinches off the button through an SVG goo filter, rises straight up, stretching as it speeds, bounces a little past its row, then spreads into a pill that wobbles like jelly as its icon and label come out of a light blur; pressing a pill squashes it the same way; the farthest one leaves first. Closing pulls the drops back into the button, nearest first, and an action you pick goes back last. Turning it around mid-flight carries on from where each drop is. It is built with Framer Motion and Tailwind CSS and keeps room for the open menu, so opening never shifts the page.",

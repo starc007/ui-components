@@ -817,6 +817,11 @@ export const componentSeo: Record<string, ComponentSeo> = {
     description:
       "React button that morphs into a menu and blooms open from its center with radially staggered items. Framer Motion, free source, install with shadcn.",
   },
+  "receipt-printer": {
+    title: "React Receipt Printer Animation for Checkout",
+    description:
+      "Free React receipt component: a printer feeds the receipt out line by line, and you drag to tear it off. Sound, reduced motion, shadcn install.",
+  },
   "liquid-action-menu": {
     title: "Gooey Floating Action Menu for React",
     description:
