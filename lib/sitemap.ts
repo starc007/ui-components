@@ -65,7 +65,7 @@ export function sitemap(): SitemapEntry[] {
     { url: `${SITE}/playground`, lastModified: "2026-11-27", changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE}/sponsors`, lastModified: "2026-11-24", changeFrequency: "monthly", priority: 0.3 },
     { url: `${SITE}/privacy`, lastModified: "2026-11-15", changeFrequency: "monthly", priority: 0.2 },
-    { url: `${SITE}/terms`, lastModified: "2026-11-15", changeFrequency: "monthly", priority: 0.2 },
+    { url: `${SITE}/terms`, lastModified: "2027-01-01", changeFrequency: "monthly", priority: 0.2 },
     { url: `${SITE}/refunds`, lastModified: "2026-11-15", changeFrequency: "monthly", priority: 0.2 },
   ];
   const feedPages: SitemapEntry[] = [
