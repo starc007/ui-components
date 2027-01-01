@@ -3,6 +3,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import vibegarden from "vibegarden/vite";
 
 // Every page path, written by `scripts/list-pages.ts`
 // (it needs the `@/` imports the config bundler can't resolve).
@@ -71,5 +72,6 @@ export default defineConfig({
       pages: prerenderPages(),
     }),
     viteReact(),
+    vibegarden(),
   ],
 });
