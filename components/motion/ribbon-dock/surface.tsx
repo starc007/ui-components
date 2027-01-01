@@ -75,7 +75,7 @@ function ditherGroups(vertical: boolean) {
                   key={path}
                   className="beui-rd-bloom"
                   d={path}
-                  style={{ transitionDelay: `${30 + stage * 10}ms` }}
+                  style={{ transitionDelay: `${75 + stage * 25}ms` }}
                 />
               ),
           )}
@@ -93,11 +93,12 @@ function getDither(vertical: boolean) {
 }
 
 export function Surface({
+  index,
   center,
   lag,
   rise,
   vertical,
-}: Record<"center" | "lag" | "rise", MotionValue<number>> & { vertical: boolean }) {
+}: Record<"center" | "lag" | "rise", MotionValue<number>> & { vertical: boolean; index: number }) {
   const id = useId();
   const paths = useTransform(() => surfacePaths(center.get(), lag.get(), rise.get(), vertical));
   const shape = useTransform(() => paths.get().shape);
@@ -136,7 +137,7 @@ export function Surface({
           <m.g style={{ opacity: light }}>
             <m.path className="beui-rd-underglow" d={focus} />
           </m.g>
-          <m.g style={{ x: offset }} fill="none" strokeLinecap="square">
+          <m.g key={index} style={{ x: offset }} fill="none" strokeLinecap="square">
             {getDither(vertical)}
           </m.g>
         </m.g>

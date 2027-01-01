@@ -3424,6 +3424,11 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
       "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Updating labels preserves focus. Reduced motion skips spring travel and shimmer.",
     faq: [
       {
+        question: "How do I change the colors?",
+        answer:
+          "Use primary or surface to follow your theme. Set tone to black or white for the original finish with a different gradient for each filter. The color swatch in the preview switches both docks.",
+      },
+      {
         question: "How do I use my own sections?",
         answer:
           "Pass four items with a short name, three options and an optional icon each. Use onSelect to receive the section and filter names. The four positions keep their filter choices when labels change.",
