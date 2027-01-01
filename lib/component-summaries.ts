@@ -253,7 +253,7 @@ export const componentSummaries: Record<string, string> = {
     "Cards that arc and flip between a deck, a fanned hand and a discard pile.",
   "bloom-menu":
     "A button that blooms open from its center into a grid of items.",
-  "receipt-printer": "A receipt that prints line by line, then tears off in your hand.",
+  "receipt-printer": "A receipt that bends and sways like real paper, and tears off in your hand.",
   "liquid-action-menu":
     "Action pills that bud off a round button like drops of liquid.",
   "feedback-widget":

@@ -820,7 +820,7 @@ export const componentSeo: Record<string, ComponentSeo> = {
   "receipt-printer": {
     title: "React Receipt Printer Animation for Checkout",
     description:
-      "Free React receipt component: a printer feeds the receipt out line by line, and you drag to tear it off. Sound, reduced motion, shadcn install.",
+      "Free React receipt component: the paper feeds out, curls and sways, then tears off when you pull it. Sound, reduced motion, shadcn install.",
   },
   "liquid-action-menu": {
     title: "Gooey Floating Action Menu for React",

@@ -14,22 +14,22 @@ test("receipt printer names the receipt and offers a button to tear it off", asy
     </ReceiptPrinter>,
   );
 
-  expect(getByRole("group", { name: "Receipt" }).textContent).toContain("Flat white");
+  expect(getByRole("figure", { name: "Receipt" }).textContent).toContain("Flat white");
   expect(getByRole("status").textContent).toBe("Printed");
   expect(getByRole("button", { name: "Tear off" }).getAttribute("aria-disabled")).toBe("false");
   expect((await axe(container)).violations).toEqual([]);
 });
 
-test("receipt printer keeps the button focusable but disabled before printing", async () => {
+test("receipt printer offers Print on the same button while it is empty", async () => {
   const { container, getByRole } = render(
-    <ReceiptPrinter printed={false}>
+    <ReceiptPrinter printed={false} onPrint={() => {}}>
       <ReceiptRow label="Total" value="$4.50" />
     </ReceiptPrinter>,
   );
 
-  const button = getByRole("button", { name: "Tear off" });
+  const button = getByRole("button", { name: "Print" });
   button.focus();
   expect(document.activeElement).toBe(button);
-  expect(button.getAttribute("aria-disabled")).toBe("true");
+  expect(button.getAttribute("aria-disabled")).toBe("false");
   expect((await axe(container)).violations).toEqual([]);
 });

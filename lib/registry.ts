@@ -3454,7 +3454,7 @@ export const registry: CategoryEntry[] = [
       {
         slug: "receipt-printer",
         name: "Receipt Printer",
-        description: "A small printer that feeds a receipt out of its slot one line at a time. Pull the paper until it rips, or press the button, and it falls away. Optional feed and rip sounds.",
+        description: "A small printer whose receipt behaves like paper: it feeds out, curls and sways, goes taut when you pull it, rips from one side to the other and flutters down. Optional feed and rip sounds.",
         file: "components/motion/receipt-printer.tsx",
         badge: "new",
         launchedAt: "2027-01-01",

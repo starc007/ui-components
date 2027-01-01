@@ -3871,29 +3871,29 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "receipt-printer": {
     overview:
-      "Receipt Printer is a React component for the moment after a payment. Set printed and a receipt feeds up out of the slot one line at a time, top line first, and the paper nods as each line stops. Once it is out, pull it in any direction: the slot holds on for a little, then the paper rips, follows the pointer and falls away when you let go. Every direct child is one line, so a receipt can hold rows, rules, a QR code or anything else. The space for the paper is always reserved, so the page does not move.",
+      "Receipt Printer is a React component for the moment after a payment. Set printed and a receipt feeds down out of the slot and hangs there. The paper is a chain of thin slices with weight, stiffness and a curl at the end, so it bends and sways, and a pointer passing over it stirs it. Pull it and it goes taut, then rips from one side to the other. Stop halfway and it dangles from the last corner. Once it is loose it follows your hand, and it flutters down when you let go. Its space is always reserved, so the page does not move.",
     useWhen: [
       "A checkout or booking ends and the confirmation should feel like something you receive.",
-      "An agent or a job finishes and its run summary should arrive line by line.",
+      "An agent or a job finishes and its run summary should come out as a printout.",
       "A point of sale or expense demo needs a receipt people want to play with.",
     ],
     accessibility:
-      "The receipt is a labelled group of real text, hidden from assistive technology until it prints, and a status line announces printing and printed. The Tear off button does what the drag does, so nothing needs a pointer, and it keeps keyboard focus after the receipt is gone. On touch, a sideways drag pulls the paper and a vertical one still scrolls the page. With reduced motion the receipt fades in and out whole, and only the button tears it.",
+      "The receipt is a labelled figure of real text, hidden from assistive technology until it prints, and a status line announces printing and printed. The button on the printer does what the drag does, so nothing needs a pointer, and it keeps keyboard focus as it changes between Print and Tear off. On touch, pulling down tears the paper. Swiping up from it still scrolls the page in browsers that support it; elsewhere, scroll from beside the paper. With reduced motion the receipt fades in and out flat, and the button tears it.",
     faq: [
       {
         question: "How do I control when it prints?",
         answer:
-          "With printed. Turning it on prints, and turning it off feeds the paper back in. Set it to false in onTear so the next receipt can print. onPrinted runs when the last line is out.",
+          "With printed. Turning it on prints, and turning it off feeds the paper back in. Set it to false in onTear so the next receipt can print. Pass onPrint to show a Print button on the printer, or leave it out and start it from your own checkout. onPrinted runs when the whole receipt is out.",
       },
       {
         question: "What can go on the receipt?",
         answer:
-          "Any elements. Each direct child counts as one line and the paper stops after it. ReceiptRow sets a label and a value on one line, and ReceiptRule draws a dashed rule. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
+          "Any static content: text, rules, a logo or a QR code. It is drawn once per slice so it can bend, so links, inputs and animations do not belong on it. ReceiptRow sets a label and a value on one line, and ReceiptRule draws a dashed rule. The paper stays white in dark mode, and text-muted-foreground and borders inside it adjust to match.",
       },
       {
         question: "Can I change the speed and sound?",
         answer:
-          "lineDuration sets the seconds per line, 0.15 by default. sound adds a soft feed noise per line and a rip, off by default, and SoundProvider sets the volume or mutes it.",
+          "duration sets about how many seconds printing takes, 2.2 by default. sound adds a soft feed noise and a rip, off by default, and SoundProvider sets the volume or mutes it.",
       },
     ],
   },
