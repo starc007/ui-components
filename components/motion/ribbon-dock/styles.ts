@@ -8,7 +8,6 @@ export const styles = `
   color: var(--primary-foreground);
   --surface: var(--primary);
   --edge: var(--border);
-  --ink: var(--primary);
   --pool: var(--primary-foreground);
   /* Positions are measured from the left, so the layout keeps one direction. Labels set their own. */
   direction: ltr;
@@ -23,9 +22,17 @@ export const styles = `
 .beui-ribbon[data-tone=surface] {
   color: var(--foreground);
   --surface: var(--background);
-  --ink: var(--background);
   --pool: var(--foreground);
 }
+.beui-rd-shell { filter: drop-shadow(0 5px 9px #00000014); }
+.beui-rd-rim, .beui-rd-spark { stroke: var(--pool); }
+.beui-rd-rim { opacity: .36; }
+.beui-rd-spark { opacity: .72; }
+@media (prefers-reduced-motion: no-preference) {
+  .beui-ribbon[data-open=true] .beui-rd-rim { animation: beui-rd-bloom 240ms ease-out both; }
+  .beui-ribbon[data-open=true] .beui-rd-spark { animation: beui-rd-bloom 220ms ease-out 70ms both; }
+}
+@keyframes beui-rd-bloom { from { opacity: 0; } }
 .beui-rd-surface {
   width: 100%;
   height: 100%;
@@ -88,7 +95,6 @@ export const styles = `
   padding: 1.2cqw;
 }
 
-.beui-rd-paint { padding: inherit; }
 .beui-rd-options {
   font-size: 3.8cqw;
   font-weight: 500;
@@ -127,27 +133,17 @@ export const styles = `
     transform: var(--word-from);
   }
 }
-.beui-rd-highlight {
-  opacity: 0;
-  transition: opacity 120ms ease-out;
+.beui-rd-options button {
+  font-weight: inherit;
+  opacity: .78;
+  transition: opacity 150ms ease;
 }
-.beui-rd-options[data-ready=true] .beui-rd-highlight {
+.beui-rd-options button:is([aria-pressed=true], :focus-visible) {
   opacity: 1;
-  transition: opacity 290ms ease;
-}
-.beui-rd-selection { color: var(--ink); }
-.beui-rd-color { background: var(--pool); }
-.beui-rd-options button::before {
-  content: '';
-  position: absolute;
-  inset: 0 .4cqw;
-  border-radius: inherit;
-  opacity: 0;
-  background: currentColor;
-  transition: opacity 160ms ease-out;
+  font-weight: 600;
 }
 @media (hover:hover) and (pointer:fine) {
-  .beui-rd-options [aria-pressed=false]:hover::before { opacity: .08; }
+  .beui-rd-options button:hover { opacity: 1; }
 }
 .beui-ribbon[data-vertical=true] {
   width: 100cqw;
@@ -173,7 +169,6 @@ export const styles = `
   width: 34%;
   height: 20.5cqw;
   padding: 1.25cqw .5cqw;
-  --lens-inset: 1.35cqw;
 }
 /* Keep the whole row interactive, including the space between highlights. */
 .beui-ribbon[data-vertical=true] .beui-rd-options button::after {
@@ -183,12 +178,6 @@ export const styles = `
 }
 .beui-ribbon[data-vertical=true] .beui-rd-options button:first-child::after { left: -2.5cqw; }
 .beui-ribbon[data-vertical=true] .beui-rd-options button:last-child::after { right: -2.5cqw; }
-.beui-ribbon[data-vertical=true] .beui-rd-color {
-  inset-inline: var(--lens-inset);
-}
-.beui-ribbon[data-vertical=true] .beui-rd-options button::before {
-  inset: 0 1.5cqw;
-}
 .beui-ribbon[data-vertical=true] .beui-rd-word {
   /* The label runs across the row, so it gets the row's depth rather than its slot. */
   width: 18cqw;
