@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl";
 import { PRO_BUNDLE_PRICE_USD } from "@/components/app/docs/pro-card";
 import { ProCta } from "@/components/app/pro-cta";
 import { useProCounts } from "@/components/app/pro-counts";
-import { formatUsd, sale, salePrice, saleProUrl, useSaleLive } from "@/components/app/sale";
+import { formatUsd, salePrice, saleProUrl, useSale } from "@/components/app/sale";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_IN, EASE_OUT } from "@/lib/ease";
@@ -71,7 +71,7 @@ export function ProPopup() {
   const pathname = usePathname();
   const tPro = useTranslations("Landing.pro");
   const still = useReducedMotion() ?? false;
-  const onSale = useSaleLive();
+  const sale = useSale();
   const counts = useProCounts();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -95,7 +95,7 @@ export function ProPopup() {
   useFocusTrap(open, panel, { onEscape: close });
   useScrollLock(open);
 
-  const price = onSale ? salePrice(PRO_BUNDLE_PRICE_USD) : PRO_BUNDLE_PRICE_USD;
+  const price = sale ? salePrice(sale, PRO_BUNDLE_PRICE_USD) : PRO_BUNDLE_PRICE_USD;
 
   // Worded as on the home page's Pro band.
   const features = [
@@ -193,16 +193,16 @@ export function ProPopup() {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-baseline gap-x-1.5">
                     <span className="text-xl font-medium tracking-tight tabular-nums">{formatUsd(price)}</span>
-                    {onSale ? (
+                    {sale ? (
                       <del className="text-sm text-muted-foreground tabular-nums">{formatUsd(PRO_BUNDLE_PRICE_USD)}</del>
                     ) : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {onSale ? t("saleEnds", { percent: sale.percent, end: sale.endLabel }) : t("lifetime")}
+                    {sale ? t("saleEnds", { percent: sale.percent, end: sale.endLabel }) : t("lifetime")}
                   </p>
                 </div>
                 <ProCta
-                  href={onSale ? saleProUrl("popup") : PRO_URL}
+                  href={sale ? saleProUrl(sale, "popup") : PRO_URL}
                   target="_blank"
                   rel="noreferrer noopener"
                   onClick={close}

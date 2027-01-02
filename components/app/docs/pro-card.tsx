@@ -3,7 +3,7 @@
 import { useTranslations } from "use-intl";
 import { ProSalePrice } from "@/components/app/docs/pro-sale-price";
 import { ProCta } from "@/components/app/pro-cta";
-import { formatUsd, sale, saleProUrl, useSaleLive } from "@/components/app/sale";
+import { formatUsd, saleProUrl, useSale } from "@/components/app/sale";
 
 /** Web + Mobile lifetime on pro.beui.dev. */
 export const PRO_BUNDLE_PRICE_USD = 249;
@@ -14,7 +14,7 @@ const PRO_URL =
 export function ProCard() {
   const t = useTranslations("Docs.proCard");
   const tSale = useTranslations("Docs.proSale");
-  const onSale = useSaleLive();
+  const sale = useSale();
 
   return (
     <section
@@ -36,13 +36,13 @@ export function ProCard() {
           id="beui-pro-card-title"
           className="text-sm font-medium leading-tight text-foreground"
         >
-          {onSale ? tSale("heading", { percent: sale.percent }) : t("heading")}
+          {sale ? tSale("heading", { percent: sale.percent }) : t("heading")}
         </h2>
         <p className="mt-1 text-xs leading-4.5 text-muted-foreground">
           {t("summary")}
         </p>
-        {onSale ? (
-          <ProSalePrice dollars={PRO_BUNDLE_PRICE_USD} />
+        {sale ? (
+          <ProSalePrice sale={sale} dollars={PRO_BUNDLE_PRICE_USD} />
         ) : (
           <p className="mt-2 text-xs leading-5 font-medium text-foreground">
             {t("price", { price: formatUsd(PRO_BUNDLE_PRICE_USD) })}
@@ -50,7 +50,7 @@ export function ProCard() {
         )}
       </div>
       <ProCta
-        href={onSale ? saleProUrl("component_sidebar") : PRO_URL}
+        href={sale ? saleProUrl(sale, "component_sidebar") : PRO_URL}
         target="_blank"
         rel="noreferrer noopener"
         className="min-h-9 w-full text-xs"

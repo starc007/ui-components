@@ -6,7 +6,7 @@ import { PRO_BUNDLE_PRICE_USD } from "@/components/app/docs/pro-card";
 import { ProSalePrice } from "@/components/app/docs/pro-sale-price";
 import { ProCta } from "@/components/app/pro-cta";
 import { useProCounts } from "@/components/app/pro-counts";
-import { formatUsd, saleProUrl, useSaleLive } from "@/components/app/sale";
+import { formatUsd, saleProUrl, useSale } from "@/components/app/sale";
 import { cn } from "@/lib/utils";
 import { PRO_URL } from "./landing-data";
 import { SectionHeading } from "./section-heading";
@@ -15,7 +15,7 @@ import { SectionHeading } from "./section-heading";
 export function ProBand({ placement, className }: { placement: string; className?: string }) {
   const t = useTranslations("Landing.pro");
   const tHero = useTranslations("Landing.hero");
-  const onSale = useSaleLive();
+  const sale = useSale();
   const counts = useProCounts();
 
   const features = [
@@ -36,15 +36,15 @@ export function ProBand({ placement, className }: { placement: string; className
           action={
             <div className="flex flex-col items-start gap-1 sm:items-end">
               <ProCta
-                href={onSale ? saleProUrl(placement) : PRO_URL(placement)}
+                href={sale ? saleProUrl(sale, placement) : PRO_URL(placement)}
                 target="_blank"
                 rel="noreferrer noopener"
               >
                 {t("explore")}
                 <span className="sr-only"> {tHero("opensInNewTab")}</span>
               </ProCta>
-              {onSale ? (
-                <ProSalePrice dollars={PRO_BUNDLE_PRICE_USD} />
+              {sale ? (
+                <ProSalePrice sale={sale} dollars={PRO_BUNDLE_PRICE_USD} />
               ) : (
                 <p className="mt-2 text-xs text-muted-foreground">
                   {t("price", { price: formatUsd(PRO_BUNDLE_PRICE_USD) })}

@@ -152,7 +152,7 @@
     "explore": "Explore beUI Pro"
   },
   "proSale": {
-    "heading": "Christmas sale: {percent}% off",
+    "heading": "Sale: {percent}% off",
     "price": "<del>{was}</del> {price} lifetime access",
     "ends": "Until {end}, applied at checkout"
   },
