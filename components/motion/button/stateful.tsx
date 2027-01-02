@@ -10,6 +10,7 @@ import {
 import {
   forwardRef,
   type ReactNode,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -126,11 +127,21 @@ function TextSlot({
   // Measure strings with the same per-letter layout as the cascade. Measuring
   // the whole string preserves kerning, which can make it narrower than the
   // inline-block letters and clip the final glyph during the width animation.
-  useLayoutEffect(() => {
+  const measure = useCallback(() => {
     const nextWidth = measureRef.current?.offsetWidth;
     if (!nextWidth) return;
     setWidth((current) => (current === nextWidth ? current : nextWidth));
-  });
+  }, []);
+  useLayoutEffect(measure);
+
+  // A font that loads late or a new text size changes the label without a render.
+  useEffect(() => {
+    const node = measureRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [measure]);
 
   return (
     <motion.span
