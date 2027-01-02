@@ -604,7 +604,7 @@ export const componentSeo: Record<string, ComponentSeo> = {
   "ribbon-dock": {
     title: "Ribbon Dock Navigation for React",
     description:
-      "Add a horizontal or vertical React dock with animated icons, a filter menu for each section and keyboard controls. Install with shadcn or copy the source.",
+      "Add a horizontal or vertical React dock with a liquid bridge, a filter menu for each section and keyboard controls. Install with shadcn or copy the source.",
   },
   "expandable-tabs": {
     title: "Expandable Icon Tabs for React",

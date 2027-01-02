@@ -22,6 +22,18 @@ test("Ribbon Dock exposes the selected filter and returns focus on Escape", asyn
   expect(filters.hasAttribute("inert")).toBe(true);
 });
 
+test("Ribbon Dock stays open when the window loses focus", () => {
+  const { getByRole } = render(<RibbonDock />);
+  const home = getByRole("button", { name: "Home" });
+  act(() => home.focus());
+  const filters = getByRole("group", { name: "Home filters", hidden: true });
+  expect(filters.hasAttribute("inert")).toBe(false);
+  // A window blur reaches the button without moving document.activeElement.
+  fireEvent.focusOut(home, { relatedTarget: null });
+  expect(document.activeElement).toBe(home);
+  expect(filters.hasAttribute("inert")).toBe(false);
+});
+
 test("Ribbon Dock keeps focus when section and filter names change", async () => {
   const { container, getByRole, rerender } = render(<RibbonDock vertical />);
   const home = getByRole("button", { name: "Home" });

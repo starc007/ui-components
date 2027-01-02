@@ -3415,18 +3415,18 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "ribbon-dock": {
     overview:
-      "Ribbon Dock pairs four sections with three filters each. Hover over an icon to preview its filters, then click or tap to keep them open. A dotted bridge follows the active icon, and each section remembers its last filter.",
+      "Ribbon Dock pairs four sections with three filters each. Hover over an icon to preview its filters, then click or tap to keep them open. The filters rise out of the bar like a drop, joined by a liquid neck that leans and thins as it follows the active icon. Each section remembers its last filter.",
     useWhen: [
       "A media library needs quick access to images and videos from one toolbar.",
       "A dashboard uses a bottom bar on phones and a side rail on wider screens.",
     ],
     accessibility:
-      "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Updating labels preserves focus. Reduced motion skips spring travel and shimmer.",
+      "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Updating labels or switching windows preserves focus. Reduced motion skips all movement and keeps the fades.",
     faq: [
       {
         question: "How do I change the colors?",
         answer:
-          "Use primary or surface to follow your theme. Set tone to black or white for the original finish with a different gradient for each filter. The color swatch in the preview switches both docks.",
+          "Set tone to primary for your primary color, or surface for the page background with a border. Both follow your theme in light and dark.",
       },
       {
         question: "How do I use my own sections?",
