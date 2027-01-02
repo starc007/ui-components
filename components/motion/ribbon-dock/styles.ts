@@ -8,7 +8,6 @@ export const styles = `
   color: var(--primary-foreground);
   --surface: var(--primary);
   --edge: var(--border);
-  --pool: var(--primary-foreground);
   /* Positions are measured from the left, so the layout keeps one direction. Labels set their own. */
   direction: ltr;
   --ribbon-ease: ${EASE_OUT_CSS};
@@ -22,17 +21,7 @@ export const styles = `
 .beui-ribbon[data-tone=surface] {
   color: var(--foreground);
   --surface: var(--background);
-  --pool: var(--foreground);
 }
-.beui-rd-shell { filter: drop-shadow(0 5px 9px #00000014); }
-.beui-rd-rim, .beui-rd-spark { stroke: var(--pool); }
-.beui-rd-rim { opacity: .36; }
-.beui-rd-spark { opacity: .72; }
-@media (prefers-reduced-motion: no-preference) {
-  .beui-ribbon[data-open=true] .beui-rd-rim { animation: beui-rd-bloom 240ms ease-out both; }
-  .beui-ribbon[data-open=true] .beui-rd-spark { animation: beui-rd-bloom 220ms ease-out 70ms both; }
-}
-@keyframes beui-rd-bloom { from { opacity: 0; } }
 .beui-rd-surface {
   width: 100%;
   height: 100%;
@@ -95,6 +84,7 @@ export const styles = `
   padding: 1.2cqw;
 }
 
+.beui-rd-paint { padding: inherit; }
 .beui-rd-options {
   font-size: 3.8cqw;
   font-weight: 500;
@@ -133,18 +123,21 @@ export const styles = `
     transform: var(--word-from);
   }
 }
-.beui-rd-options button {
-  font-weight: inherit;
-  opacity: .78;
-  transition: opacity 150ms ease;
+
+.beui-rd-shell { filter: drop-shadow(0 5px 9px #00000014); }
+.beui-rd-icon {position:relative}
+.beui-rd-fill {position:absolute;inset:0;opacity:0;transform:scale(.88);transition:opacity 175ms ease,transform 260ms var(--ribbon-ease)}
+[data-open=true]>.beui-rd-icon .beui-rd-fill {opacity:1;transform:none}
+.beui-rd-word {opacity:.69;transition:opacity 310ms ease,scale 440ms cubic-bezier(.22,.7,.22,1),font-weight 340ms ease}
+.beui-rd-word[data-selected=true] {opacity:1;scale:1.09;font-weight:700}
+.beui-rd-indicator {position:absolute;inset:0 auto 0 0;width:33.333333%;pointer-events:none}
+.beui-rd-grain {position:absolute;left:50%;top:calc(50% + 3.6cqw);translate:-50% -50%;display:flex;align-items:center;gap:.52cqw}
+.beui-ribbon[data-vertical=true] .beui-rd-grain {left:calc(50% + 3.55cqw);top:50%;rotate:-90deg}
+.beui-rd-grain i {border-radius:50%;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  .beui-ribbon[data-open=true] .beui-rd-grain i {animation:beui-rd-glint 2.85s ease-in-out infinite}
 }
-.beui-rd-options button:is([aria-pressed=true], :focus-visible) {
-  opacity: 1;
-  font-weight: 600;
-}
-@media (hover:hover) and (pointer:fine) {
-  .beui-rd-options button:hover { opacity: 1; }
-}
+@keyframes beui-rd-glint {0%,100%{opacity:.52}36%{opacity:1}76%{opacity:.52}}
 .beui-ribbon[data-vertical=true] {
   width: 100cqw;
   aspect-ratio: 100 / 47;

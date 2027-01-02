@@ -1,6 +1,7 @@
 "use client";
 import { CircleUserRound, Folder, House, Layers } from "lucide-react";
 import {
+  AnimatePresence,
   animate,
   motion as m,
   useMotionValue,
@@ -10,11 +11,18 @@ import {
 } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { EASE_OUT } from "@/lib/ease";
 import { useDismiss } from "@/lib/hooks/use-dismiss";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { filterHalfWidth, filterOvershoot, rowCenter, smooth } from "./ribbon-dock/geometry";
+import {
+  clamp,
+  filterHalfWidth,
+  filterOvershoot,
+  rowCenter,
+  smooth,
+} from "./ribbon-dock/geometry";
 import { styles } from "./ribbon-dock/styles";
 import { Surface } from "./ribbon-dock/surface";
 
@@ -47,7 +55,12 @@ export type RibbonDockItem = {
 };
 export type RibbonDockProps = {
   /** Four sections in display order. Defaults to Home, Stacks, Library and Profile. */
-  items?: readonly [RibbonDockItem, RibbonDockItem, RibbonDockItem, RibbonDockItem];
+  items?: readonly [
+    RibbonDockItem,
+    RibbonDockItem,
+    RibbonDockItem,
+    RibbonDockItem,
+  ];
   /** Fill from your theme: the primary color, or the page background with a border. Default: primary. */
   tone?: "primary" | "surface";
   /** Open filters to the right of a vertical rail. Default: false. */
@@ -66,27 +79,34 @@ export type RibbonDockProps = {
   className?: string;
 };
 type FilterIndex = 0 | 1 | 2;
-export type RibbonDockValue = readonly [FilterIndex, FilterIndex, FilterIndex, FilterIndex];
+export type RibbonDockValue = readonly [
+  FilterIndex,
+  FilterIndex,
+  FilterIndex,
+  FilterIndex,
+];
 const sectionIcons = [House, Layers, Folder, CircleUserRound];
 
-// The ribbon stretches between pairs of springs that chase the same target at
+// The liquid look comes from pairs of springs that chase the same target at
 // different speeds, which the shared one-speed tokens can't do. They use stiffness
 // and damping, so a change of direction mid-flight keeps its momentum.
 const spring = (stiffness: number, damping: number) =>
   ({ type: "spring", stiffness, damping }) as const;
 /** The filter row pushes out of the bar and settles with a small overshoot. */
-const SPRING_RISE = spring(385, 32);
+const SPRING_RISE = spring(330, 30);
 /** It drains back faster, without a rebound. */
 const SPRING_DRAIN = spring(560, 47);
 /** The foot of the bridge reaches the next section first. */
-const SPRING_FOOT = spring(520, 42);
+const SPRING_FOOT = spring(430, 37);
 /** The filter row follows, which leans the neck. */
-const SPRING_ROW = spring(270, 28);
-/** The gradient stretches between the leading and trailing springs. */
-const SPRING_LEAD = spring(560, 41);
-const SPRING_TAIL = spring(250, 28);
+const SPRING_ROW = spring(292, 30);
+const SPRING_FILTER = spring(190, 26);
 
-function useTravel(target: number, transition: ReturnType<typeof spring>, instant = false) {
+function useTravel(
+  target: number,
+  transition: ReturnType<typeof spring>,
+  instant = false,
+) {
   const reduced = useReducedMotion();
   const value = useMotionValue(target);
   useEffect(() => {
@@ -101,14 +121,31 @@ function useTravel(target: number, transition: ReturnType<typeof spring>, instan
 }
 
 // A whole word moves as one piece, so spaces and joined scripts keep their shape.
-function Word({ label, column }: { label: string; column: number }) {
+function Word({
+  label,
+  column,
+  selected,
+}: {
+  label: string;
+  column: number;
+  selected: boolean;
+}) {
+  const reduced = useReducedMotion();
   return (
-    <span className="beui-rd-word" aria-hidden="true">
-      <span className="beui-rd-line" key={label}>
-        <span dir="auto" style={{ transitionDelay: `${column * 24}ms` }}>
-          {label}
-        </span>
-      </span>
+    <span className="beui-rd-word" data-selected={selected} aria-hidden="true">
+      <AnimatePresence initial={false}>
+        <m.span
+          className="beui-rd-line"
+          key={label}
+          style={{ opacity: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, filter: reduced ? "blur(0px)" : "blur(3px)" }}
+          transition={{ duration: 0.11, ease: EASE_OUT }}
+        >
+          <span dir="auto" style={{ transitionDelay: `${column * 24}ms` }}>
+            {label}
+          </span>
+        </m.span>
+      </AnimatePresence>
     </span>
   );
 }
@@ -116,6 +153,45 @@ function Word({ label, column }: { label: string; column: number }) {
 // These are positional controls. Renaming a section or a filter must not remount a focused button.
 const sectionSlots = ["first", "second", "third", "fourth"];
 const slots = ["start", "middle", "end"];
+
+const iconFills = [
+  <path key="home" d="M3 10 12 2.5 21 10V21H15V13H9V21H3Z" />,
+  <path key="stacks" d="M2 7 12 2 22 7 12 12Z" />,
+  <path
+    key="library"
+    d="M2 5Q2 3 4 3H9L12 6H20Q22 6 22 8V19Q22 21 20 21H4Q2 21 2 19Z"
+  />,
+  <g key="profile">
+    <circle cx="12" cy="10" r="4" />
+    <path d="M5 19C6 13 18 13 19 19Q12 25 5 19Z" />
+  </g>,
+];
+
+function Underline({ index, instant }: { index: number; instant: boolean }) {
+  const selected = useTravel(index, SPRING_FILTER, instant);
+  const transform = useTransform(
+    () => `translate3d(${selected.get() * 100}%,0,0)`,
+  );
+  return (
+    <m.span className="beui-rd-indicator" style={{ transform }}>
+      <span className="beui-rd-grain">
+        {[-3, -2, -1, 0, 1, 2, 3].map((n) => {
+          const size = 2.6 - 0.43 * Math.abs(n);
+          return (
+            <i
+              key={n}
+              style={{
+                width: size,
+                height: size,
+                animationDelay: `${(n - 4) * 135}ms`,
+              }}
+            />
+          );
+        })}
+      </span>
+    </m.span>
+  );
+}
 
 export function RibbonDock({
   items,
@@ -152,22 +228,37 @@ export function RibbonDock({
   const target = vertical ? 125 + 250 * index : 185 + 210 * index;
   const center = useTravel(target, SPRING_FOOT, rise.get() < 0.02);
   const lag = useTravel(target, SPRING_ROW, rise.get() < 0.02);
-  const row = useTravel(rowCenter(target, vertical), SPRING_ROW, rise.get() < 0.02);
-  const lead = useTravel(filters[index], SPRING_LEAD);
-  const tail = useTravel(filters[index], SPRING_TAIL);
+  const row = useTravel(
+    rowCenter(target, vertical),
+    SPRING_ROW,
+    rise.get() < 0.02,
+  );
+  const optionClip = useTransform(() => {
+    const lift = clamp(rise.get()) ** 2;
+    if (lift === 1) return "none";
+    const inset = (1 - smooth((lift - 0.32) / 0.68)) * 68;
+    return `inset(${(1 - lift) * 155}% ${inset}% 0 round 100px)`;
+  });
   const bubble = useTransform(
     () =>
       `translate(${(rowCenter(row.get(), vertical) - filterHalfWidth(vertical)) / 10}cqw, ${-filterOvershoot(rise.get(), vertical) / 10}cqw)`,
   );
-  const reveal = useTransform(() => smooth((rise.get() - 0.81) / 0.14));
+  const reveal = useTransform(() => smooth((rise.get() - 0.5) / 0.3));
   const [unfolded, setUnfolded] = useState(false);
   useMotionValueEvent(rise, "change", (value) => {
     const ready = value >= 0.6;
     if (ready !== unfolded) setUnfolded(ready);
   });
   // Changing the filter group under keyboard focus would change the action of Enter.
-  const previewWithMouse = (pointerType: string, sectionIndex: number | null) => {
-    if (canHover && pointerType === "mouse" && !options.current?.querySelector(":focus-visible"))
+  const previewWithMouse = (
+    pointerType: string,
+    sectionIndex: number | null,
+  ) => {
+    if (
+      canHover &&
+      pointerType === "mouse" &&
+      !options.current?.querySelector(":focus-visible")
+    )
       show(sectionIndex);
   };
   const show = (i: number | null) => {
@@ -182,7 +273,10 @@ export function RibbonDock({
   useDismiss(
     open,
     (reason) => {
-      if (reason === "escape" && root.current?.contains(document.activeElement)) {
+      if (
+        reason === "escape" &&
+        root.current?.contains(document.activeElement)
+      ) {
         root.current.querySelectorAll("button")[index]?.focus();
       }
       close();
@@ -195,7 +289,9 @@ export function RibbonDock({
     setLast(i);
     setPreview(null);
     if (filter !== filters[i]) {
-      const next: [FilterIndex, FilterIndex, FilterIndex, FilterIndex] = [...filters];
+      const next: [FilterIndex, FilterIndex, FilterIndex, FilterIndex] = [
+        ...filters,
+      ];
       next[i] = filter;
       if (value === undefined) setFilters(next);
       onChange?.(next);
@@ -217,7 +313,7 @@ export function RibbonDock({
         className="beui-ribbon relative select-none"
         data-tone={tone}
         data-vertical={vertical}
-        data-open={open}
+        data-open={active !== null}
         aria-label={t("dock")}
         onPointerLeave={(e) => previewWithMouse(e.pointerType, null)}
         onBlur={(e) => {
@@ -227,8 +323,6 @@ export function RibbonDock({
         }}
       >
         <Surface
-          lead={lead}
-          tail={tail}
           vertical={vertical}
           center={center}
           lag={lag}
@@ -249,7 +343,12 @@ export function RibbonDock({
                 className="absolute top-0 flex h-full items-center"
                 style={{
                   transform: `translateX(${vertical || active === null ? 25 * i : 21 * i + (i > active ? 16 : 0)}cqw)`,
-                  width: vertical || active === null ? "25%" : i === active ? "37%" : "21%",
+                  width:
+                    vertical || active === null
+                      ? "25%"
+                      : i === active
+                        ? "37%"
+                        : "21%",
                 }}
                 onPointerEnter={(e) => previewWithMouse(e.pointerType, i)}
                 onFocus={(e) => {
@@ -260,11 +359,24 @@ export function RibbonDock({
                   if (e.detail !== 0) return choose(i);
                   // Remove inert before transferring keyboard focus to the selected filter.
                   flushSync(() => choose(i));
-                  options.current?.querySelectorAll("button")[filters[i]]?.focus();
+                  options.current
+                    ?.querySelectorAll("button")
+                    [filters[i]]?.focus();
                 }}
               >
                 <span className="beui-rd-icon" aria-hidden="true">
-                  {icon ?? <SectionIcon strokeWidth={1.75} />}
+                  {icon ?? (
+                    <>
+                      <SectionIcon strokeWidth={1.75} />
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true" className="beui-rd-fill"
+                        fill="currentColor"
+                      >
+                        {iconFills[i]}
+                      </svg>
+                    </>
+                  )}
                 </span>
                 <span className="beui-rd-name" aria-hidden="true" dir="auto">
                   {name}
@@ -281,9 +393,29 @@ export function RibbonDock({
           inert={active === null}
           style={{ transform: bubble, opacity: reveal }}
         >
+          {/* Only clip the paint. The three real buttons stay tappable from the first frame. */}
+          <m.div
+            className="beui-rd-paint pointer-events-none absolute inset-0"
+            aria-hidden="true"
+            style={{ clipPath: optionClip }}
+          >
+            <div
+              data-ready={open && unfolded}
+              className="beui-rd-options relative grid h-full grid-cols-3 items-center"
+            >
+              {section.options.map((option, i) => (
+                <Word
+                  key={slots[i]}
+                  label={option}
+                  column={i}
+                  selected={filters[index] === i}
+                />
+              ))}
+              <Underline index={filters[index]} instant={rise.get() < 0.02} />
+            </div>
+          </m.div>
           <div
             ref={options}
-            data-ready={open && unfolded}
             className="beui-rd-options relative grid h-full grid-cols-3"
           >
             {section.options.map((option, i) => (
@@ -294,9 +426,7 @@ export function RibbonDock({
                 className="relative rounded-full"
                 aria-pressed={filters[index] === i}
                 onClick={() => choose(index, i as FilterIndex)}
-              >
-                <Word label={option} column={i} />
-              </button>
+              />
             ))}
           </div>
         </m.div>
