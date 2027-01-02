@@ -3617,7 +3617,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "otp-input": {
     overview:
-      "OTP Input is a one-time code input for React, built with Framer Motion and Tailwind CSS. A focus ring glides between slots, each digit rolls into place, an error status shakes the row and a success status draws a check. It handles typing, pasting a full code and SMS autofill, and can mask digits as dots.",
+      "OTP Input is a one-time code input for React, built with Framer Motion and Tailwind CSS. A focus ring glides between slots, each digit rolls into place, an error status shakes the row and a success status draws a check. It handles typing, pasting a full code (including the long-press Paste menu on iOS) and SMS autofill, and can mask digits as dots.",
     useWhen: [
       "A login or sign-up flow verifies an email or phone number with a six digit code.",
       "A two factor authentication screen asks for a code from an authenticator app.",
