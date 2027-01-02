@@ -834,7 +834,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   button: {
     overview:
-      "Button is a set of animated React buttons built with Framer Motion and Tailwind CSS. The base Button scales down on press with a spring, lifts slightly on hover, and comes in primary, secondary, ghost and outline variants with an optional Material-style press ripple. StatefulButton swaps between idle, loading, success and error with a letter cascade and resizing width, MagneticButton is pulled toward the cursor, and MetallicButton frames a neutral surface with a chrome rim and a traveling reflection.",
+      "Button is a set of animated React buttons built with Framer Motion and Tailwind CSS. The base Button scales down on press with a spring, lifts slightly on hover, and comes in primary, secondary, ghost and outline variants with an optional Material-style press ripple. StatefulButton swaps between idle, loading, success and error with a letter cascade and a width that follows the label, also when a font loads late or the text size changes, MagneticButton is pulled toward the cursor, and MetallicButton frames a neutral surface with a chrome rim and a traveling reflection.",
     useWhen: [
       "A form submit or save action should show loading, success and error states without a separate spinner component.",
       "A landing page needs a primary call to action with a tactile press and an eye-catching magnetic or metallic style.",
