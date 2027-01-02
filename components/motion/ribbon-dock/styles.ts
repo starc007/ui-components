@@ -11,7 +11,7 @@ export const styles = `
   /* Positions are measured from the left, so the layout keeps one direction. Labels set their own. */
   direction: ltr;
   --ribbon-ease: ${EASE_OUT_CSS};
-  /* Follows the foot spring, so labels ride along with their pill. */
+  /* Follows the foot spring, so labels ride along with the neck. */
   --slide: 300ms cubic-bezier(0.3, 0.55, 0.3, 1);
   /* Labels surface from the side the bar is on. */
   --word-from: translateY(55%) scale(.92);
@@ -41,7 +41,6 @@ export const styles = `
 .beui-rd-options button:focus-visible {
   outline-offset: 1px;
 }
-.beui-rd-options button[aria-pressed=true]:focus-visible { outline-color: var(--pool); }
 .beui-rd-bar button:focus-visible { border-radius: 999px; }
 .beui-rd-icon {
   display: grid;
@@ -123,8 +122,18 @@ export const styles = `
     transform: var(--word-from);
   }
 }
-
-.beui-rd-shell { filter: drop-shadow(0 5px 9px #00000014); }
+.beui-rd-options button::before {
+  content: '';
+  position: absolute;
+  inset: 0 .4cqw;
+  border-radius: inherit;
+  opacity: 0;
+  background: currentColor;
+  transition: opacity 160ms ease-out;
+}
+@media (hover:hover) and (pointer:fine) {
+  .beui-rd-options button[aria-pressed=false]:hover::before { opacity: .08; }
+}
 .beui-rd-icon {position:relative}
 .beui-rd-fill {position:absolute;inset:0;opacity:0;transform:scale(.88);transition:opacity 175ms ease,transform 260ms var(--ribbon-ease)}
 [data-open=true]>.beui-rd-icon .beui-rd-fill {opacity:1;transform:none}
@@ -163,6 +172,7 @@ export const styles = `
   height: 20.5cqw;
   padding: 1.25cqw .5cqw;
 }
+.beui-ribbon[data-vertical=true] .beui-rd-options button::before { inset: 0 1.5cqw; }
 /* Keep the whole row interactive, including the space between highlights. */
 .beui-ribbon[data-vertical=true] .beui-rd-options button::after {
   content: '';

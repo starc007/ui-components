@@ -3276,7 +3276,7 @@ export const registry: CategoryEntry[] = [
       {
         slug: "ribbon-dock",
         name: "Ribbon Dock",
-        description: "A horizontal or vertical dock with four sections. A curved bridge connects the active icon to three filters.",
+        description: "A horizontal or vertical dock with four sections. A liquid bridge connects the active icon to three filters.",
         file: "components/motion/ribbon-dock.tsx",
         badge: "new",
         launchedAt: "2027-01-02",

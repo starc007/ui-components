@@ -93,13 +93,14 @@ const sectionIcons = [House, Layers, Folder, CircleUserRound];
 const spring = (stiffness: number, damping: number) =>
   ({ type: "spring", stiffness, damping }) as const;
 /** The filter row pushes out of the bar and settles with a small overshoot. */
-const SPRING_RISE = spring(330, 30);
+const SPRING_RISE = spring(360, 27);
 /** It drains back faster, without a rebound. */
 const SPRING_DRAIN = spring(560, 47);
 /** The foot of the bridge reaches the next section first. */
-const SPRING_FOOT = spring(430, 37);
+const SPRING_FOOT = spring(520, 42);
 /** The filter row follows, which leans the neck. */
-const SPRING_ROW = spring(292, 30);
+const SPRING_ROW = spring(150, 19);
+/** The dotted underline glides to the selected filter. */
 const SPRING_FILTER = spring(190, 26);
 
 function useTravel(

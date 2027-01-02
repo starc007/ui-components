@@ -3415,7 +3415,7 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
 
   "ribbon-dock": {
     overview:
-      "Ribbon Dock pairs four sections with three filters each. Hover over an icon to preview its filters, then click or tap to keep them open. A curved bridge connects the active section to its filters. A dotted underline moves beneath the selected filter. Each section remembers its last filter.",
+      "Ribbon Dock pairs four sections with three filters each. Hover over an icon to preview its filters, then click or tap to keep them open. The filters rise out of the bar like a drop, joined by a liquid neck that leans as it follows the active icon. A dotted underline moves beneath the selected filter. Each section remembers its last filter.",
     useWhen: [
       "A media library needs quick access to images and videos from one toolbar.",
       "A dashboard uses a bottom bar on phones and a side rail on wider screens.",

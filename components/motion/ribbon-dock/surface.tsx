@@ -23,7 +23,6 @@ export function Surface({
       viewBox={vertical ? "0 -120 1000 470" : "0 0 1000 350"}
     >
       <m.path
-        className="beui-rd-shell"
         d={shape}
         fill="var(--surface)"
         stroke="var(--edge)"

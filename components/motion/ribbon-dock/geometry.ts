@@ -7,9 +7,9 @@ export function smooth(t: number) {
 }
 
 /** How far the top of the neck may trail its foot, in viewBox units. */
-const MAX_LEAN = 32;
+const MAX_LEAN = 74;
 /** The rise spring may pass its target by this much, so the row settles like a drop. */
-const MAX_RISE = 1.018;
+const MAX_RISE = 1.06;
 
 // The SVG and the HTML filter row use the same 1000-unit coordinate system.
 export function filterHalfWidth(vertical: boolean) {
@@ -45,7 +45,7 @@ export function surfacePaths(
   const lean = MAX_LEAN * Math.tanh((lag - x) / MAX_LEAN) * roll;
   const tip = x + lean;
   // A leaning neck is narrower across, so give some width back.
-  const waist = (63 - 52 * roll) * (1 + 0.2 * (Math.abs(lean) / MAX_LEAN));
+  const waist = (63 - 45 * roll) * (1 + 0.2 * (Math.abs(lean) / MAX_LEAN));
   const half = filterHalfWidth(vertical);
   const radius = vertical ? 48 : 55;
   // Before it spreads, the row is a round drop on a short neck.
@@ -65,7 +65,7 @@ export function surfacePaths(
       0,
       (cap - wall(60)) * sign + (half - round) * spread,
     );
-    const shoulder = wall(60) + sign * Math.min(reach, 62 * spread);
+    const shoulder = wall(60) + sign * Math.min(reach, 70 * spread);
     const corner = wall(60) + sign * reach;
     // The top is a dome while the drop is small and flattens as it spreads.
     const crest = tip + (corner - tip) * Math.sqrt(spread);
@@ -74,7 +74,7 @@ export function surfacePaths(
     const room = sign < 0 ? x - 90 : 910 - x;
     const point = (dx: number, dy: number, endX: number, endY: number) =>
       `${mix(x + sign * dx * clamp(room / 95), endX)} ${170 - lift * mix(dy, endY)}`;
-    const foot = x + sign * Math.min(room, 64);
+    const foot = x + sign * Math.min(room, 92);
     const points = [
       point(95, 0, foot, 0),
       point(79, 0, wall(0) + (foot - wall(0)) * 0.42, 0),
