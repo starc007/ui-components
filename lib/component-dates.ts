@@ -269,6 +269,7 @@ const COMPONENT_DATES = {
   "blocks/morphing-search": { publishedAt: "2026-08-18", updatedAt: "2026-11-30" },
   "blocks/expandable-action-bar": { publishedAt: "2026-06-05", updatedAt: "2026-11-30" },
   "blocks/overflow-actions": { publishedAt: "2026-06-19", updatedAt: "2026-11-10" },
+  "blocks/ribbon-dock": { publishedAt: "2027-01-02", updatedAt: "2027-01-02" },
   "blocks/expandable-tabs": { publishedAt: "2026-06-14", updatedAt: "2026-11-30" },
   "blocks/morphing-tabs": { publishedAt: "2026-08-06", updatedAt: "2026-11-10" },
   "blocks/swipe-deck": { publishedAt: "2026-12-04", updatedAt: "2026-12-29" },

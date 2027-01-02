@@ -63,6 +63,7 @@ export const agentPicker: PickerRow[] = [
   { ask: "macOS dock", install: ["dock"], avoid: "`expandable-action-bar`" },
   { ask: "Icon actions with labels", install: ["expandable-action-bar"], avoid: "`dock`" },
   { ask: "Overflow action rail", install: ["overflow-actions"], avoid: "`expandable-action-bar`" },
+  { ask: "Dock with section filters", install: ["ribbon-dock"], avoid: "`dock`" },
   { ask: "Icon tabs with active label", install: ["expandable-tabs"], avoid: "`tabs`" },
   { ask: "Morphing tab content room", install: ["morphing-tabs"], avoid: "`tabs`" },
   { ask: "Pill or underline tabs", install: ["tabs"], avoid: "`expandable-tabs`" },

@@ -3274,6 +3274,16 @@ export const registry: CategoryEntry[] = [
         file: "components/motion/overflow-actions.tsx",
       },
       {
+        slug: "ribbon-dock",
+        name: "Ribbon Dock",
+        description: "A horizontal or vertical dock with four sections. A liquid bridge connects the active icon to three filters.",
+        file: "components/motion/ribbon-dock.tsx",
+        badge: "new",
+        launchedAt: "2027-01-02",
+        keywords: ["navigation", "filter menu", "vertical toolbar"],
+        credit: contributors.shashank,
+      },
+      {
         slug: "expandable-tabs",
         name: "Expandable Tabs",
         description: "Icon tab bar where the active tab expands to a labelled pill, with a panel above that morphs height and slides content direction-aware on switch.",

@@ -103,6 +103,7 @@ The live registry is the source of truth. Use the table below only to resolve co
 | macOS dock | `dock` | `expandable-action-bar` |
 | Icon actions with labels | `expandable-action-bar` | `dock` |
 | Overflow action rail | `overflow-actions` | `expandable-action-bar` |
+| Dock with section filters | `ribbon-dock` | `dock` |
 | Icon tabs with active label | `expandable-tabs` | `tabs` |
 | Morphing tab content room | `morphing-tabs` | `tabs` |
 | Pill or underline tabs | `tabs` | `expandable-tabs` |

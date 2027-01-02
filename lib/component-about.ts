@@ -3413,6 +3413,33 @@ export const componentAbout: Partial<Record<string, ComponentAbout>> = {
     ],
   },
 
+  "ribbon-dock": {
+    overview:
+      "Ribbon Dock pairs four sections with three filters each. Hover over an icon to preview its filters, then click or tap to keep them open. The filters rise out of the bar like a drop, joined by a liquid neck that leans as it follows the active icon. A dotted underline moves beneath the selected filter. Each section remembers its last filter.",
+    useWhen: [
+      "A media library needs quick access to images and videos from one toolbar.",
+      "A dashboard uses a bottom bar on phones and a side rail on wider screens.",
+    ],
+    accessibility:
+      "Each section button reports whether its filters are expanded. Enter or Space moves focus to the selected filter, which exposes aria-pressed. Escape returns focus to the section. Updating labels or switching windows preserves focus. Reduced motion skips all movement and keeps the fades.",
+    faq: [
+      {
+        question: "How do I change the colors?",
+        answer:
+          "Set tone to primary for your primary color, or surface for the page background with a border. Both follow your theme in light and dark.",
+      },
+      {
+        question: "How do I use my own sections?",
+        answer:
+          "Pass four items with a short name, three options and an optional icon each. Use onSelect to receive the section and filter names. The four positions keep their filter choices when labels change.",
+      },
+      {
+        question: "How can I keep filter choices across pages?",
+        answer:
+          "Store the four filter indices in a parent and pass them back through value and onChange. Use defaultValue for initial choices only.",
+      },
+    ],
+  },
   "expandable-tabs": {
     overview:
       "Expandable Tabs is an icon tab bar for React where the selected tab expands into a labeled pill and a panel opens above the bar, built with Framer Motion and Tailwind CSS. The whole surface resizes on a spring to fit each panel, and content slides in from the direction of the tab you picked. Clicking the active tab again, clicking outside or pressing Escape closes it back to the bar.",

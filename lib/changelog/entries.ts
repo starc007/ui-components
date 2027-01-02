@@ -11,9 +11,14 @@ export const changelogEntries: ChangelogEntry[] = [
   // Move its date to the newest ship day, and fold new work into these lines
   // rather than adding one per component.
   {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "title": "beUI v2",
     "items": [
+      {
+        "type": "new",
+        "text": "Ribbon Dock opens three filters for each section and remembers your choices in both layouts.",
+        "component": "ribbon-dock"
+      },
       {
         "type": "new",
         "text": "Themes: pick a primary color and a base gray, see every component in it, and copy the CSS tokens.",
