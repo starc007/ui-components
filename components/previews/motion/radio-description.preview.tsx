@@ -11,6 +11,7 @@ export function RadioDescriptionPreview() {
       <RadioGroupItem
         value="once"
         label="Run once"
+        aria-label="Run once, recommended"
         description="Runs a single time, right now."
       />
       <RadioGroupItem
