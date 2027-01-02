@@ -38,7 +38,9 @@ import {
   PANEL_TRANSITION,
   REDUCED_TRANSITION,
   SIDEBAR_MORPH_TRANSITION,
+  SUBMENU_ITEM_REST,
   SUBMENU_ITEM_VARIANTS,
+  SUBMENU_REST_CLIP,
   SUBMENU_VARIANTS,
 } from "./animated-sidebar/motion";
 import { useIsMobile } from "./animated-sidebar/use-is-mobile";
@@ -604,7 +606,11 @@ export const AnimatedSidebarMenuSub = forwardRef<
           key="sidebar-submenu"
           variants={context.reduce ? undefined : SUBMENU_VARIANTS}
           initial={context.reduce ? false : "closed"}
-          animate={context.reduce ? { opacity: 1 } : "open"}
+          animate={
+            context.reduce
+              ? { opacity: 1, clipPath: SUBMENU_REST_CLIP }
+              : "open"
+          }
           exit={context.reduce ? { opacity: 0 } : "closed"}
           transition={context.reduce ? { duration: 0.12 } : undefined}
           data-slot="sidebar-menu-sub"
@@ -624,12 +630,18 @@ export const AnimatedSidebarMenuSubItem = forwardRef<
   HTMLLIElement,
   HTMLMotionProps<"li">
 >(function AnimatedSidebarMenuSubItem(
-  { className, ...props },
+  { className, initial, animate, ...props },
   forwardedRef,
 ) {
+  const context = useAnimatedSidebar();
+  // Only an item that follows the submenu's animation gets its resting values.
+  const rest = context.reduce && !animate && props.inherit !== false;
+
   return (
     <motion.li
       {...props}
+      initial={rest ? false : initial}
+      animate={rest ? SUBMENU_ITEM_REST : animate}
       ref={forwardedRef}
       variants={SUBMENU_ITEM_VARIANTS}
       data-slot="sidebar-menu-sub-item"

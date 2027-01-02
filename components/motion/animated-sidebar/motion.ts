@@ -32,6 +32,15 @@ const SUBMENU_TRANSITION = {
   ease: EASE_OUT,
 } as const;
 
+// The server renders the open submenu with these values. Reduced motion states
+// them too, so hydration matches.
+export const SUBMENU_REST_CLIP = "inset(0 0 0% 0 round 8px)";
+export const SUBMENU_ITEM_REST = {
+  opacity: 1,
+  y: 0,
+  filter: "blur(0px)",
+} as const;
+
 export const SUBMENU_VARIANTS: Variants = {
   closed: {
     opacity: 0,
@@ -45,7 +54,7 @@ export const SUBMENU_VARIANTS: Variants = {
   },
   open: {
     opacity: 1,
-    clipPath: "inset(0 0 0% 0 round 8px)",
+    clipPath: SUBMENU_REST_CLIP,
     transition: {
       duration: 0.2,
       delayChildren: 0.035,
@@ -62,9 +71,7 @@ export const SUBMENU_ITEM_VARIANTS: Variants = {
     filter: "blur(3px)",
   },
   open: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
+    ...SUBMENU_ITEM_REST,
     transition: SUBMENU_TRANSITION,
   },
 };
