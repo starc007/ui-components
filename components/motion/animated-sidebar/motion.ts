@@ -32,10 +32,16 @@ const SUBMENU_TRANSITION = {
   ease: EASE_OUT,
 } as const;
 
+// The clip sits 4px outside the submenu, so the focus ring on its rows shows.
+// Motion mixes numbers, not units, so both bottom insets need the same calc.
+const SUBMENU_CLOSED_CLIP =
+  "inset(-4px -4px calc(100% - 0px) -4px round 8px)";
+const SUBMENU_OPEN_CLIP = "inset(-4px -4px calc(0% - 4px) -4px round 8px)";
+
 export const SUBMENU_VARIANTS: Variants = {
   closed: {
     opacity: 0,
-    clipPath: "inset(0 0 100% 0 round 8px)",
+    clipPath: SUBMENU_CLOSED_CLIP,
     transition: {
       duration: 0.14,
       ease: EASE_OUT,
@@ -45,7 +51,7 @@ export const SUBMENU_VARIANTS: Variants = {
   },
   open: {
     opacity: 1,
-    clipPath: "inset(0 0 0% 0 round 8px)",
+    clipPath: SUBMENU_OPEN_CLIP,
     transition: {
       duration: 0.2,
       delayChildren: 0.035,
@@ -53,6 +59,11 @@ export const SUBMENU_VARIANTS: Variants = {
       staggerChildren: 0.045,
     },
   },
+};
+
+// The same open state without the stagger.
+export const SUBMENU_REDUCED_VARIANTS: Variants = {
+  open: { opacity: 1, clipPath: SUBMENU_OPEN_CLIP },
 };
 
 export const SUBMENU_ITEM_VARIANTS: Variants = {

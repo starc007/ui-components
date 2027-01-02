@@ -86,7 +86,7 @@ export function AnimatedSidebarMenuSubButton({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       onClick={select}
-      whileTap={context.reduce || disabled ? undefined : { scale: 0.98 }}
+      whileTap={disabled ? undefined : { scale: context.reduce ? 1 : 0.98 }}
       transition={SPRING_PRESS}
       className={interactiveClassName}
     >
@@ -98,7 +98,7 @@ export function AnimatedSidebarMenuSubButton({
       disabled={disabled}
       aria-current={isActive ? "page" : undefined}
       onClick={select}
-      whileTap={context.reduce || disabled ? undefined : { scale: 0.98 }}
+      whileTap={disabled ? undefined : { scale: context.reduce ? 1 : 0.98 }}
       transition={SPRING_PRESS}
       className={interactiveClassName}
     >

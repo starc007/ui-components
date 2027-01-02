@@ -163,7 +163,7 @@ export function AnimatedSidebarMenuButton({
       title={panel.collapsed ? textLabel : undefined}
       tabIndex={disabled ? -1 : undefined}
       onClick={select}
-      whileTap={context.reduce || disabled ? undefined : { scale: 0.98 }}
+      whileTap={disabled ? undefined : { scale: context.reduce ? 1 : 0.98 }}
       transition={SPRING_PRESS}
       className={interactiveClassName}
     >
@@ -178,7 +178,7 @@ export function AnimatedSidebarMenuButton({
       aria-label={panel.collapsed ? textLabel : undefined}
       title={panel.collapsed ? textLabel : undefined}
       onClick={select}
-      whileTap={context.reduce || disabled ? undefined : { scale: 0.98 }}
+      whileTap={disabled ? undefined : { scale: context.reduce ? 1 : 0.98 }}
       transition={SPRING_PRESS}
       className={interactiveClassName}
     >
