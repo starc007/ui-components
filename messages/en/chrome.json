@@ -137,8 +137,8 @@
     "opensInNewTab": "(opens in a new tab)"
   },
   "saleStrip": {
-    "label": "beUI Pro Christmas sale",
-    "announcement": "<strong>Christmas sale: {percent}% off <more>beUI </more>Pro</strong><more> · ends in <timer>0</timer></more>",
+    "label": "beUI Pro sale",
+    "announcement": "<strong>{percent}% off <more>beUI </more>Pro</strong><more> · ends in <timer>0</timer></more>",
     "cta": "Get {percent}% off",
     "units": { "d": "d", "h": "h", "m": "m", "s": "s" }
   },

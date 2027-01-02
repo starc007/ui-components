@@ -3,12 +3,11 @@
 import { ArrowRight } from "lucide-react";
 import { useId } from "react";
 import { useTranslations } from "use-intl";
-import { sale, saleProUrl, useSaleLive } from "@/components/app/sale";
+import { saleProUrl, useSale } from "@/components/app/sale";
 import { SiteBeam } from "@/components/app/site-beam";
 import { ButtonLink } from "@/components/motion/button";
 import { SaleCountdown } from "./sale-countdown";
 import styles from "./sale-strip.module.css";
-import { Snowfall } from "./snowfall";
 
 /**
  * Site-wide announcement above the header while a beUI Pro sale runs. It sits
@@ -18,8 +17,8 @@ import { Snowfall } from "./snowfall";
 export function SaleStrip() {
   const t = useTranslations("Chrome.saleStrip");
   const waveGradientId = useId();
-  const onSale = useSaleLive();
-  if (!onSale) return null;
+  const sale = useSale();
+  if (!sale) return null;
 
   const values = { percent: sale.percent, end: sale.endLabel };
   const label = t("label");
@@ -56,7 +55,6 @@ export function SaleStrip() {
         >
           <path fill={`url(#${waveGradientId})`} d="M0 30 Q180 70 360 30 T720 30 Q900 70 1080 30 T1440 30 V80 H0Z" />
         </svg>
-        <Snowfall className="opacity-50" />
       </div>
       <p className="truncate">
         {t.rich("announcement", {
@@ -77,7 +75,7 @@ export function SaleStrip() {
         strength={0.65}
       >
         <ButtonLink
-          href={saleProUrl("strip")}
+          href={saleProUrl(sale, "strip")}
           variant="outline"
           size="sm"
           className="h-7 gap-1 rounded-full bg-background px-2.5 text-xs text-foreground hover:bg-background/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
