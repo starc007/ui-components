@@ -67,15 +67,20 @@ const CASCADE_LETTER_VARIANTS: Variants = {
   }),
 };
 
+// The slot is wider than its icon: the extra width is the gap to the label.
+const ICON_REST = {
+  opacity: 1,
+  width: "1.5rem",
+  scale: 1,
+  filter: "blur(0px)",
+} as const;
+
 const ICON_VARIANTS: Variants = {
   // Width collapses too, so the icon adds/removes its own space smoothly
   // instead of popping the row width in a single frame.
   initial: { opacity: 0, width: 0, scale: 0.7, filter: ROLL_BLUR },
   animate: {
-    opacity: 1,
-    width: "1.5rem",
-    scale: 1,
-    filter: "blur(0px)",
+    ...ICON_REST,
     transition: SPRING_SWAP,
   },
   exit: {
@@ -93,8 +98,8 @@ function IconSlot({ keyId, children }: { keyId: string; children: ReactNode }) {
     <motion.span
       key={keyId}
       variants={ICON_VARIANTS}
-      initial={reduce ? { opacity: 0 } : "initial"}
-      animate={reduce ? { opacity: 1 } : "animate"}
+      initial={reduce ? { ...ICON_REST, opacity: 0 } : "initial"}
+      animate={reduce ? ICON_REST : "animate"}
       exit={reduce ? { opacity: 0 } : "exit"}
       transition={reduce ? { duration: 0.15 } : undefined}
       className="inline-grid shrink-0 place-items-center overflow-hidden"
